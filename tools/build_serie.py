@@ -53,6 +53,19 @@ def indent(code, n=8):
 FLECHE = re.compile(r'\bcase\s[^:\n]*->|\bdefault\s*->')
 
 
+def sans_bloc_de_texte(code):
+    # Remplace chaque bloc de texte (entre trois guillemets) par la chaîne classique qui a le même contenu (Java 11).
+    def conv(m):
+        lignes = m.group(1).split('\n')
+        fin_seule = lignes[-1].strip() == ''
+        pleines = [l for l in lignes if l.strip()] + ([lignes[-1]] if fin_seule else [])
+        retrait = min(len(l) - len(l.lstrip(' ')) for l in pleines)
+        corps = [l[retrait:].rstrip() for l in (lignes[:-1] if fin_seule else lignes)]
+        texte = '\n'.join(corps) + ('\n' if fin_seule else '')
+        return '"' + texte.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'
+    return re.sub(r'"""[ \t]*\n(.*?)"""', conv, code, flags=re.S)
+
+
 def java_requis(code):
     """(version, raison) si le code a besoin d'un Java plus récent que Java 11 (celui de l'app)."""
     if '"""' in code:
@@ -79,6 +92,10 @@ def adapt_text(t):
         return t
     t = re.sub(r" Puis lance-le avec `java [^`]+` et compare\.",
                " Puis appuie sur « Vérifier » : l'app lance le programme et compare ligne par ligne.", t)
+    t = re.sub(r" Puis lance-le, depuis le dossier de la série, avec `java [^`]+`, et compare\.",
+               " Puis appuie sur « Vérifier » : l'app lance le programme et compare ligne par ligne.", t)
+    t = t.replace("Ce fichier est rangé dans `exemples/demo/`, d'où `java exemples/demo/PackageDemo.java`.",
+                  "Sur ton ordinateur, ce fichier est rangé dans `exemples/demo/` : un dossier par morceau du nom du package.")
     t = re.sub(r"\n- Tu peux aussi lancer ton programme seul[^\n]*", "\n- Tu peux aussi copier ta classe dans « Code libre » et l'exécuter seule.", t)
     t = t.replace("VS Code (et `./tester.sh`) affiche {PIEGE}", "VS Code affiche {PIEGE}")
     t = t.replace("VS Code affiche l'avertissement {PIEGE}",
@@ -249,6 +266,8 @@ def build():
             req = java_requis(s.get('code', '') + s.get('syntaxe', ''))
             if req:
                 serie['items'][-1]['java_requis'], serie['items'][-1]['java_raison'] = req
+                if '"""' in s.get('code', ''):   # la même chose sans bloc de texte, pour pouvoir l'exécuter ici
+                    serie['items'][-1]['exemple_java11'] = sans_bloc_de_texte(s['code'])
             continue
         if not header.startswith('@@EX'):
             raise ValueError(header)
@@ -261,6 +280,8 @@ def build():
               'plus_loin': adapt_text(s.get('plus_loin', '')), 'exactitude': adapt_text(s.get('exactitude', ''))}
         if palier['titre'].startswith('Dépassement'):
             ex['hors_cours'] = True
+        if s.get('squelette'):
+            ex['a_corriger'] = True   # le code fourni est faux exprès : « Vérifier » le compile même s'il n'a pas changé
         if fields.get('type') == 'prediction':
             ex['type'] = 'prediction'
             ex['programme'] = s['programme'].strip('\n') + '\n'

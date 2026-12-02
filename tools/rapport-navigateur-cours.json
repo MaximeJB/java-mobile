@@ -9,7 +9,7 @@
   },
   {
    "id": "K2-changer-cours",
-   "ok": false,
+   "ok": true,
    "detail": "'SÉRIE 5\\nLes packages et les classes enveloppantes\\nChanger de cours ›' / en-tête '· Série 5'"
   },
   {
@@ -33,9 +33,24 @@
    "detail": "✓ Bravo, étape réussie : 2/2 tests\n✓\nFilm a un attribut private int duree\n✓\nFilm a un attribut private String genre\n\nCom / largeur 375"
   },
   {
-   "id": "K7-cinema-remplir-et-lancer",
+   "id": "K11-cinema-sous-le-todo",
    "ok": true,
-   "detail": "Sortie\n5.2 s\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour I"
+   "detail": "✓ Bravo, étape réussie : 2/2 tests\n✓\nLe constructeur range la durée dans l'attribut duree\n✓\nLe constructeur range le gen"
+  },
+  {
+   "id": "K12-touche-commentaire",
+   "ok": true,
+   "detail": "lignes décommentées, modèle affiché dans l'étape"
+  },
+  {
+   "id": "K7-cinema-remplir-et-lancer",
+   "ok": false,
+   "detail": "Sortie\n9.5 s\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour I"
+  },
+  {
+   "id": "K13-code-a-corriger",
+   "ok": true,
+   "detail": "✗ Ça ne compile pas (1 erreur)\nAppRappels.java, ligne 5\nIl manque un point-virgule ; à la fin de l'instruction (souvent "
   },
   {
    "id": "K8-java14-signale",

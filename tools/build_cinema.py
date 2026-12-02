@@ -64,7 +64,76 @@ def adapter(t):
     t = re.sub(r"Lance `App` \(\*\*Run\*\*[^)]*\)", "Appuie sur « Lancer App »", t)
     t = t.replace("clique sur **Run**", "appuie sur « Lancer App »")
     t = t.replace("Lance `App`", "Appuie sur « Lancer App »")
-    return t
+    t = t.replace("(sélectionne-les, puis `Ctrl+:` sur un clavier français, ou `Ctrl+/`)",
+                  "(sélectionne-les, puis appuie sur la touche `//` de la barre de symboles ; ou efface les `//` au début de chaque ligne)")
+    t = t.replace(" Garde-le ouvert à côté (clic droit sur l'onglet, *Fractionner à droite*).",
+                  " Chaque étape te montre sa méthode jumelle, sous « Modèle ».")
+    return sans_doc(t)
+
+
+def sans_doc(t):
+    """« Doc : section 6 (« a un » = un attribut). » : la doc du TP n'est pas dans l'app ; on garde l'explication."""
+    def r(m):
+        x = (m.group(1) or '').strip()
+        if not x or re.match(r'(pourquoi|comment)\b', x):
+            return ''
+        return ' ' + (x[0].upper() + x[1:] if x[0].isalpha() else x) + '.'
+    t = re.sub(r'\s*Doc : sections? [\d ,et]+(?:, exemple \d+)?(?: \(((?:[^()]|\([^()]*\))*)\))?\.', r, t)
+    return t.strip()
+
+
+def sans_duree(t):
+    return re.sub(r'\s*Environ \d+ minutes\.', '', t).strip()
+
+
+CODE_CINE = {
+    '(voir le README)': "(voir la consigne de l'étape 23)",
+}
+
+
+def code_app(code):
+    for a, b in CODE_CINE.items():
+        code = code.replace(a, b)
+    return code
+
+
+def membres(code):
+    """Les membres d'une classe (attributs, constructeur, méthodes) avec leur commentaire : nom -> texte."""
+    lignes = code.split('\n')
+    res, i = {}, 0
+    while i < len(lignes):
+        l = lignes[i]
+        m = re.match(r'^    (?:public|private|protected)[^=;(]*?\b(\w+)\s*(\(|;|=)', l)
+        if not m:
+            i += 1
+            continue
+        debut = i
+        while debut > 0 and re.match(r'^    (//|@)', lignes[debut - 1]):
+            debut -= 1
+        if m.group(2) == '(':
+            prof, j = 0, i
+            while True:
+                prof += lignes[j].count('{') - lignes[j].count('}')
+                if prof == 0 and '}' in lignes[j]:
+                    break
+                j += 1
+        else:
+            j = i
+        res[m.group(1)] = textwrap.dedent('\n'.join(lignes[debut:j + 1]))
+        i = j + 1
+    return res
+
+
+def code_du_modele(modele, modele_src):
+    """Le code des méthodes de ListeDAttente citées dans « Modèle », pour l'afficher dans l'étape."""
+    if 'ListeDAttente' not in modele and not re.search(r'^`\w+`', modele):
+        return ''
+    ms = membres(modele_src)
+    noms = [n.rstrip('()') for n in re.findall(r'`([\w]+(?:\(\))?)`', modele)]
+    if 'constructeur' in modele:
+        noms.append('ListeDAttente')
+    garde = [ms[n] for n in dict.fromkeys(noms) if n in ms]
+    return '\n\n'.join(garde)
 
 
 def tableaux_en_listes(t):
@@ -104,8 +173,8 @@ def lanceur(n):
 
 
 def build():
-    depart = projet.etat(0)
-    fin = projet.etat(projet.DERNIERE)
+    depart = {k: code_app(v) for k, v in projet.etat(0).items()}
+    fin = {k: code_app(v) for k, v in projet.etat(projet.DERNIERE).items()}
     ordre = ['App.java', 'metier/Film.java', 'service/ListeDAttente.java', 'service/Programme.java',
              'metier/Seance.java', 'metier/Cinema.java', 'service/Caissier.java']
     chemins = sorted(depart, key=lambda c: ordre.index(court(c)) if court(c) in ordre else 99)
@@ -117,7 +186,7 @@ def build():
 
     cours = {
         'id': 'cinema', 'type': 'projet', 'titre': 'Le cinéma', 'package': PKG,
-        'intro': ("Un seul projet qui grandit en 23 petites étapes (environ 1 h 45 en tout) : les étapes 1 à 14 ont "
+        'intro': ("Un seul projet qui grandit en 23 petites étapes : les étapes 1 à 14 ont "
                   "la forme du TP-List, les étapes 15 à 23 celle du TP04.\n\n"
                   "- **Tout existe déjà** : les fichiers, les classes, et toutes les méthodes avec leur première ligne.\n"
                   "- **Tout compile dès le départ** : « Lancer App » marche à chaque étape.\n"
@@ -141,12 +210,12 @@ def build():
             continue
         if isinstance(e[0], str):
             partie = {'id': f'p{len(cours["parties"]) + 1}', 'num': len(cours['parties']) + 1,
-                      'titre': e[0].split('·', 1)[-1].strip(), 'titre_complet': e[0], 'intro': adapter(e[1])}
+                      'titre': e[0].split('·', 1)[-1].strip(), 'titre_complet': e[0], 'intro': sans_duree(adapter(e[1]))}
             cours['parties'].append(partie)
             continue
         n, titre, minutes, modele, sujet, clair, indice, aide = e[:8]
         apres = e[8] if len(e) > 8 else None
-        morceaux = projet.morceaux_de(n)
+        morceaux = [(c, code_app(a), code_app(b)) for c, a, b in projet.morceaux_de(n)]
         touches = []
         for chemin, _, _ in morceaux:
             if court(chemin) not in touches:
@@ -154,7 +223,8 @@ def build():
         test_code = tests_java[f'Etape{n:02d}Test.java']
         cours['items'].append({
             'kind': 'etape', 'id': f'e{n:02d}', 'num': n, 'titre': titre, 'minutes': minutes, 'palier': partie['id'],
-            'ou': adapter(readme.ou(n)), 'modele': adapter(modele), 'sujet': sujet, 'clair': adapter(clair),
+            'ou': adapter(readme.ou(n)), 'modele': adapter(modele),
+            'modele_code': code_du_modele(modele, depart[projet.S + 'ListeDAttente.java']), 'sujet': sujet, 'clair': adapter(clair),
             'indice': adapter(indice), 'aide': aide, 'pour_verifier': adapter(apres) if apres else '',
             'fichiers_etape': touches,
             'morceaux': [{'nom': court(c), 'avant': a, 'apres': b} for c, a, b in morceaux],

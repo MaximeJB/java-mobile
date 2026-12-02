@@ -139,7 +139,8 @@
    "piege": "confondre apostrophes et guillemets : `String code = 'SIP';` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
    "piege_code": "public class PiegeGuillemets {\n    public static void main(String[] args) {\n        String code = 'SIP';\n        System.out.println(code);\n    }\n}",
    "java_requis": 15,
-   "java_raison": "Les blocs de texte (entre trois guillemets \"\"\")"
+   "java_raison": "Les blocs de texte (entre trois guillemets \"\"\")",
+   "exemple_java11": "public class ChaineDemo {\n    public static void main(String[] args) {\n        String vide = new String();\n        var service = \"SIP\";\n        String menu = \"1. Déclarer\\n2. Payer\\n\";\n        System.out.println(\"[\" + vide + \"]\");\n        System.out.println(service);\n        System.out.print(menu);\n        System.out.println(\"fin\");\n    }\n}"
   },
   {
    "kind": "exercice",

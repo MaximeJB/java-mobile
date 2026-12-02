@@ -104,6 +104,28 @@
       inserer(this.zone, texte);
     }
 
+    /* Commente (ou décommente) la ligne du curseur, ou toutes les lignes sélectionnées. */
+    commenter() {
+      const z = this.zone;
+      if (z.readOnly) return;
+      const v = z.value;
+      const deb = debutLigne(v, z.selectionStart);
+      let fin = v.indexOf('\n', Math.max(z.selectionEnd - (z.selectionEnd > z.selectionStart && v[z.selectionEnd - 1] === '\n' ? 1 : 0), deb));
+      if (fin < 0) fin = v.length;
+      const lignes = v.slice(deb, fin).split('\n');
+      const pleines = lignes.filter((l) => l.trim());
+      const decommenter = pleines.length > 0 && pleines.every((l) => /^\s*\/\//.test(l));
+      const nouv = lignes.map((l) => {
+        if (!l.trim()) return l;
+        if (decommenter) return l.replace(/^(\s*)\/\/ ?/, '$1');
+        return l.replace(/^(\s*)/, '$1// ');
+      }).join('\n');
+      z.focus();
+      z.setSelectionRange(deb, fin);
+      inserer(z, nouv);
+      z.setSelectionRange(deb, deb + nouv.length);
+    }
+
     deplacer(delta) {
       const z = this.zone;
       const p = Math.max(0, Math.min(z.value.length, z.selectionStart + delta));
@@ -171,7 +193,7 @@
 
   /* ---------------- Barre de symboles au-dessus du clavier ---------------- */
   const SYMBOLES = [
-    ['⇥', '\t', 'Tabulation'], ['{', '{'], ['}', '}'], ['(', '('], [')', ')'], [';', ';'], ['"', '"'], ['.', '.'],
+    ['⇥', '\t', 'Tabulation'], ['//', 'C', 'Commenter ou décommenter la ligne (ou la sélection)'], ['{', '{'], ['}', '}'], ['(', '('], [')', ')'], [';', ';'], ['"', '"'], ['.', '.'],
     ['=', '='], ['<', '<'], ['>', '>'], ['+', '+'], ['-', '-'], ['*', '*'], ['/', '/'], ['[', '['], [']', ']'],
     ['!', '!'], ['&', '&'], ['|', '|'], ["'", "'"], ['_', '_'], ['%', '%'], [',', ','], [':', ':'], ['?', '?'],
     ['◀', 'G', 'Curseur à gauche'], ['▶', 'D', 'Curseur à droite'],
@@ -220,7 +242,8 @@
       const ed = this.editeur;
       if (!ed) return;
       const v = b.dataset.val;
-      if (v === 'G') ed.deplacer(-1);
+      if (v === 'C') ed.commenter();
+      else if (v === 'G') ed.deplacer(-1);
       else if (v === 'D') ed.deplacer(1);
       else if (v === '}') { if (!ed.accoladeFermante()) ed.inserer('}'); }
       else ed.inserer(v);

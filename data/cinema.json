@@ -3,7 +3,7 @@
  "type": "projet",
  "titre": "Le cinéma",
  "package": "fr.gouv.finances.enfip.cinema",
- "intro": "Un seul projet qui grandit en 23 petites étapes (environ 1 h 45 en tout) : les étapes 1 à 14 ont la forme du TP-List, les étapes 15 à 23 celle du TP04.\n\n- **Tout existe déjà** : les fichiers, les classes, et toutes les méthodes avec leur première ligne.\n- **Tout compile dès le départ** : « Lancer App » marche à chaque étape.\n- **L'endroit où écrire est marqué** par un commentaire `// TODO étape N`.\n- **Chaque étape a un modèle déjà écrit** dans le projet, de la même forme.\n- Les syntaxes nouvelles arrivent d'abord **en lignes à trous** (`____`), dans l'Aide.\n\nLes fichiers sont partagés par toutes les étapes : ce que tu écris à l'étape 3 est encore là à l'étape 4. Ne modifie pas `service/ListeDAttente.java` : c'est le modèle (il est en lecture seule).",
+ "intro": "Un seul projet qui grandit en 23 petites étapes : les étapes 1 à 14 ont la forme du TP-List, les étapes 15 à 23 celle du TP04.\n\n- **Tout existe déjà** : les fichiers, les classes, et toutes les méthodes avec leur première ligne.\n- **Tout compile dès le départ** : « Lancer App » marche à chaque étape.\n- **L'endroit où écrire est marqué** par un commentaire `// TODO étape N`.\n- **Chaque étape a un modèle déjà écrit** dans le projet, de la même forme.\n- Les syntaxes nouvelles arrivent d'abord **en lignes à trous** (`____`), dans l'Aide.\n\nLes fichiers sont partagés par toutes les étapes : ce que tu écris à l'étape 3 est encore là à l'étape 4. Ne modifie pas `service/ListeDAttente.java` : c'est le modèle (il est en lecture seule).",
  "fichiers": [
   {
    "nom": "App.java",
@@ -32,7 +32,7 @@
   },
   {
    "nom": "metier/Cinema.java",
-   "code": "package fr.gouv.finances.enfip.cinema.metier;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\n/**\n * Le cinéma : la liste de ses séances.\n *\n * Même forme que ton Programme, avec des Seance à la place des Film.\n */\npublic class Cinema {\n\n    // TODO étape 18 : déclare l'attribut seances : une liste de Seance, private (modèle : films dans Programme)\n\n    public Cinema() {\n        // TODO étape 18 : crée la liste vide (modèle : le constructeur de Programme)\n    }\n\n    public void ajouterSeance(Seance seance) {\n        // TODO étape 19 : range la séance dans la liste (modèle : ajouterFilm)\n    }\n\n    public List<Seance> getSeances() {\n        // TODO étape 19 : renvoie la liste des séances : un getter (remplace le return)\n        return new ArrayList<>();\n    }\n\n    // TODO étape 23 : écris ici, toi-même, la méthode placesRestantes (voir le README)\n}\n",
+   "code": "package fr.gouv.finances.enfip.cinema.metier;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\n/**\n * Le cinéma : la liste de ses séances.\n *\n * Même forme que ton Programme, avec des Seance à la place des Film.\n */\npublic class Cinema {\n\n    // TODO étape 18 : déclare l'attribut seances : une liste de Seance, private (modèle : films dans Programme)\n\n    public Cinema() {\n        // TODO étape 18 : crée la liste vide (modèle : le constructeur de Programme)\n    }\n\n    public void ajouterSeance(Seance seance) {\n        // TODO étape 19 : range la séance dans la liste (modèle : ajouterFilm)\n    }\n\n    public List<Seance> getSeances() {\n        // TODO étape 19 : renvoie la liste des séances : un getter (remplace le return)\n        return new ArrayList<>();\n    }\n\n    // TODO étape 23 : écris ici, toi-même, la méthode placesRestantes (voir la consigne de l'étape 23)\n}\n",
    "modifiable": true
   },
   {
@@ -83,14 +83,14 @@
    "num": 1,
    "titre": "Le film",
    "titre_complet": "Partie 1 · Le film",
-   "intro": "Une seule classe, `metier/Film.java`, puis `App.java`. Environ 17 minutes."
+   "intro": "Une seule classe, `metier/Film.java`, puis `App.java`."
   },
   {
    "id": "p2",
    "num": 2,
    "titre": "Le programme",
    "titre_complet": "Partie 2 · Le programme",
-   "intro": "Une classe, `service/Programme.java`, qui range des films dans une liste. Son **modèle** est `service/ListeDAttente.java`, déjà écrit : il range des prénoms, et chacune de ses méthodes a une jumelle dans `Programme`. Garde-le ouvert à côté (clic droit sur l'onglet, *Fractionner à droite*). Environ 45 minutes.",
+   "intro": "Une classe, `service/Programme.java`, qui range des films dans une liste. Son **modèle** est `service/ListeDAttente.java`, déjà écrit : il range des prénoms, et chacune de ses méthodes a une jumelle dans `Programme`. Chaque étape te montre sa méthode jumelle, sous « Modèle ».",
    "apres": "**→ Refais maintenant le TP-List (la boîte à livres).** Ce sont les mêmes gestes ; à côté de chaque morceau, l'étape du cinéma qui a la même forme :\n\n**TP-List → Cinéma :**\n- `Livre` : attributs, constructeur, getters, `toString` → étapes 1 à 4\n- `App` : créer un livre et l'afficher → étape 5\n- l'attribut `stock` et le constructeur de `Boite` → étape 6\n- `ajouterLivre`, `obtenirNombreDeLivre` → étape 7\n- `contientLivre` → étape 8\n- `retirerLivreParIsbn` → étape 10\n- `obtenirLivresParGenre` → étape 11\n- `toString` de `Boite` → étape 13\n- `App` : ajouter les livres à la boîte et l'afficher → étape 14\n\nCe que le TP-List demande en plus : écrire toi-même la première ligne de chaque méthode, d'après le README (doc, section 6). La partie « sans doublon » est pour aller plus loin : doc, section 10."
   },
   {
@@ -98,7 +98,7 @@
    "num": 3,
    "titre": "Les séances et la caisse",
    "titre_complet": "Partie 3 · Les séances et la caisse",
-   "intro": "Trois classes : `metier/Seance.java`, `metier/Cinema.java` et `service/Caissier.java`. C'est la forme du TP04 : des objets dans des objets, et un service qui reçoit le cinéma en paramètre. Environ 43 minutes.",
+   "intro": "Trois classes : `metier/Seance.java`, `metier/Cinema.java` et `service/Caissier.java`. C'est la forme du TP04 : des objets dans des objets, et un service qui reçoit le cinéma en paramètre.",
    "apres": "**→ Refais maintenant le TP04 (la pâtisserie).** Commence par mettre chaque fichier dans le bon package (doc, section 9), puis avance classe par classe, dans le même ordre que le cinéma :\n\n**Cinéma → TP04 (MIAM) :**\n- `Film` : attributs, constructeur, getters (étapes 1 à 3) → `Ingredient` (nom, allergene ; le getter d'un `boolean` s'appelle `isAllergene`)\n- `Seance` : un objet et un nombre (étapes 15 et 16) → `LigneCommande` : un `Gateau` et une quantité\n- `Programme` : une liste dans un objet (étapes 6 et 7) → `Gateau` (nom, liste d'ingrédients), `Commande` (`lignesCommande`, `ajouterLigneVente`)\n- `Cinema` : liste, `ajouterSeance`, `getSeances` (étapes 18 et 19) → `Patisserie` : `catalogue`, `caisse`, `ajouterGateau`, `ajouterCommande`, et leurs getters\n- `Caissier` reçoit le cinéma en paramètre (étape 20) → `Patissier` et `Vendeur` reçoivent la pâtisserie en paramètre\n- `seanceDuFilm` + `filmDisponible` (étapes 20 et 21) → `verifierGateauDisponible`\n- `filmsDeGenre` (étape 11), en passant par la séance (étape 20) → `allergenesPourGateau`\n- `reserver` : un `if` sur un nombre (étape 17) → `Patissier.ajouterGateau` : pas plus de 10 ingrédients\n- `vendre` : chercher, vérifier, agir (étape 22) → `vendreGateaux`\n- `placesRestantes`, écrite seul (étape 23) → chaque méthode du TP04\n\nCe que le TP04 demande en plus, et que le cinéma t'a épargné : créer les fichiers dans les bons packages (doc, section 9), écrire toi-même la première ligne de chaque méthode d'après le README (doc, section 6), et faire passer `App` du rouge au vert (doc, section 5). Fais-le dans cet ordre : packages, puis classes `metier`, puis `service`. À chaque classe, regarde ce que `App` lui demande.\n\nQuand tout le cinéma marche, `App` affiche :\n\n```text\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : true\nVente de 3 places pour Intouchables : true\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\nPlaces restantes : 51\n```"
   }
  ],
@@ -112,9 +112,10 @@
    "palier": "p1",
    "ou": "`metier/Film.java`, au commentaire `TODO étape 1`",
    "modele": "la ligne `private String titre;`, juste au-dessus du TODO.",
+   "modele_code": "",
    "sujet": "Un `Film` a un titre (`titre`), une durée en minutes (`duree`) et un genre (`genre`).",
    "clair": "« Un film **a** un titre » veut dire : un attribut. Le titre est déjà déclaré. Écris deux lignes de la même forme : `duree` est un nombre entier (`int`), `genre` est un texte (`String`).",
-   "indice": "Une ligne = `private` + le type + le nom + `;`. Doc : section 6 (« a un » = un attribut).",
+   "indice": "Une ligne = `private` + le type + le nom + `;`. « a un » = un attribut.",
    "aide": "private ____ duree;\nprivate ____ genre;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -154,9 +155,10 @@
    "palier": "p1",
    "ou": "`metier/Film.java`, au commentaire `TODO étape 2`",
    "modele": "la ligne `this.titre = titre;`, juste au-dessus du TODO.",
+   "modele_code": "",
    "sujet": "Pour créer un film, on utilise un constructeur qui reçoit le titre, la durée et le genre.",
    "clair": "Le constructeur existe déjà et reçoit déjà les trois valeurs entre ses parenthèses, mais il ne range que le titre. Range aussi la durée et le genre : deux lignes de la même forme.",
-   "indice": "À gauche du `=`, `this.duree` : l'attribut de l'objet. À droite, `duree` : la valeur reçue entre les parenthèses. Doc : section 3, exemple 2.",
+   "indice": "À gauche du `=`, `this.duree` : l'attribut de l'objet. À droite, `duree` : la valeur reçue entre les parenthèses.",
    "aide": "this.____ = ____;\nthis.____ = ____;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -196,9 +198,10 @@
    "palier": "p1",
    "ou": "`metier/Film.java` (2 endroits), au commentaire `TODO étape 3`",
    "modele": "la méthode `getTitre()`, juste au-dessus.",
+   "modele_code": "",
    "sujet": "On doit pouvoir obtenir la durée et le genre d'un film.",
    "clair": "« Obtenir » veut dire : un getter. Les méthodes `getDuree()` et `getGenre()` sont déjà écrites, mais elles renvoient une fausse valeur (`0` et `null`) pour que tout compile. Remplace chaque fausse valeur par le bon attribut.",
-   "indice": "`getTitre()` fait `return titre;`. Doc : section 8.",
+   "indice": "`getTitre()` fait `return titre;`.",
    "aide": "return ____;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -247,9 +250,10 @@
    "palier": "p1",
    "ou": "`metier/Film.java`, au commentaire `TODO étape 4`",
    "modele": "la première ligne du `toString` de `service/ListeDAttente.java` : du texte entre guillemets, une valeur, du texte, collés avec `+`.",
+   "modele_code": "// Le texte : une première ligne, puis une ligne par élément.\n@Override\npublic String toString() {\n    String texte = \"Liste d'attente : \" + prenoms.size() + \" personnes\";\n    for (String prenom : prenoms) {\n        texte = texte + \"\\n\" + prenom;\n    }\n    return texte;\n}",
    "sujet": "Un film dispose d'une méthode `toString` qui retourne une String contenant ses informations : `Le Roi lion - 88 min - animation`",
    "clair": "`toString` est déjà là et renvoie seulement le titre. Fais-lui renvoyer le titre, la durée et le genre, séparés par ` - ` et ` min - `. Une seule ligne à changer.",
-   "indice": "Le texte fixe va entre guillemets, les attributs sans guillemets, et `+` colle les morceaux. Attention aux espaces autour des tirets. Doc : section 2 (renvoyer, ce n'est pas afficher).",
+   "indice": "Le texte fixe va entre guillemets, les attributs sans guillemets, et `+` colle les morceaux. Attention aux espaces autour des tirets. Renvoyer, ce n'est pas afficher.",
    "aide": "return titre + \"____\" + duree + \"____\" + genre;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -289,9 +293,10 @@
    "palier": "p1",
    "ou": "`App.java` (2 endroits), au commentaire `TODO étape 5`",
    "modele": "les lignes `Film roiLion = new Film(...);` et `System.out.println(roiLion);`, juste au-dessus de chaque TODO.",
+   "modele_code": "",
    "sujet": "Dans `App`, créez le film « Le Voyage de Chihiro » (125 minutes, animation), puis affichez-le.",
    "clair": "Deux lignes à écrire, chacune copiée sur celle du dessus : une qui crée l'objet `chihiro`, une qui l'affiche. `println` appelle tout seul le `toString` de l'étape 4.",
-   "indice": "`Film chihiro = new Film(...);` : le type, le nom de la variable, `new`, puis les trois valeurs dans l'ordre du constructeur. Doc : sections 2 et 5.",
+   "indice": "`Film chihiro = new Film(...);` : le type, le nom de la variable, `new`, puis les trois valeurs dans l'ordre du constructeur.",
    "aide": "Film ____ = new Film(\"____\", ____, \"____\");\nSystem.out.println(____);",
    "pour_verifier": "Appuie sur « Lancer App » (sous l'éditeur). Les trois premières lignes affichées sont tes trois films.",
    "fichiers_etape": [
@@ -339,9 +344,10 @@
    "palier": "p2",
    "ou": "`service/Programme.java` (2 endroits), au commentaire `TODO étape 6`",
    "modele": "dans `ListeDAttente.java`, l'attribut `prenoms` et la ligne du constructeur.",
+   "modele_code": "// Une liste de prénoms, private.\nprivate List<String> prenoms;\n\n// Le constructeur crée la liste vide : chaque liste d'attente reçoit la sienne.\npublic ListeDAttente() {\n    prenoms = new ArrayList<>();\n}",
    "sujet": "Le programme est composé d'une liste de films (`films`).",
    "clair": "« Est composé d'une liste » veut dire : un attribut de type liste, créé vide dans le constructeur. Deux lignes : la déclaration en haut, la création dans le constructeur. Les `import` de `List` et `ArrayList` sont déjà là.",
-   "indice": "Copie les deux lignes du modèle en remplaçant `String` par `Film` et `prenoms` par `films`. Doc : section 10.",
+   "indice": "Copie les deux lignes du modèle en remplaçant `String` par `Film` et `prenoms` par `films`.",
    "aide": "private List<____> films;\n\nfilms = new ____<>();",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -390,6 +396,7 @@
    "palier": "p2",
    "ou": "`service/Programme.java` (2 endroits), au commentaire `TODO étape 7`",
    "modele": "`ajouterPrenom` et `nombreDePrenoms`.",
+   "modele_code": "// Ajouter un élément à la fin de la liste.\npublic void ajouterPrenom(String prenom) {\n    prenoms.add(prenom);\n}\n\n// Compter les éléments.\npublic int nombreDePrenoms() {\n    return prenoms.size();\n}",
    "sujet": "On peut ajouter un film au programme, et obtenir le nombre de films.",
    "clair": "Les méthodes `ajouterFilm` et `nombreDeFilms` sont déjà là. Une ligne dans chacune.",
    "indice": "`add` range un élément dans la liste, `size()` compte les éléments.",
@@ -442,6 +449,7 @@
    "palier": "p2",
    "ou": "`service/Programme.java`, au commentaire `TODO étape 8`",
    "modele": "`contientPrenom`.",
+   "modele_code": "// Cet élément-là est-il dans la liste ?\npublic boolean contientPrenom(String prenom) {\n    return prenoms.contains(prenom);\n}",
    "sujet": "On peut savoir si un film est au programme.",
    "clair": "`contientFilm` reçoit un objet `Film` et répond `true` ou `false`. Une ligne.",
    "indice": "`contains` répond à la question « cet objet-là est-il dans la liste ? ».",
@@ -484,9 +492,10 @@
    "palier": "p2",
    "ou": "`service/Programme.java`, au commentaire `TODO étape 9`",
    "modele": "`contientPrenomCommencantPar`.",
+   "modele_code": "// Y a-t-il un élément qui vérifie une condition ?\n// On répond true dès qu'on trouve, et false seulement APRÈS la boucle.\npublic boolean contientPrenomCommencantPar(String debut) {\n    for (String prenom : prenoms) {\n        if (prenom.startsWith(debut)) {\n            return true;\n        }\n    }\n    return false;\n}",
    "sujet": "On peut savoir si un film portant un titre donné est au programme.",
-   "clair": "Cette fois on reçoit un **titre** (un texte), pas un objet `Film` : `contains` ne suffit plus. Il faut regarder les films un par un et comparer leur titre. Les lignes sont déjà écrites, en commentaire : **décommente-les** (sélectionne-les, puis `Ctrl+:` sur un clavier français, ou `Ctrl+/`), puis remplace les deux `____`. Laisse `return false;` en dessous de la boucle : on ne peut dire « non » qu'après avoir tout regardé.",
-   "indice": "Premier trou : la liste qu'on parcourt. Deuxième trou : « le titre de ce film est égal au titre reçu ». Deux textes se comparent avec `equals`, jamais avec `==`. Doc : section 11.",
+   "clair": "Cette fois on reçoit un **titre** (un texte), pas un objet `Film` : `contains` ne suffit plus. Il faut regarder les films un par un et comparer leur titre. Les lignes sont déjà écrites, en commentaire : **décommente-les** (sélectionne-les, puis appuie sur la touche `//` de la barre de symboles ; ou efface les `//` au début de chaque ligne), puis remplace les deux `____`. Laisse `return false;` en dessous de la boucle : on ne peut dire « non » qu'après avoir tout regardé.",
+   "indice": "Premier trou : la liste qu'on parcourt. Deuxième trou : « le titre de ce film est égal au titre reçu ». Deux textes se comparent avec `equals`, jamais avec `==`.",
    "aide": "for (Film film : films) {\n    if (film.____().equals(____)) {\n        return true;\n    }\n}\nreturn false;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -527,9 +536,10 @@
    "palier": "p2",
    "ou": "`service/Programme.java`, au commentaire `TODO étape 10`",
    "modele": "`retirerPrenomCommencantPar`.",
+   "modele_code": "// Retirer UN élément qui vérifie une condition, et le renvoyer (null si aucun).\n// Boucle avec indice : remove(i) retire la case i ET renvoie ce qu'elle contenait.\npublic String retirerPrenomCommencantPar(String debut) {\n    for (int i = 0; i < prenoms.size(); i++) {\n        if (prenoms.get(i).startsWith(debut)) {\n            return prenoms.remove(i);\n        }\n    }\n    return null;\n}",
    "sujet": "On peut retirer un film du programme à partir de son titre (attention, on ne retire qu'un film à la fois). La méthode retourne le film retiré, ou `null` si aucun film ne porte ce titre.",
    "clair": "La même recherche qu'à l'étape 9, mais avec un numéro de case `i`, parce que `remove(i)` a besoin du numéro. Et dès qu'on a retiré un film, on s'arrête (`return`) : c'est ce qui garantit qu'on n'en retire qu'un. Décommente, puis remplace les trois `____`.",
-   "indice": "Trou 1 : combien de films ? Trou 2 : le titre du film de la case `i` est égal à `titre`. Trou 3 : retire la case `i` ; `remove(i)` renvoie le film qu'elle contenait. Doc : section 10.",
+   "indice": "Trou 1 : combien de films ? Trou 2 : le titre du film de la case `i` est égal à `titre`. Trou 3 : retire la case `i` ; `remove(i)` renvoie le film qu'elle contenait.",
    "aide": "for (int i = 0; i < films.____(); i++) {\n    if (films.get(i).____().equals(titre)) {\n        return films.____(i);\n    }\n}\nreturn null;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -570,6 +580,7 @@
    "palier": "p2",
    "ou": "`service/Programme.java`, au commentaire `TODO étape 11`",
    "modele": "`prenomsCommencantPar`.",
+   "modele_code": "// Filtrer : une NOUVELLE liste avec les éléments qui vérifient une condition.\npublic List<String> prenomsCommencantPar(String debut) {\n    List<String> resultat = new ArrayList<>();\n    for (String prenom : prenoms) {\n        if (prenom.startsWith(debut)) {\n            resultat.add(prenom);\n        }\n    }\n    return resultat;\n}",
    "sujet": "On peut obtenir la collection des films du programme qui correspondent à un genre donné.",
    "clair": "On fabrique une **nouvelle** liste, `resultat`, et on y range les films du bon genre. Le programme lui-même ne change pas. Décommente les 7 lignes, remplace les deux `____`, puis supprime le `return new ArrayList<>();` du bas : Java refuse une ligne placée après un `return` (« Unreachable code »).",
    "indice": "Trou 1 : le genre de ce film est égal à `genre`. Trou 2 : ajoute `film` dans `resultat`.",
@@ -613,6 +624,7 @@
    "palier": "p2",
    "ou": "`service/Programme.java`, au commentaire `TODO étape 12`",
    "modele": "`nombreTotalDeLettres`.",
+   "modele_code": "// Additionner : un total qui grossit à chaque tour de boucle.\npublic int nombreTotalDeLettres() {\n    int total = 0;\n    for (String prenom : prenoms) {\n        total = total + prenom.length();\n    }\n    return total;\n}",
    "sujet": "On peut obtenir la durée totale du programme, en minutes.",
    "clair": "Additionner : un `total` qui part de 0 et grossit à chaque film. La première et la dernière ligne sont données en commentaire : décommente-les, supprime le `return 0;`, et écris **toi-même** la boucle entre les deux. C'est la première fois que tu l'écris sans trous, mais tu l'as déjà vue aux étapes 9 et 11.",
    "indice": "La boucle de l'étape 9 : `for (Film film : films) { ... }`. Dedans, une seule ligne : `total = total + ...`, avec la durée du film.",
@@ -655,6 +667,7 @@
    "palier": "p2",
    "ou": "`service/Programme.java`, au commentaire `TODO étape 13`",
    "modele": "le `toString` de `ListeDAttente`.",
+   "modele_code": "// Le texte : une première ligne, puis une ligne par élément.\n@Override\npublic String toString() {\n    String texte = \"Liste d'attente : \" + prenoms.size() + \" personnes\";\n    for (String prenom : prenoms) {\n        texte = texte + \"\\n\" + prenom;\n    }\n    return texte;\n}\n\n// Le constructeur crée la liste vide : chaque liste d'attente reçoit la sienne.\npublic ListeDAttente() {\n    prenoms = new ArrayList<>();\n}",
    "sujet": "Le programme dispose d'une méthode `toString` qui retourne une String contenant le nombre de films, puis un film par ligne :\n\n```text\nProgramme : 2 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\n```",
    "clair": "Décommente les 2 lignes, remplace le `____`, supprime le `return \"\";`, et écris la boucle entre les deux. Pour passer à la ligne dans un texte, on écrit `\"\\n\"`.",
    "indice": "Le trou : le nombre de films (étape 7). La boucle a la même forme qu'à l'étape 12, mais c'est `texte` qui grossit au lieu de `total`. `texte + film` appelle tout seul le `toString` du film (étape 4).",
@@ -697,6 +710,7 @@
    "palier": "p2",
    "ou": "`App.java`, au commentaire `TODO étape 14`",
    "modele": "les deux lignes `programme.ajouterFilm(...)` et `System.out.println(roiLion);`.",
+   "modele_code": "",
    "sujet": "Dans `App`, ajoutez « Le Voyage de Chihiro » au programme, puis affichez le programme.",
    "clair": "Deux lignes. On affiche un programme exactement comme un film : `println` appelle son `toString` (étape 13).",
    "indice": "Le film s'appelle `chihiro` (étape 5), le programme s'appelle `programme`.",
@@ -738,9 +752,10 @@
    "palier": "p3",
    "ou": "`metier/Seance.java` (2 endroits), au commentaire `TODO étape 15`",
    "modele": "l'attribut `places` et la ligne `this.places = places;`, juste au-dessus des TODO.",
+   "modele_code": "",
    "sujet": "Une `Seance` a un film (`film`) et un nombre de places libres (`places`).",
    "clair": "Les places sont déjà faites. Fais pareil pour le film : son type est `Film`, ta classe de la partie 1. Un attribut peut avoir pour type une de tes classes, exactement comme `String`. Pas besoin d'`import` : `Film` et `Seance` sont dans le même package, `metier`.",
-   "indice": "Même forme qu'aux étapes 1 et 2 : seul le type change. Doc : section 11 (l'objet rangé dans la séance est le film lui-même, pas une copie).",
+   "indice": "Même forme qu'aux étapes 1 et 2 : seul le type change. L'objet rangé dans la séance est le film lui-même, pas une copie.",
    "aide": "private ____ film;\n\nthis.____ = ____;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -789,9 +804,10 @@
    "palier": "p3",
    "ou": "`metier/Seance.java`, au commentaire `TODO étape 16`",
    "modele": "`getPlaces()`, juste au-dessus.",
+   "modele_code": "",
    "sujet": "On doit pouvoir obtenir le film d'une séance.",
    "clair": "Un getter, comme à l'étape 3. Ensuite on pourra enchaîner : `seance.getFilm().getTitre()` donne le titre du film de la séance.",
-   "indice": "`getPlaces()` fait `return places;`. Doc : section 8.",
+   "indice": "`getPlaces()` fait `return places;`.",
    "aide": "return ____;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -831,6 +847,7 @@
    "palier": "p3",
    "ou": "`metier/Seance.java`, au commentaire `TODO étape 17`",
    "modele": "dans `ListeDAttente.java`, `contientPrenomCommencantPar` : un `if` qui renvoie `true`, et `return false;` après.",
+   "modele_code": "// Y a-t-il un élément qui vérifie une condition ?\n// On répond true dès qu'on trouve, et false seulement APRÈS la boucle.\npublic boolean contientPrenomCommencantPar(String debut) {\n    for (String prenom : prenoms) {\n        if (prenom.startsWith(debut)) {\n            return true;\n        }\n    }\n    return false;\n}",
    "sujet": "Une séance permet de réserver un nombre de places. La réservation n'a lieu que s'il reste assez de places ; la méthode retourne `true` si la réservation a eu lieu, `false` sinon.",
    "clair": "S'il reste au moins `nombre` places : on enlève `nombre` aux places, et on renvoie `true`. Sinon on ne touche à rien, et on renvoie `false` (cette ligne est déjà là, en bas). Décommente les 4 lignes et remplace les deux `____`.",
    "indice": "Trou 1 : ce qu'on compare aux places. Trou 2 : les places moins le nombre réservé. `>=` veut dire « supérieur ou égal » : s'il reste 4 places, on peut en réserver 4.",
@@ -874,9 +891,10 @@
    "palier": "p3",
    "ou": "`metier/Cinema.java` (2 endroits), au commentaire `TODO étape 18`",
    "modele": "ton `Programme` de l'étape 6.",
+   "modele_code": "",
    "sujet": "Le `Cinema` est composé d'une liste de séances (`seances`).",
    "clair": "Exactement l'étape 6, dans `Cinema.java`, avec `Seance` à la place de `Film`.",
-   "indice": "Une déclaration en haut, une création dans le constructeur. Doc : section 10.",
+   "indice": "Une déclaration en haut, une création dans le constructeur.",
    "aide": "private List<____> seances;\n\nseances = new ____<>();",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -925,9 +943,10 @@
    "palier": "p3",
    "ou": "`metier/Cinema.java` (2 endroits), au commentaire `TODO étape 19`",
    "modele": "`ajouterFilm` de ton `Programme` (étape 7), et `getPlaces()` de `Seance` pour le getter.",
+   "modele_code": "",
    "sujet": "On peut ajouter une séance au cinéma, et obtenir la liste de ses séances.",
    "clair": "`ajouterSeance` : comme `ajouterFilm`. `getSeances` : un getter qui renvoie la liste entière. Le `Caissier` en aura besoin à l'étape 20 : il est dans une autre classe, il ne peut pas toucher l'attribut `private` du cinéma, alors il demande la liste par ce getter.",
-   "indice": "Doc : section 8, exemple 1 (`getCatalogue()` dans le TP04, c'est ce getter-là).",
+   "indice": "`getCatalogue()` dans le TP04, c'est ce getter-là.",
    "aide": "seances.____(seance);\n\nreturn ____;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -976,9 +995,10 @@
    "palier": "p3",
    "ou": "`service/Caissier.java`, au commentaire `TODO étape 20`",
    "modele": "`contientTitre` de ton `Programme` (étape 9).",
+   "modele_code": "",
    "sujet": "Le `Caissier` peut retrouver la séance d'un film à partir de son titre. La méthode prend en paramètre le titre et le `Cinema`, et retourne la séance, ou `null` s'il n'y en a pas.",
    "clair": "Le caissier n'a pas les séances : c'est le cinéma qui les a. Il reçoit donc le cinéma en paramètre, et lui demande sa liste avec le getter de l'étape 19. Ensuite, c'est l'étape 9, sauf qu'on renvoie la séance trouvée au lieu de `true`. Décommente, puis remplace les trois `____`.",
-   "indice": "Trou 1 : la méthode du cinéma qui donne les séances. Trou 2 : la méthode du film qui donne le titre. Trou 3 : ce qu'on a trouvé. Doc : section 7 (pourquoi le service reçoit l'objet en paramètre).",
+   "indice": "Trou 1 : la méthode du cinéma qui donne les séances. Trou 2 : la méthode du film qui donne le titre. Trou 3 : ce qu'on a trouvé.",
    "aide": "for (Seance seance : cinema.____()) {\n    if (seance.getFilm().____().equals(titre)) {\n        return ____;\n    }\n}\nreturn null;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -1018,9 +1038,10 @@
    "palier": "p3",
    "ou": "`service/Caissier.java`, au commentaire `TODO étape 21`",
    "modele": "`estVide()` dans `ListeDAttente.java` : une ligne qui réutilise une autre méthode de la même classe.",
+   "modele_code": "// Réutiliser une méthode de la même classe : on l'appelle par son nom, sans rien devant.\npublic boolean estVide() {\n    return nombreDePrenoms() == 0;\n}",
    "sujet": "Le `Caissier` peut indiquer si un film a une séance, à partir de son titre.",
    "clair": "Pas besoin d'une deuxième boucle : `seanceDuFilm` (étape 20) fait déjà la recherche. Le film est disponible si elle ne renvoie pas `null`. Une seule ligne, à la place du `return false;`.",
-   "indice": "Dans la même classe, on appelle une méthode par son nom, sans rien devant : `seanceDuFilm(titre, cinema)`. « Différent de » s'écrit `!=`. Doc : section 7.",
+   "indice": "Dans la même classe, on appelle une méthode par son nom, sans rien devant : `seanceDuFilm(titre, cinema)`. « Différent de » s'écrit `!=`.",
    "aide": "return seanceDuFilm(____, ____) != null;",
    "pour_verifier": "",
    "fichiers_etape": [
@@ -1060,6 +1081,7 @@
    "palier": "p3",
    "ou": "`service/Caissier.java`, au commentaire `TODO étape 22`",
    "modele": "`filmDisponible` (étape 21) pour l'appel à `seanceDuFilm`, et `reserver` (étape 17).",
+   "modele_code": "",
    "sujet": "Le `Caissier` peut vendre un nombre de places pour un film. La vente n'a lieu que si le film a une séance et que cette séance a assez de places ; la méthode retourne `true` si la vente a eu lieu.",
    "clair": "Trois temps : trouver la séance (étape 20) ; s'il n'y en a pas, renvoyer `false` ; sinon, demander à la séance de réserver (étape 17), et renvoyer sa réponse. Décommente les 5 lignes, remplace les `____`, et supprime le dernier `return false;`.",
    "indice": "Trous 1 et 2 : les deux valeurs que `vendre` a reçues et dont `seanceDuFilm` a besoin. Trou 3 : on demande à `seance` de réserver `nombre` places ; `reserver` renvoie déjà `true` ou `false`.",
@@ -1104,9 +1126,10 @@
    "palier": "p3",
    "ou": "`metier/Cinema.java` puis `App.java`, au commentaire `TODO étape 23`",
    "modele": "`dureeTotale` de ton `Programme` (étape 12).",
+   "modele_code": "",
    "sujet": "Le `Cinema` dispose d'une méthode `placesRestantes` qui retourne le nombre total de places encore libres, toutes séances confondues.",
    "clair": "Cette fois, tu écris **tout**, la première ligne de la méthode comprise : c'est ce que le TP te demandera. Elle s'appelle `placesRestantes`, elle est `public`, ne reçoit rien, et renvoie un `int`. Écris-la à l'endroit du TODO, dans `Cinema.java`. Son corps a la forme de `dureeTotale`, avec les séances et `getPlaces()`. Ensuite, dans `App.java`, décommente la ligne marquée « étape 23 ».\n\nPourquoi cette ligne de `App` était en commentaire : elle appelle `placesRestantes`, qui n'existait pas. C'est pour cette raison que l'`App` du TP est rouge au départ : il appelle des méthodes que tu n'as pas encore écrites. Le rouge disparaît au fur et à mesure que tu les écris.",
-   "indice": "La première ligne : `public` + le type renvoyé + le nom + `()` + `{`. Puis les lignes de `dureeTotale`. Doc : section 13 (comment se lit une méthode).",
+   "indice": "La première ligne : `public` + le type renvoyé + le nom + `()` + `{`. Puis les lignes de `dureeTotale`.",
    "aide": "public int placesRestantes() {\n    int total = 0;\n    for (Seance seance : ____) {\n        total = total + seance.____();\n    }\n    return total;\n}",
    "pour_verifier": "Appuie sur « Lancer App » : la dernière ligne est `Places restantes : 51`.",
    "fichiers_etape": [
@@ -1116,7 +1139,7 @@
    "morceaux": [
     {
      "nom": "metier/Cinema.java",
-     "avant": "\n    // TODO étape 23 : écris ici, toi-même, la méthode placesRestantes (voir le README)\n",
+     "avant": "\n    // TODO étape 23 : écris ici, toi-même, la méthode placesRestantes (voir la consigne de l'étape 23)\n",
      "apres": "\n    public int placesRestantes() {\n        int total = 0;\n        for (Seance seance : seances) {\n            total = total + seance.getPlaces();\n        }\n        return total;\n    }\n"
     },
     {

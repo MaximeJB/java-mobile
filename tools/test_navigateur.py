@@ -360,8 +360,36 @@ def cours_ui(page):
     sw = page.evaluate("document.documentElement.scrollWidth")
     page.screenshot(path=str(CAPT / '31-cinema-e01.png'), full_page=True)
     ctrl('K6-cinema-etape', 'Bravo' in txt and '2/2' in txt and sw <= 375, txt[:120] + f' / largeur {sw}')
+    # écrire sous le TODO en le gardant (le geste naturel) : c'est du travail, pas « rien écrit »
+    page.goto(URL + '#cinema:e02')
+    page.wait_for_selector('.etape-page h1:has-text("Étape 2")')
+    page.evaluate("""() => {
+        const it = window.__jm.items.find(i => i.id === 'e02'), m = it.morceaux[0];
+        const tas = [...document.querySelectorAll('.panneau textarea')];
+        const ta = tas[[...document.querySelectorAll('.fichiers button')].findIndex(b => b.textContent.includes(m.nom))];
+        ta.value = ta.value.replace(m.avant, m.avant + '        this.duree = duree;\\n        this.genre = genre;\\n');
+        ta.dispatchEvent(new Event('input', {bubbles: true}));
+    }""")
+    cliquer_verifier(page)
+    txt = page.inner_text('.zone-resultats')
+    ctrl('K11-cinema-sous-le-todo', 'Bravo' in txt, txt[:120])
+    # la touche « // » décommente les lignes à trous (étape 9)
+    page.goto(URL + '#cinema:e09')
+    page.wait_for_selector('.etape-page h1:has-text("Étape 9")')
+    modele = page.inner_text('.consigne')
+    page.evaluate("""() => {
+        const i = [...document.querySelectorAll('.fichiers button')].findIndex(b => b.textContent.includes('Programme.java'));
+        const ta = [...document.querySelectorAll('.panneau textarea')][i];
+        const a = ta.value.indexOf('        // for (Film film'), b = ta.value.indexOf('        // }', a) + 13;
+        ta.focus(); ta.setSelectionRange(a, b);
+    }""")
+    page.click('#barreSymboles button[data-val="C"]')
+    v = page.evaluate("""() => { const i = [...document.querySelectorAll('.fichiers button')].findIndex(b => b.textContent.includes('Programme.java'));
+        return [...document.querySelectorAll('.panneau textarea')][i].value; }""")
+    ctrl('K12-touche-commentaire', '        for (Film film : ____) {' in v and '        // TODO étape 9' in v and 'contientPrenomCommencantPar(String debut)' in modele,
+         'lignes décommentées, modèle affiché dans l\'étape')
     page.goto(URL + '#cinema:e05')
-    page.wait_for_selector('.etape-page')
+    page.wait_for_selector('.etape-page h1:has-text("Étape 5")')
     note = page.inner_text('.note-etapes') if page.query_selector('.note-etapes') else ''
     page.click('.note-etapes button')
     time.sleep(0.3)
@@ -369,13 +397,21 @@ def cours_ui(page):
     page.click('[data-a="app"]')
     attendre(page, "!document.querySelector('[data-a=\"app\"]').classList.contains('occupe') && document.querySelector('.zone-resultats').children.length > 0", 180)
     sortie = page.inner_text('.zone-resultats')
-    ctrl('K7-cinema-remplir-et-lancer', '2, 3, 4' in note and 'remplis' in apres and 'Le Roi lion - 88 min - animation' in sortie, sortie[:200])
+    ctrl('K7-cinema-remplir-et-lancer', '3, 4' in note and 'remplis' in apres and 'Le Roi lion - 88 min - animation' in sortie, sortie[:200])
+    # série 1, ex 2 : le code fourni est faux exprès ; « Vérifier » montre les erreurs tout de suite
+    page.goto(URL + '#s1:ex02')
+    page.wait_for_selector('.exercice-page:not(.etape-page) .panneau textarea')
+    cliquer_verifier(page)
+    txt = page.inner_text('.zone-resultats')
+    ctrl('K13-code-a-corriger', 'rien écrit' not in txt and ('erreur' in txt.lower() or 'ligne' in txt.lower()), txt[:120])
     # le switch à flèches (Java 14) est signalé
     page.goto(URL + '#s2:ex32')
-    page.wait_for_selector('.exercice-page')
+    page.wait_for_selector('.exercice-page:not(.etape-page)')
     ctrl('K8-java14-signale', 'Java 14' in page.inner_text('.exercice-page'), page.inner_text('.note-etapes')[:100] if page.query_selector('.note-etapes') else '')
     # tout effacer dans le cinéma ne touche pas la série 4
-    page.goto(URL + '#cinema:liste')
+    page.goto(URL + '#cinema:e01')
+    page.wait_for_selector('.etape-page')
+    page.goto(URL + '#liste')
     page.wait_for_selector('.liste')
     page.goto(URL + '#aide')
     page.wait_for_selector('.aide-page')
@@ -392,7 +428,8 @@ def cours_ui(page):
 
 
 def complet_cinema(page):
-    res = page.evaluate("""async () => {
+    a, b = [int(x) for x in PLAGE.split('-')] if PLAGE else (0, 99)
+    res = page.evaluate("""async ([a, b]) => {
         const c = window.__jm.serie, J = window.__jm.Java, out = [];
         const etat = (n) => {
             const f = {};
@@ -401,7 +438,7 @@ def complet_cinema(page):
             return Object.keys(f).map(nom => ({nom, code: f[nom]}));
         };
         const passe = (r) => r.etape === 'tests' && r.tests.length > 0 && r.tests.every(t => t.statut === 'OK');
-        for (const it of c.items) {
+        for (const it of c.items.slice(a, b + 1)) {
             const caches = c.caches.concat(it.tests_fichiers);
             const t0 = performance.now();
             const ap = await J.verifier(etat(it.num), it.tests_java, caches);
@@ -411,7 +448,7 @@ def complet_cinema(page):
                       ms_solution: Math.round(t1 - t0), detail: passe(ap) ? '' : JSON.stringify(ap).slice(0, 400)});
         }
         return out;
-    }""")
+    }""", [a, b])
     for r in res:
         print('   ', r['id'], 'corrigé OK' if r['sol_ok'] else 'CORRIGÉ KO', 'avant échoue' if r['sk_echoue'] else 'AVANT PASSE', r['ms_solution'], 'ms', r['detail'][:200], flush=True)
     rapport['complet'] = res

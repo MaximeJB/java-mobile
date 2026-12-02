@@ -321,3 +321,4 @@ button.item { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .fichiers button.a-faire { color: var(--encre); }
 .apres-partie { border-top: 1px dashed var(--trait); padding-top: 8px; }
 .intro-projet ul { margin: 6px 0; padding-left: 20px; }
+.cours-item .s.desc { color: var(--encre); opacity: 0.8; margin: 2px 0; }
