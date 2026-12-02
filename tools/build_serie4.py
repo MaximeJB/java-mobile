@@ -66,6 +66,10 @@ def adapt_text(t):
                "Chaque exercice a son onglet `App…java` (l'étape) et, souvent, l'onglet de la classe à compléter.", t)
     t = re.sub(r"Les deux étapes sont dans `AppRappels\.java`\.", "Chaque étape est une méthode de la classe `AppRappels`.", t)
     t = re.sub(r"et une étape dans `AppProgression\.java`\.", "et une étape dans la classe `AppProgression`.", t)
+    t = re.sub(r"Lis le message de `\./tester\.sh Ex\d+`", "Lis le message affiché après « Vérifier »", t)
+    t = t.replace("est celui de VS Code ; c'est aussi celui de `./tester.sh`.",
+                  "est celui de VS Code ; dans cette app, javac écrit « constructor … cannot be applied to given types », expliqué en français sous le message.")
+    t = t.replace("ECJ le signale, et", "VS Code le signale (javac, lui, ne dit rien), et")
     return t
 
 
@@ -92,7 +96,9 @@ def parse_tests(tests_src, app):
             imports.append(line.rstrip(';') + ';')
             continue
         if line.startswith('montre '):
-            montre.append(line[len('montre '):].strip())
+            m_txt = line[len('montre '):].strip()
+            m_txt = re.sub(r'^java src/\S+/(\w+)\.java\s+', r'main de \1 ', m_txt)
+            montre.append(m_txt)
             continue
         mb = re.match(r'^"(.*)" \{\s*$', line)
         if mb:
@@ -171,8 +177,8 @@ def build():
             serie['items'].append({
                 'kind': 'notion', 'id': 'notion-' + m.group(1), 'code_notion': m.group(1), 'titre': m.group(2).strip(),
                 'palier': palier['id'], 'hors_cours': fields.get('horscours') == 'oui',
-                'idee': s.get('idee', ''), 'syntaxe': s.get('syntaxe', ''), 'exemple': s.get('code', ''),
-                'exemple_classe': fields.get('fichier'), 'retenir': s.get('retenir', ''),
+                'idee': adapt_text(s.get('idee', '')), 'syntaxe': s.get('syntaxe', ''), 'exemple': s.get('code', ''),
+                'exemple_classe': fields.get('fichier'), 'retenir': adapt_text(s.get('retenir', '')),
                 'piege': adapt_text(s.get('piege', '')), 'piege_code': s.get('piege_code', ''),
             })
             continue
@@ -182,7 +188,7 @@ def build():
         num, titre = int(m.group(1)), m.group(3).strip()
         ex = {'kind': 'exercice', 'id': f'ex{num:02d}', 'num': num, 'titre': titre, 'palier': palier['id'],
               'notions': fields.get('notions', ''), 'consigne': adapt_text(s.get('consigne', '')),
-              'rappel': s.get('rappel', ''), 'indice': s.get('indice', ''),
+              'rappel': adapt_text(s.get('rappel', '')), 'indice': adapt_text(s.get('indice', '')),
               'decomposition': adapt_text(s.get('decomposition', '')), 'erreur': adapt_text(s.get('erreur', '')),
               'plus_loin': s.get('plus_loin', ''), 'exactitude': s.get('exactitude', '')}
         if fields.get('type') == 'prediction':

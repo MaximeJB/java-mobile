@@ -20,12 +20,12 @@
   {
    "id": "B5-etat-visible",
    "ok": true,
-   "detail": "Java se prépare… 1 s"
+   "detail": "Java se prépare… 0 s"
   },
   {
    "id": "B5-java-pret",
    "ok": true,
-   "detail": "Java prêt après 14.0 s (depuis l'ouverture)"
+   "detail": "Java prêt après 12.9 s (depuis l'ouverture)"
   },
   {
    "id": "B2-clavier",
@@ -50,12 +50,12 @@
   {
    "id": "A4-test-rate",
    "ok": true,
-   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 7.2 s"
+   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 7.3 s"
   },
   {
    "id": "A4-test-reussi",
    "ok": true,
-   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 7.1 s\n\nContinuer : "
+   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 7.0 s\n\nContinuer : "
   },
   {
    "id": "C2-pas-de-cache",
@@ -65,7 +65,7 @@
   {
    "id": "B6-temps",
    "ok": true,
-   "detail": "vérification en 6.7 s une fois Java prêt"
+   "detail": "vérification en 7.3 s une fois Java prêt"
   },
   {
    "id": "A10-sauvegarde",
@@ -100,12 +100,12 @@
   {
    "id": "A11-scanner",
    "ok": true,
-   "detail": "Sortie\n7.3 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n7.1 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "C3-accents",
    "ok": true,
-   "detail": "Sortie\n7.3 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n7.1 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "A5-code-libre",
@@ -115,17 +115,17 @@
   {
    "id": "B7-boucle-infinie",
    "ok": true,
-   "detail": "arrêtée en 11.9 s : Sortie\n11.5 s\n(rien n'a été affiché)\n\nTon code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie la condition "
+   "detail": "arrêtée en 11.8 s : Sortie\n11.4 s\n(rien n'a été affiché)\n\nTon code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie la condition "
   },
   {
    "id": "C4-exception",
    "ok": true,
-   "detail": "Sortie\n6.1 s\n(rien n'a été affiché)\n\nException NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?)"
+   "detail": "Sortie\n6.3 s\n(rien n'a été affiché)\n\nException NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?)"
   },
   {
    "id": "C1-java11",
    "ok": true,
-   "detail": "Sortie\n6.6 s\nV-1 2 abab\n"
+   "detail": "Sortie\n7.3 s\nV-1 2 abab\n"
   },
   {
    "id": "C1-version",
@@ -139,8 +139,8 @@
   },
   {
    "id": "B4-indentation",
-   "ok": false,
-   "detail": "'class A {\\n    ' / '\\n    ;\\n    }'"
+   "ok": true,
+   "detail": "'class A {\\n    ' / ' A {\\n    ;\\n}'"
   },
   {
    "id": "B3-barre-symboles",
@@ -164,9 +164,9 @@
   }
  ],
  "mesures": {
-  "preparation_java_s": 14.0,
-  "verifier_ex01_squelette_s": 5.2,
-  "verifier_ex01_faute_s": 7.3,
-  "verifier_ex01_solution_s": 6.7
+  "preparation_java_s": 12.9,
+  "verifier_ex01_squelette_s": 4.7,
+  "verifier_ex01_faute_s": 7.7,
+  "verifier_ex01_solution_s": 7.3
  }
 }

@@ -257,7 +257,7 @@
    "rappel": "",
    "indice": "Comment s'appelle un constructeur ? Dans son corps, comment distinguer l'attribut `film` du paramètre `film` ?",
    "decomposition": "- `public Ticket(String film, int salle)` : le nom de la classe, pas de type de retour.\n- `this.film = film;` : l'attribut de l'objet en cours de création reçoit la valeur du paramètre.\n- Dans l'étape, `new Ticket(film, salle)` appelle ce constructeur.",
-   "erreur": "- Oublier `this` dans le constructeur : `film = film;`. ECJ le signale, et les attributs restent vides. → Le test « le film est rangé » échoue : attendu : \"Dune\", obtenu : null",
+   "erreur": "- Oublier `this` dans le constructeur : `film = film;`. VS Code le signale (javac, lui, ne dit rien), et les attributs restent vides. → Le test « le film est rangé » échoue : attendu : \"Dune\", obtenu : null",
    "plus_loin": "",
    "exactitude": "",
    "type": "code",
@@ -319,7 +319,7 @@
    "syntaxe": "public NomDeLaClasse() {\n}",
    "exemple": "public class DefautDemo {\n    public static void main(String[] args) {\n        Salle grande = new Salle(120);\n        Salle inconnue = new Salle();\n        System.out.println(grande.places + \" \" + inconnue.places);\n    }\n}\n\nclass Salle {\n    int places;\n\n    Salle() {\n    }\n\n    Salle(int places) {\n        this.places = places;\n    }\n}",
    "exemple_classe": "DefautDemo",
-   "retenir": "- Le constructeur vide ne fait rien : les attributs gardent leurs valeurs par défaut (0 ici).\n- Le message du cours (« The constructor Voiture() is undefined ») est celui de VS Code ; c'est aussi celui de `./tester.sh`.",
+   "retenir": "- Le constructeur vide ne fait rien : les attributs gardent leurs valeurs par défaut (0 ici).\n- Le message du cours (« The constructor Voiture() is undefined ») est celui de VS Code ; dans cette app, javac écrit « constructor … cannot be applied to given types », expliqué en français sous le message.",
    "piege": "supprimer le constructeur vide de `Salle` en gardant `new Salle()` : le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
    "piege_code": "public class PiegeDefaut {\n    public static void main(String[] args) {\n        Salle inconnue = new Salle();\n        System.out.println(inconnue.places);\n    }\n}\n\nclass Salle {\n    int places;\n\n    Salle(int places) {\n        this.places = places;\n    }\n}"
   },
@@ -332,7 +332,7 @@
    "notions": "N4",
    "consigne": "L'étape 6 crée un agent avec `new Agent()`, mais `Agent.java` n'a qu'un constructeur avec paramètres : le code ne compile pas. Sans toucher à l'étape ni au constructeur existant, ajoute dans `Agent.java` ce qu'il faut pour que les deux façons de créer un agent fonctionnent.",
    "rappel": "",
-   "indice": "Lis le message de `./tester.sh Ex06` : quel constructeur manque ? Que doit-il contenir ?",
+   "indice": "Lis le message affiché après « Vérifier » : quel constructeur manque ? Que doit-il contenir ?",
    "decomposition": "- `public Agent() { }` : le constructeur vide, réécrit explicitement.\n- Il ne fait rien : `nom` reste `null` et `grade` 0.\n- Le constructeur avec paramètres reste utilisable.",
    "erreur": "- Remplacer le constructeur avec paramètres par le constructeur vide : l'étape compile, mais `new Agent(\"Léa\", 3)` ne marche plus. → Le code ne compile pas.",
    "plus_loin": "",
@@ -781,7 +781,7 @@
    ],
    "exemples": [],
    "montre": [
-    "java src/fr/gouv/finances/enfip/serie4/Horloge.java  →  8 h 00, 8 h 15, 8 h 30, 8 h 45, 9 h 00 (une par ligne)"
+    "main de Horloge →  8 h 00, 8 h 15, 8 h 30, 8 h 45, 9 h 00 (une par ligne)"
    ]
   },
   {
@@ -2340,7 +2340,7 @@
    "rappel": "Lever une exception (série 2, Notion H1) : `throw new IllegalArgumentException(message);` arrête la méthode à cette ligne, et l'appelant reçoit l'exception. Exemple d'une autre forme :\n\n```java\nif (personnes == 0) {\n    throw new IllegalArgumentException(\"aucune personne dans le foyer\");\n}\n```",
    "indice": "Où placer le test : avant ou après avoir enregistré la valeur ? Un constructeur qui lève une exception produit-il un objet ?",
    "decomposition": "- `if (centimes < 0)` : seul cas refusé ; zéro est un montant valide.\n- `throw new IllegalArgumentException(\"montant négatif : \" + centimes);` : le constructeur s'arrête, aucun objet n'est créé, et `new Montant(-1)` ne renvoie rien.\n- `this.centimes = centimes;` n'est atteint que pour une valeur valide : un `Montant` existant est toujours positif ou nul.",
-   "erreur": "- Écrire `centimes <= 0` : un montant de zéro, valide, est refusé. → Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans Montant.le constructeur",
+   "erreur": "- Écrire `centimes <= 0` : un montant de zéro, valide, est refusé. → Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans le constructeur de Montant",
    "plus_loin": "",
    "exactitude": "",
    "type": "code",

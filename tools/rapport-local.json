@@ -380,7 +380,7 @@
    "solution_passe": true,
    "squelette_echoue": true,
    "erreur_echoue": true,
-   "erreur_message": "Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans Montant.le constructeur",
+   "erreur_message": "Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans le constructeur de Montant",
    "ok": true
   },
   {
