@@ -3,9 +3,12 @@
 (function () {
   'use strict';
 
-  const LIB_VERSION = 'v5';
+  const LIB_VERSION = 'v6';
   const LIB_DIR = '/files/jm-lib-' + LIB_VERSION + '/';
-  const LIB_FILES = ['Verif.java', '_G.java', 'Lanceur.java'];
+  const LIB_FILES = ['Verif.java', '_G.java', 'Lanceur.java', 'Javac.java', 'JUnit.java',
+    'junit/Test.java', 'junit/DisplayName.java', 'junit/Order.java', 'junit/Tag.java', 'junit/Tags.java',
+    'junit/TestMethodOrder.java', 'junit/MethodOrderer.java', 'junit/Assertions.java'];
+  const base = (f) => f.slice(f.lastIndexOf('/') + 1);
   const enc = new TextEncoder();
 
   const Java = {
@@ -31,9 +34,9 @@
   }
 
   /* -------- garde-fou contre les boucles infinies --------
-     Chaque condition de boucle devient « _G.c() && (condition) » ; _G.c() compte les tours et
+     Chaque condition de boucle devient « jm._G.c() && (condition) » ; jm._G.c() compte les tours et
      arrête le programme au-delà de quelques secondes. Les boucles « while (true) » et « for (;;) »
-     (condition constante) reçoivent _G.t(); au début de leur corps. Rien n'est ajouté en fin de ligne :
+     (condition constante) reçoivent jm._G.t(); au début de leur corps. Rien n'est ajouté en fin de ligne :
      les numéros de ligne restent ceux de l'élève. */
   function instrumenter(src) {
     const n = src.length;
@@ -92,29 +95,29 @@
           if (mot === 'while') {
             const cond = src.slice(k + 1, p.fin);
             if (constante(cond)) {
-              if (corpsAccolade) { out += src.slice(i, q + 1) + ' _G.t();'; i = q + 1; }
+              if (corpsAccolade) { out += src.slice(i, q + 1) + ' jm._G.t();'; i = q + 1; }
             } else {
-              out += src.slice(i, k + 1) + '_G.c() && (' + cond + ')' + src.slice(p.fin, p.fin + 1);
+              out += src.slice(i, k + 1) + 'jm._G.c() && (' + cond + ')' + src.slice(p.fin, p.fin + 1);
               i = p.fin + 1;
             }
           } else if (p.pv.length === 2) {
             const a = p.pv[0], b = p.pv[1];
             const cond = src.slice(a + 1, b);
             if (constante(cond)) {
-              if (corpsAccolade) { out += src.slice(i, q + 1) + ' _G.t();'; i = q + 1; }
+              if (corpsAccolade) { out += src.slice(i, q + 1) + ' jm._G.t();'; i = q + 1; }
             } else {
-              out += src.slice(i, a + 1) + ' _G.c() && (' + cond + ')' + src.slice(b, p.fin + 1);
+              out += src.slice(i, a + 1) + ' jm._G.c() && (' + cond + ')' + src.slice(b, p.fin + 1);
               i = p.fin + 1;
             }
           } else if (corpsAccolade) { // for (Type x : collection) {
-            out += src.slice(i, q + 1) + ' _G.t();';
+            out += src.slice(i, q + 1) + ' jm._G.t();';
             i = q + 1;
           }
           continue;
         }
         if (mot === 'do' && motCle) {
           const k = sauterBlancs(i);
-          if (src[k] === '{') { out += src.slice(i, k + 1) + ' _G.t();'; i = k + 1; }
+          if (src[k] === '{') { out += src.slice(i, k + 1) + ' jm._G.t();'; i = k + 1; }
         }
         continue;
       }
@@ -130,7 +133,7 @@
     const lignes = sortie.replace(/\r/g, '').split('\n');
     const erreurs = [];
     let cur = null;
-    const re = /^\/str\/(.+?\.java):(\d+): (error|warning|erreur|avertissement): (.*)$/;
+    const re = /^(\/.+?\.java):(\d+): (error|warning|erreur|avertissement): (.*)$/;
     for (const l of lignes) {
       const m = l.match(re);
       if (m) {
@@ -147,7 +150,9 @@
       e.lieu = loc ? loc.replace(/^\s*location:\s*/, '') : '';
       const autres = e.suite.filter((l) => !/^\s*(symbol|location):/.test(l));
       e.codeLigne = autres[0] || '';
-      e.fichier = e.fichier.replace(/^src_/, '');
+      // « /files/jm-run-xxx/src/atelier/Outil.java » -> « atelier/Outil.java » (le nom du fichier dans l'app)
+      const i = e.fichier.indexOf('/src/');
+      e.fichier = i >= 0 ? e.fichier.slice(i + 5) : e.fichier.replace(/^\/str\/(src_)?/, '');
     }
     return erreurs.filter((e) => e.grave);
   }
@@ -235,10 +240,10 @@
           if (!r.ok) throw new Error('fichier ' + f + ' introuvable');
           return [f, await r.text()];
         }));
-        for (const [f, s] of sources) ecrireStr(f, s);
+        for (const [f, s] of sources) ecrireStr(base(f), s);
         viderConsole();
         const code = await cheerpjRunMain('com.sun.tools.javac.Main', '', '-encoding', 'UTF-8', '-nowarn', '-d', LIB_DIR,
-          ...LIB_FILES.map((f) => '/str/' + f));
+          ...LIB_FILES.map((f) => '/str/' + base(f)));
         if (code !== 0) throw new Error('compilation de la bibliothèque impossible : ' + lireConsole().slice(0, 300));
         viderConsole();
         Java.etat = 'pret';
@@ -264,37 +269,69 @@
     return '/files/jm-run-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '/';
   }
 
-  /* Compile une liste de fichiers {nom, code, garde}. Renvoie {ok, erreurs, brut, dossier, ms}. */
-  /* Une ligne « package ...; » (copiée depuis VS Code) est remplacée par une ligne vide :
-     tout est compilé dans le package par défaut, et les numéros de ligne ne bougent pas. */
+  /* Une ligne « package ...; » est remplacée par une ligne vide (les numéros de ligne ne bougent pas).
+     Utilisé seulement quand les tests sont dans le package par défaut (séries sans package) :
+     un « package » copié depuis VS Code ne gêne alors pas. */
   function sansPackage(code) {
     return code.replace(/^([ \t]*)package\s+[\w.]+\s*;[ \t]*$/m, '$1');
   }
   Java.sansPackage = sansPackage;
 
-  async function compiler(fichiers, dossier) {
-    const chemins = [];
+  function paquet(code) {
+    const propre = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+    const m = propre.match(/^\s*package\s+([\w.]+)\s*;/m);
+    return m ? m[1] : '';
+  }
+  Java.paquet = paquet;
+
+  /* Compile une liste de fichiers {nom, code, garde} (nom : « Livre.java » ou « atelier/Outil.java »).
+     Chaque fichier va dans /str/ sous un nom unique ; jm.Javac les range dans dossier/src/ puis lance javac.
+     Renvoie {ok, erreurs, brut, dossier, ms}. */
+  async function compiler(fichiers, dossier, options) {
+    const opts = options || {};
     const originaux = {};
-    for (const f of fichiers) {
-      const propre = f.garde ? sansPackage(f.code) : f.code;
+    const liste = [];
+    const chemins = [];
+    const parBase = {};
+    // Cas courant : tous les fichiers ont un nom différent -> javac lit directement /str/<Nom>.java (le plus rapide).
+    // Deux fichiers du même nom dans deux packages (postale/Adresse.java et web/Adresse.java) -> jm.Javac les range
+    // d'abord dans de vrais dossiers.
+    const bases = fichiers.map((f) => base(f.nom));
+    const direct = new Set(bases).size === bases.length;
+    fichiers.forEach((f, i) => {
+      const propre = f.garde && opts.sansPackage ? sansPackage(f.code) : f.code;
       const code = f.garde ? instrumenter(propre) : propre;
       originaux[f.nom] = f.code;
-      ecrireStr(f.nom, code);
-      ecrireStr('src_' + f.nom, f.code);
-      chemins.push('/str/' + f.nom);
-    }
+      ecrireStr('src_' + f.nom.replace(/\//g, '_'), f.code);
+      if (direct) {
+        ecrireStr(bases[i], code);
+        chemins.push('/str/' + bases[i]);
+        parBase[bases[i]] = f.nom;
+      } else {
+        ecrireStr('jm_s' + i + '.txt', code);
+        liste.push('/str/jm_s' + i + '.txt\t' + f.nom);
+      }
+    });
     viderConsole();
     const t0 = performance.now();
-    const code = await cheerpjRunMain('com.sun.tools.javac.Main', '', '-encoding', 'UTF-8', '-nowarn',
-      '-cp', LIB_DIR, '-d', dossier, ...chemins);
+    let code;
+    if (direct) {
+      code = await cheerpjRunMain('com.sun.tools.javac.Main', '', '-encoding', 'UTF-8', '-nowarn',
+        '-cp', LIB_DIR, '-d', dossier, ...chemins);
+    } else {
+      ecrireStr('jm_liste.txt', liste.join('\n') + '\n');
+      code = await cheerpjRunMain('jm.Javac', LIB_DIR, '/str/jm_liste.txt', dossier, LIB_DIR);
+    }
     const brut = lireConsole();
     const ms = Math.round(performance.now() - t0);
     const erreurs = code === 0 ? [] : lireErreurs(brut);
+    for (const e of erreurs) if (parBase[e.fichier]) e.fichier = parBase[e.fichier];
     for (const e of erreurs) {
       // la ligne montrée est celle que l'élève a écrite, sans le garde-fou ajouté
       const src = originaux[e.fichier];
       if (src != null) e.codeLigne = src.split('\n')[e.ligne - 1] || e.codeLigne;
     }
+    if (code !== 0 && !erreurs.length) erreurs.push({ fichier: '', ligne: 0, grave: true, message: brut.trim().split('\n')[0] || 'compilation impossible', suite: [], symbole: '', lieu: '', codeLigne: '' });
     return { ok: code === 0, erreurs, brut, dossier, ms };
   }
 
@@ -317,16 +354,19 @@
   }
 
   /* Vérifie un exercice : fichiers de l'élève + Tests.java. */
-  Java.verifier = function (fichiers, testsJava) {
+  /* caches : fichiers fournis que l'élève ne voit pas (outils des tests). */
+  Java.verifier = function (fichiers, testsJava, caches) {
     return enFile(async () => {
       await Java.demarrer();
       const dossier = nouveauDossier();
       const t0 = performance.now();
-      const comp = await compiler(fichiers.map((f) => ({ nom: f.nom, code: f.code, garde: true }))
-        .concat([{ nom: 'Tests.java', code: testsJava, garde: false }]), dossier);
+      const pq = paquet(testsJava);
+      const comp = await compiler(fichiers.map((f) => ({ nom: f.nom, code: f.code, garde: f.garde !== false }))
+        .concat((caches || []).map((f) => ({ nom: f.nom, code: f.code, garde: false })))
+        .concat([{ nom: 'Tests.java', code: testsJava, garde: false }]), dossier, { sansPackage: !pq });
       if (!comp.ok) return { etape: 'compilation', erreurs: comp.erreurs, brut: comp.brut, ms: Math.round(performance.now() - t0) };
       viderConsole();
-      const exit = await cheerpjRunMain('Tests', dossier + ':' + LIB_DIR, dossier);
+      const exit = await cheerpjRunMain(pq ? pq + '.Tests' : 'Tests', dossier + ':' + LIB_DIR, dossier);
       const r = lireResultats(lireConsole());
       viderConsole();
       return { etape: 'tests', exit, tests: r.tests, fin: r.fin, affiche: r.affiche, msCompilation: comp.ms, ms: Math.round(performance.now() - t0) };
@@ -339,12 +379,19 @@
       await Java.demarrer();
       const dossier = nouveauDossier();
       const t0 = performance.now();
-      const comp = await compiler(fichiers.map((f) => ({ nom: f.nom, code: f.code, garde: true })), dossier);
+      const comp = await compiler(fichiers.map((f) => ({ nom: f.nom, code: f.code, garde: f.garde !== false })), dossier);
       if (!comp.ok) return { etape: 'compilation', erreurs: comp.erreurs, brut: comp.brut, ms: Math.round(performance.now() - t0) };
+      // nom complet de la classe à lancer : avec son package s'il y en a un
+      if (classePrincipale.indexOf('.') < 0) {
+        const re = new RegExp('\\b(class|interface|enum|record)\\s+' + classePrincipale + '\\b');
+        const f = fichiers.find((x) => re.test(x.code));
+        const pq = f ? paquet(f.code) : '';
+        if (pq) classePrincipale = pq + '.' + classePrincipale;
+      }
       const fichierEntree = entree ? '/str/jm_entree.txt' : '';
       if (entree) ecrireStr('jm_entree.txt', entree.endsWith('\n') ? entree : entree + '\n');
       viderConsole();
-      await cheerpjRunMain('Lanceur', dossier + ':' + LIB_DIR, classePrincipale, fichierEntree, dossier);
+      await cheerpjRunMain('jm.Lanceur', dossier + ':' + LIB_DIR, classePrincipale, fichierEntree, dossier);
       const brut = lireConsole().replace(/\r/g, '');
       viderConsole();
       let erreur = null;

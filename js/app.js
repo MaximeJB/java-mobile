@@ -11,10 +11,31 @@
     effacer(cle) { try { localStorage.removeItem(PREFIXE + cle); } catch (e) { /* rien */ } },
   };
 
+  /* Les cours. La série 4 garde ses clés d'origine (jm1:code:ex05, jm1:etat…) : le travail déjà fait ne bouge pas.
+     Les autres cours rangent les leurs sous un préfixe (jm1:s1/code:ex05, jm1:cinema/f:App.java…). */
+  const COURS = [
+    { id: 'serie1', hash: 's1', fichier: 'data/serie1.json', court: 'Série 1', titre: 'Types et opérateurs', total: 40, prefixe: 's1/' },
+    { id: 'serie2', hash: 's2', fichier: 'data/serie2.json', court: 'Série 2', titre: 'Les structures de contrôle', total: 40, prefixe: 's2/' },
+    { id: 'serie3', hash: 's3', fichier: 'data/serie3.json', court: 'Série 3', titre: 'La classe String', total: 40, prefixe: 's3/' },
+    { id: 'serie4', hash: '', fichier: 'data/serie4.json', court: 'Série 4', titre: 'La classe en Java', total: 40, prefixe: '' },
+    { id: 'serie5', hash: 's5', fichier: 'data/serie5.json', court: 'Série 5', titre: 'Les packages et les classes enveloppantes', total: 40, prefixe: 's5/' },
+    { id: 'serie6', hash: 's6', fichier: 'data/serie6.json', court: 'Série 6', titre: 'Les collections et l\'architecture en couches', total: 40, prefixe: 's6/' },
+    { id: 'cinema', hash: 'cinema', fichier: 'data/cinema.json', court: 'Cinéma', titre: 'Le cinéma : un projet en 23 étapes', total: 23, prefixe: 'cinema/', projet: true },
+  ];
+  let cours = COURS.find((c) => c.id === 'serie4');
+  const C = {
+    lire(cle, defaut) { return S.lire(cours.prefixe + cle, defaut); },
+    ecrire(cle, val) { S.ecrire(cours.prefixe + cle, val); },
+    effacer(cle) { S.effacer(cours.prefixe + cle); },
+  };
+  /* Lien vers un exercice du cours courant (la série 4 garde ses liens d'origine : #ex05). */
+  function lien(id) { return cours.hash ? cours.hash + ':' + id : id; }
+
   const vue = document.getElementById('vue');
   let serie = null;
   let items = [];
-  let etat = S.lire('etat', {});           // id -> 'reussi' | 'essaye' | 'lu'
+  let etat = {};           // id -> 'reussi' | 'essaye' | 'lu'
+  const donnees = {};      // cours déjà chargés
   let minuteurSauvegarde = null;
 
   /* ------------------------------------------------------------ utilitaires */
@@ -51,7 +72,7 @@
 
   function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
 
-  function sauverEtat() { S.ecrire('etat', etat); }
+  function sauverEtat() { C.ecrire('etat', etat); }
 
   function dialogue(message, oui, non) {
     return new Promise((resoudre) => {
@@ -332,38 +353,57 @@
   }
 
   let vueCourante = null;
-  function rendre() {
-    const h = decodeURIComponent(location.hash.replace(/^#/, '')) || 'liste';
-    if (vueCourante === 'liste') { try { sessionStorage.setItem('jm-liste-y', String(window.scrollY)); } catch (e) { /* rien */ } }
-    vueCourante = (h === 'libre' || h === 'aide' || items.some((i) => i.id === h)) ? h : 'liste';
+  function cleDefilement() { return 'jm-liste-y' + (cours.prefixe ? ':' + cours.id : ''); }
+  async function rendre() {
+    if (!serie) return;   // pas encore chargé : demarrer() affichera la page
+    let h = decodeURIComponent(location.hash.replace(/^#/, '')) || 'liste';
+    // « s5:ex12 » : exercice 12 de la série 5. Un lien sans préfixe (#ex12) est un lien de la série 4.
+    let voulu = null;
+    const m = h.match(/^([a-z0-9]+):(.+)$/);
+    const cm = m && COURS.find((c) => c.hash && c.hash === m[1]);
+    if (cm) { voulu = cm.id; h = m[2]; } else if (/^(ex\d+|notion-\w+)$/.test(h)) voulu = 'serie4';
+    if (vueCourante === 'liste') { try { sessionStorage.setItem(cleDefilement(), String(window.scrollY)); } catch (e) { /* rien */ } }
+    if (voulu && voulu !== cours.id) {
+      try { await chargerCours(voulu); } catch (e) { voulu = null; }
+    }
+    vueCourante = (h === 'libre' || h === 'aide' || h === 'cours' || items.some((i) => i.id === h)) ? h : 'liste';
     BarreSymboles.el && (BarreSymboles.el.hidden = true);
     document.body.classList.remove('clavier');
     vue.innerHTML = '';
     window.scrollTo(0, 0);
     if (h === 'libre') { marquerOnglet('libre'); rendreLibre(); }
     else if (h === 'aide') { marquerOnglet('aide'); rendreAide(); }
+    else if (h === 'cours') { marquerOnglet('liste'); rendreCours(); }
     else {
       marquerOnglet('liste');
       const it = items.find((i) => i.id === h);
-      if (it) { S.ecrire('dernier', it.id); if (it.kind === 'notion') rendreNotion(it); else rendreExercice(it); }
-      else rendreListe();
+      if (it) {
+        C.ecrire('dernier', it.id);
+        if (it.kind === 'notion') rendreNotion(it);
+        else if (it.kind === 'etape') rendreEtape(it);
+        else rendreExercice(it);
+      } else rendreListe();
     }
   }
 
   /* ------------------------------------------------------------ liste */
   function rendreListe() {
-    const exs = items.filter((i) => i.kind === 'exercice');
+    const exs = items.filter((i) => i.kind === 'exercice' || i.kind === 'etape');
     const faits = exs.filter((i) => etat[i.id] === 'reussi').length;
-    const dernier = S.lire('dernier', null);
+    const dernier = C.lire('dernier', null);
     const it = dernier && items.find((i) => i.id === dernier);
+    const mot = cours.projet ? 'étapes réussies' : 'exercices réussis';
     let html = `<section class="page liste">
-      <div class="progres"><div class="progres-txt"><b>${faits}</b> / ${exs.length} exercices réussis</div>
+      <a class="changer-cours" href="#cours"><span class="cc-txt"><span class="cc-s">${esc(cours.court)}</span><span class="cc-t">${esc(cours.titre)}</span></span><span class="cc-b">Changer de cours ›</span></a>
+      <div class="progres"><div class="progres-txt"><b>${faits}</b> / ${exs.length} ${mot}</div>
       <div class="jauge"><span style="width:${Math.round(100 * faits / exs.length)}%"></span></div></div>`;
     if (it) html += `<button type="button" class="btn principal reprendre" data-id="${it.id}">Reprendre : ${esc(libelle(it))}</button>`;
+    else if (cours.projet && serie.intro) html += `<div class="bloc intro-projet">${md(serie.intro)}</div>`;
+    const groupes = cours.projet ? serie.parties : serie.paliers;
     let noteP4 = false;
-    for (const p of serie.paliers) {
-      html += `<h2 class="palier">Palier ${p.num} — ${esc(p.titre)}</h2>`;
-      if (p.num === 5 && !noteP4) {
+    for (const p of groupes) {
+      html += `<h2 class="palier">${cours.projet ? 'Partie' : 'Palier'} ${p.num} — ${esc(p.titre)}</h2>`;
+      if (!cours.projet && p.num === 5 && !noteP4 && !groupes.some((x) => x.num === 4)) {
         noteP4 = true;
         html += '<p class="palier-note">Il n\'y a pas de palier 4 dans cette série : après le niveau du cours vient directement le dépassement (notions hors cours).</p>';
       }
@@ -373,38 +413,55 @@
         const st = etat[i.id];
         const marque = i.kind === 'notion' ? (st === 'lu' ? '✓' : '📘') : (st === 'reussi' ? '✓' : st === 'essaye' ? '•' : String(i.num));
         const cls = i.kind === 'notion' ? 'notion' : 'exercice';
-        html += `<li><a href="#${i.id}" class="item ${cls} ${st || ''}"><span class="pastille-item">${marque}</span>
+        let sous;
+        if (i.kind === 'notion') sous = i.hors_cours ? 'Hors cours · à lire' : 'À lire, exemples à lancer';
+        else if (i.kind === 'etape') sous = 'Étape ' + i.num + ' · ' + i.minutes + ' min · ' + esc(i.fichiers_etape.join(', '));
+        else sous = i.type === 'prediction' ? 'Prédire la sortie' : 'Exercice ' + i.num + (i.notions ? ' · ' + esc(i.notions) : '');
+        if (i.java_requis) sous += ' · Java ' + i.java_requis + ' : à essayer dans VS Code';
+        html += `<li><a href="#${lien(i.id)}" class="item ${cls} ${st || ''}"><span class="pastille-item">${marque}</span>
           <span class="txt"><span class="t">${esc(i.kind === 'notion' ? 'Notion ' + i.code_notion + ' · ' + i.titre : i.titre)}</span>
-          <span class="s">${i.kind === 'notion' ? (i.hors_cours ? 'Hors cours · à lire' : 'À lire, exemples à lancer') : (i.type === 'prediction' ? 'Prédire la sortie' : 'Exercice ' + i.num + (i.notions ? ' · ' + esc(i.notions) : ''))}</span></span></a></li>`;
+          <span class="s">${sous}</span></span></a></li>`;
       }
       html += '</ul>';
+      if (p.apres) html += `<div class="intro apres-partie">${md(p.apres)}</div>`;
     }
     html += '</section>';
     vue.innerHTML = html;
     const r = vue.querySelector('.reprendre');
-    if (r) r.addEventListener('click', () => aller(r.dataset.id));
+    if (r) r.addEventListener('click', () => aller(lien(r.dataset.id)));
     let y = 0;
-    try { y = parseInt(sessionStorage.getItem('jm-liste-y') || '0', 10) || 0; } catch (e) { y = 0; }
+    try { y = parseInt(sessionStorage.getItem(cleDefilement()) || '0', 10) || 0; } catch (e) { y = 0; }
     if (y) requestAnimationFrame(() => window.scrollTo(0, y));
   }
 
-  function libelle(i) { return i.kind === 'notion' ? 'Notion ' + i.code_notion + ' · ' + i.titre : 'Ex ' + i.num + ' · ' + i.titre; }
+  function libelle(i) {
+    if (i.kind === 'notion') return 'Notion ' + i.code_notion + ' · ' + i.titre;
+    if (i.kind === 'etape') return 'Étape ' + i.num + ' · ' + i.titre;
+    return 'Ex ' + i.num + ' · ' + i.titre;
+  }
 
   function enTete(it) {
     const idx = items.indexOf(it);
     const prec = items[idx - 1], suiv = items[idx + 1];
-    const p = serie.paliers.find((x) => x.id === it.palier);
+    const p = (cours.projet ? serie.parties : serie.paliers).find((x) => x.id === it.palier);
     const h = el(`<div class="entete-item">
       <div class="nav-item">
-        <a class="btn lien" href="#liste">‹ Liste</a>
+        <a class="btn lien" href="#liste">‹ ${cours.projet ? 'Étapes' : 'Liste'}</a>
         <span class="fleches">
-          <a class="btn rond ${prec ? '' : 'inactif'}" ${prec ? `href="#${prec.id}"` : ''} aria-label="Précédent">‹</a>
-          <a class="btn rond ${suiv ? '' : 'inactif'}" ${suiv ? `href="#${suiv.id}"` : ''} aria-label="Suivant">›</a>
+          <a class="btn rond ${prec ? '' : 'inactif'}" ${prec ? `href="#${lien(prec.id)}"` : ''} aria-label="Précédent">‹</a>
+          <a class="btn rond ${suiv ? '' : 'inactif'}" ${suiv ? `href="#${lien(suiv.id)}"` : ''} aria-label="Suivant">›</a>
         </span>
       </div>
-      <div class="sur-titre">Palier ${p.num} — ${esc(p.titre)}${it.notions ? ' · ' + esc(it.notions) : ''}</div>
+      <div class="sur-titre">${cours.projet ? 'Partie' : 'Palier'} ${p.num} — ${esc(p.titre)}${it.notions ? ' · ' + esc(it.notions) : ''}${it.minutes ? ' · environ ' + it.minutes + ' min' : ''}</div>
       <h1>${esc(libelle(it))}</h1></div>`);
     return h;
+  }
+
+  /* Du code qui demande un Java plus récent que celui de l'app (Java 11) : switch à flèches, blocs de texte. */
+  function blocJavaRequis(it) {
+    const raison = it.java_raison || 'Ce code';
+    return el(`<div class="bloc note-etapes"><p><b>Java ${it.java_requis} et plus.</b> ${esc(raison)} : c'est arrivé avec Java ${it.java_requis}. Le Java de cette app est Java 11 : il ne peut pas compiler ce code, donc « Vérifier » et « Exécuter » ne marchent pas ici${it.kind === 'notion' ? ' pour cet exemple' : ''}.</p>
+      <p>Lis ${it.kind === 'notion' ? 'la notion' : 'la consigne et la solution (bouton « Aide »)'}, puis essaie-le dans VS Code sur ton ordinateur${it.hors_cours ? ', ou passe à la suite : c\'est hors cours' : ''}.</p></div>`);
   }
 
   /* ------------------------------------------------------------ notion */
@@ -450,6 +507,7 @@
     if (etat[no.id] !== 'lu') { etat[no.id] = 'lu'; sauverEtat(); }
     const page = el('<section class="page notion-page"></section>');
     page.appendChild(enTete(no));
+    if (no.java_requis) page.appendChild(blocJavaRequis(no));
     if (no.en_bref) page.appendChild(el(`<div class="bloc en-bref"><h3>En bref</h3><p>${enLigne(no.en_bref)}</p></div>`));
     page.appendChild(el(`<details class="bloc"><summary>L'explication complète</summary>${md(no.idee)}</details>`));
     if (no.syntaxe) page.appendChild(el(`<div class="bloc"><h3>Syntaxe</h3><pre class="code">${esc(no.syntaxe)}</pre></div>`));
@@ -471,7 +529,7 @@
   function navBas(it) {
     const idx = items.indexOf(it);
     const suiv = items[idx + 1];
-    return el(`<div class="nav-bas">${suiv ? `<a class="btn principal" href="#${suiv.id}">Suivant : ${esc(libelle(suiv))} ›</a>` : '<a class="btn principal" href="#liste">Retour à la liste</a>'}</div>`);
+    return el(`<div class="nav-bas">${suiv ? `<a class="btn principal" href="#${lien(suiv.id)}">Suivant : ${esc(libelle(suiv))} ›</a>` : '<a class="btn principal" href="#liste">Retour à la liste</a>'}</div>`);
   }
 
   /* Trouve la classe à lancer parmi plusieurs fichiers : celle qui contient main. */
@@ -514,7 +572,7 @@
   }
 
   /* ------------------------------------------------------------ exercice */
-  function codeSauve(ex) { return S.lire('code:' + ex.id, null); }
+  function codeSauve(ex) { return C.lire('code:' + ex.id, null); }
 
   function fichiersCourants(ex) {
     const sauve = codeSauve(ex) || {};
@@ -530,6 +588,7 @@
       consigne.appendChild(el(`<div class="exemples"><h3>Exemples</h3><ul>${ex.exemples.map((x) => `<li><code>${esc(x.appel)}</code> → <code>${esc(x.resultat)}</code></li>`).join('')}</ul></div>`));
     }
     page.appendChild(consigne);
+    if (ex.java_requis) page.appendChild(blocJavaRequis(ex));
     if (ex.exactitude) page.appendChild(el(`<div class="bloc precision"><h3>Précision</h3>${md(ex.exactitude)}</div>`));
     if (ex.rappel) page.appendChild(el(`<details class="bloc rappel"><summary>Rappel</summary>${md(ex.rappel)}</details>`));
     page.appendChild(el(`<details class="bloc tests-prevus"><summary>Ce que vérifient les tests (${ex.tests_noms.length})</summary><ul>${ex.tests_noms.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>${ex.montre && ex.montre.length ? `<p class="note">${ex.montre.map(enLigne).join('<br>')}</p>` : ''}</details>`));
@@ -586,6 +645,7 @@
       sauverCode(ex, fichiers, editeurs);
       const fs = fichiers.map((f, i) => ({ nom: f.nom, code: editeurs[i].valeur }));
       zoneRes.innerHTML = '';
+      if (ex.java_requis) { zoneRes.appendChild(blocJavaRequis(ex)); return; }
       const intact = ex.fichiers.every((f, i) => !f.modifiable || editeurs[i].valeur.trim() === f.code.trim());
       if (intact) {
         const cible = ex.fichiers.find((f) => f.modifiable);
@@ -607,18 +667,18 @@
     actions.querySelector('[data-a="aide"]').addEventListener('click', () => aideSuivante(ex, zoneAide, editeurs, fichiers));
     actions.querySelector('[data-a="reinit"]').addEventListener('click', async () => {
       if (!(await dialogue('Remettre cet exercice à zéro ? Ton code actuel sera effacé.', 'Remettre à zéro', 'Annuler'))) return;
-      S.effacer('code:' + ex.id);
-      S.effacer('aide:' + ex.id);
+      C.effacer('code:' + ex.id);
+      C.effacer('aide:' + ex.id);
       rendre();
     });
-    const niveau = S.lire('aide:' + ex.id, 0);
+    const niveau = C.lire('aide:' + ex.id, 0);
     for (let n = 1; n <= niveau; n++) montrerAide(ex, zoneAide, n, editeurs, fichiers, false);
   }
 
   function sauverCode(ex, fichiers, editeurs) {
     const o = {};
     fichiers.forEach((f, i) => { if (f.modifiable) o[f.nom] = editeurs[i].valeur; });
-    S.ecrire('code:' + ex.id, o);
+    C.ecrire('code:' + ex.id, o);
     if (!etat[ex.id]) { etat[ex.id] = 'essaye'; sauverEtat(); }
   }
 
@@ -636,7 +696,7 @@
     const reussi = total > 0 && ok === total;
     const box = el(`<div class="resultats tests ${reussi ? 'gagne' : ''}"></div>`);
     if (reussi) {
-      box.appendChild(el(`<h3 class="titre-res ok">✓ Bravo, exercice réussi : ${ok}/${total} tests</h3>`));
+      box.appendChild(el(`<h3 class="titre-res ok">✓ Bravo, ${ex.kind === 'etape' ? 'étape réussie' : 'exercice réussi'} : ${ok}/${total} tests</h3>`));
       etat[ex.id] = 'reussi';
     } else {
       box.appendChild(el(`<h3 class="titre-res ko">${ok}/${total} tests réussis</h3>`));
@@ -654,7 +714,7 @@
     if (reussi) {
       const idx = items.indexOf(ex);
       const suiv = items[idx + 1];
-      if (suiv) box.appendChild(el(`<a class="btn principal" href="#${suiv.id}">Continuer : ${esc(libelle(suiv))} ›</a>`));
+      if (suiv) box.appendChild(el(`<a class="btn principal" href="#${lien(suiv.id)}">Continuer : ${esc(libelle(suiv))} ›</a>`));
     }
     zone.appendChild(box);
   }
@@ -662,12 +722,12 @@
   const AIDES = ['Indice', 'Décomposition', 'Erreur fréquente', 'Solution'];
 
   async function aideSuivante(ex, zone, editeurs, fichiers) {
-    const niveau = S.lire('aide:' + ex.id, 0);
+    const niveau = C.lire('aide:' + ex.id, 0);
     if (niveau >= 4) { zone.lastElementChild && zone.lastElementChild.scrollIntoView({ behavior: 'smooth' }); return; }
     if (niveau === 3) {
       if (!(await dialogue('Voir la solution ? Essaie d\'abord avec l\'indice et la décomposition : tu retiens mieux ce que tu trouves toi-même.', 'Voir la solution', 'Je continue'))) return;
     }
-    S.ecrire('aide:' + ex.id, niveau + 1);
+    C.ecrire('aide:' + ex.id, niveau + 1);
     montrerAide(ex, zone, niveau + 1, editeurs, fichiers, true);
   }
 
@@ -692,6 +752,252 @@
     if (defiler) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  /* ------------------------------------------------------------ choix du cours */
+  async function chargerCours(id) {
+    const c = COURS.find((x) => x.id === id) || COURS.find((x) => x.id === 'serie4');
+    if (!donnees[c.id]) {
+      const r = await fetch(c.fichier, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('cours introuvable');
+      donnees[c.id] = await r.json();
+    }
+    cours = c;
+    serie = donnees[c.id];
+    items = serie.items;
+    etat = C.lire('etat', {});
+    S.ecrire('cours', c.id);
+    const marque = document.getElementById('marqueCours');
+    if (marque) marque.textContent = '· ' + c.court;
+    document.title = 'Java mobile · ' + c.court;
+    const onglet = document.querySelector('#onglets [data-vue="liste"]');
+    if (onglet) onglet.lastChild.textContent = c.projet ? 'Étapes' : 'Exercices';
+    window.__jm = { serie, items, S, C, Java, cours, chargerCours };
+  }
+
+  function reussisDans(c) {
+    const e = S.lire(c.prefixe + 'etat', {});
+    return Object.keys(e).filter((k) => e[k] === 'reussi').length;
+  }
+
+  function rendreCours() {
+    const carte = (c) => {
+      const n = reussisDans(c);
+      const actif = c.id === cours.id;
+      const debut = !n && !Object.keys(S.lire(c.prefixe + 'etat', {})).length;
+      return `<li><button type="button" class="item cours-item ${actif ? 'actif' : ''} ${n >= c.total ? 'reussi' : ''}" data-c="${c.id}">
+        <span class="pastille-item">${c.projet ? '🎬' : c.court.replace('Série ', '')}</span>
+        <span class="txt"><span class="t">${esc(c.titre)}</span>
+        <span class="s">${esc(c.court)} · ${debut ? 'pas commencé' : n + ' / ' + c.total + (c.projet ? ' étapes' : ' exercices')}${actif ? ' · <b>en cours</b>' : ''}</span>
+        <span class="jauge mini"><span style="width:${Math.round(100 * n / c.total)}%"></span></span></span></button></li>`;
+    };
+    const page = el(`<section class="page cours-page">
+      <h1>Choisis ton cours</h1>
+      <p class="note">Chaque cours garde son code et sa progression : tu peux passer de l'un à l'autre quand tu veux.</p>
+      <h2 class="palier">Séries d'exercices</h2>
+      <ul class="items">${COURS.filter((c) => !c.projet).map(carte).join('')}</ul>
+      <h2 class="palier">Projet guidé</h2>
+      <ul class="items">${COURS.filter((c) => c.projet).map(carte).join('')}</ul>
+    </section>`);
+    page.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-c]');
+      if (!b) return;
+      b.disabled = true;
+      try {
+        await chargerCours(b.dataset.c);
+        aller('liste');
+      } catch (err) {
+        b.disabled = false;
+        dialogue('Impossible de charger ce cours : vérifie ta connexion, puis réessaie.', 'OK');
+      }
+    });
+    vue.appendChild(page);
+  }
+
+  /* ------------------------------------------------------------ projet guidé (le cinéma) */
+  /* Les fichiers du projet sont communs à toutes les étapes : jm1:cinema/f:<chemin>. */
+  function fichiersProjet() {
+    return serie.fichiers.map((f) => ({ nom: f.nom, code: f.modifiable ? C.lire('f:' + f.nom, f.code) : f.code, modifiable: f.modifiable }));
+  }
+
+  /* Un fichier tel qu'il serait au début de l'étape n, les étapes d'avant faites avec le corrigé. */
+  function fichierAuDebut(nom, n) {
+    let code = serie.fichiers.find((f) => f.nom === nom).code;
+    for (const it of items) {
+      if (it.num >= n) break;
+      for (const m of it.morceaux) if (m.nom === nom && code.split(m.avant).length === 2) code = code.replace(m.avant, () => m.apres);
+    }
+    return code;
+  }
+
+  /* Remplit avec le corrigé les endroits encore intacts (le TODO n'a pas été touché). Renvoie le nombre d'endroits remplis. */
+  function remplirAvecCorrige(etapes, editeurs, fichiers) {
+    let n = 0;
+    for (const it of etapes) {
+      for (const m of it.morceaux) {
+        const i = fichiers.findIndex((f) => f.nom === m.nom);
+        if (i < 0) continue;
+        const v = editeurs[i].valeur;
+        if (v.split(m.avant).length === 2) { editeurs[i].valeur = v.replace(m.avant, () => m.apres); n++; }
+      }
+    }
+    return n;
+  }
+
+  function etapeIntacte(it, editeurs, fichiers) {
+    return it.morceaux.every((m) => {
+      const i = fichiers.findIndex((f) => f.nom === m.nom);
+      return i >= 0 && editeurs[i].valeur.includes(m.avant);
+    });
+  }
+
+  function rendreEtape(it) {
+    const page = el('<section class="page exercice-page etape-page"></section>');
+    page.appendChild(enTete(it));
+    page.appendChild(el(`<div class="bloc consigne">
+      <div class="sujet">${md(it.sujet)}</div>
+      <h3>En clair</h3>${md(it.clair)}
+      <p><b>Où :</b> ${enLigne(it.ou)}.</p>
+      <p><b>Modèle :</b> ${enLigne(it.modele)}</p>
+      ${it.pour_verifier ? `<p><b>Pour vérifier :</b> ${enLigne(it.pour_verifier)}</p>` : ''}</div>`));
+    page.appendChild(el(`<details class="bloc tests-prevus"><summary>Ce que vérifient les tests (${it.tests_noms.length})</summary><ul>${it.tests_noms.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>`));
+
+    const fichiers = fichiersProjet();
+    const premier = Math.max(0, fichiers.findIndex((f) => f.nom === it.fichiers_etape[0]));
+    const onglets = el(`<div class="fichiers" role="tablist">${fichiers.map((f, i) => `<button type="button" role="tab" class="${i === premier ? 'actif' : ''} ${it.fichiers_etape.includes(f.nom) ? 'a-faire' : ''}" data-i="${i}">${esc(f.nom)}${it.fichiers_etape.includes(f.nom) ? ' ✎' : ''}${f.modifiable ? '' : ' <span class="cadenas" title="lecture seule">🔒</span>'}</button>`).join('')}</div>`);
+    const avant = items.filter((x) => x.num < it.num && etat[x.id] !== 'reussi');
+    const noteAvant = avant.length ? el(`<div class="bloc note-etapes"><p>${avant.length === 1 ? `L'étape ${avant[0].num} n'est pas encore validée` : `Les étapes ${avant.map((x) => x.num).join(', ')} ne sont pas encore validées`} : les tests de cette étape peuvent en avoir besoin.</p>
+      <button type="button" class="btn secondaire">Remplir ${avant.length === 1 ? 'cette étape' : 'ces étapes'} avec le corrigé</button>
+      <p class="note">Seuls les endroits encore vides (le TODO intact) sont remplis : ce que tu as écrit ne change pas.</p></div>`) : null;
+    if (noteAvant) page.appendChild(noteAvant);
+    page.appendChild(onglets);
+    page.appendChild(barreEditeur());
+    const zoneEd = el('<div class="zone-editeurs"></div>');
+    page.appendChild(zoneEd);
+    let minuteur = null;
+    const sauver = () => {
+      fichiers.forEach((f, i) => { if (f.modifiable) C.ecrire('f:' + f.nom, editeurs[i].valeur); });
+      if (!etat[it.id]) { etat[it.id] = 'essaye'; sauverEtat(); }
+    };
+    const editeurs = fichiers.map((f, i) => {
+      const box = el(`<div class="panneau" ${i === premier ? '' : 'hidden'}></div>`);
+      if (!f.modifiable) box.appendChild(el('<p class="note">Le modèle, déjà écrit (lecture seule) : inspire-toi de sa forme.</p>'));
+      zoneEd.appendChild(box);
+      return new Editeur(box, {
+        valeur: f.code, lectureSeule: !f.modifiable, etiquette: f.nom,
+        surChangement: () => { clearTimeout(minuteur); minuteur = setTimeout(sauver, 250); },
+      });
+    });
+    function montrerOnglet(i) {
+      onglets.querySelectorAll('button').forEach((b, j) => b.classList.toggle('actif', j === i));
+      zoneEd.querySelectorAll('.panneau').forEach((p, j) => { p.hidden = j !== i; });
+      Editeur.reajuster && Editeur.reajuster();
+    }
+    onglets.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) montrerOnglet(+b.dataset.i); });
+
+    const actions = el(`<div class="actions barre-actions">
+      <button type="button" class="btn principal grand" data-attente-java>Vérifier<span class="sous"></span></button>
+      <button type="button" class="btn secondaire" data-a="app">Lancer App</button>
+      <button type="button" class="btn secondaire" data-a="aide">Aide</button>
+      <button type="button" class="btn secondaire" data-a="reinit" aria-label="Remettre les fichiers de l'étape au début">↺</button></div>`);
+    page.appendChild(actions);
+    const zoneAide = el('<div class="zone-aide"></div>');
+    page.appendChild(zoneAide);
+    const zoneRes = el('<div class="zone-resultats" aria-live="polite"></div>');
+    page.appendChild(zoneRes);
+    page.appendChild(navBas(it));
+    vue.appendChild(page);
+    majBoutonAttente(actions.querySelector('[data-attente-java]'));
+
+    const surLigne = (nom, ligne) => {
+      const i = fichiers.findIndex((f) => f.nom === nom);
+      if (i < 0) return;
+      montrerOnglet(i);
+      editeurs[i].marquer([ligne]);
+      editeurs[i].allerLigne(ligne);
+    };
+    const courants = () => fichiers.map((f, i) => ({ nom: f.nom, code: editeurs[i].valeur }));
+
+    if (noteAvant) noteAvant.querySelector('button').addEventListener('click', () => {
+      const n = remplirAvecCorrige(avant, editeurs, fichiers);
+      sauver();
+      noteAvant.innerHTML = `<p>${n ? `C'est fait : ${n} endroit${n > 1 ? 's' : ''} rempli${n > 1 ? 's' : ''} avec le corrigé.` : 'Rien à remplir : tu avais déjà écrit à chaque endroit.'} Tu peux faire cette étape.</p>`;
+    });
+
+    const bVerif = actions.querySelector('[data-attente-java]');
+    bVerif.addEventListener('click', async () => {
+      sauver();
+      zoneRes.innerHTML = '';
+      if (etapeIntacte(it, editeurs, fichiers)) {
+        zoneRes.appendChild(el(`<div class="resultats"><h3 class="titre-res">Tu n'as encore rien écrit pour cette étape</h3>
+          <p>Écris à l'endroit marqué <code>// TODO étape ${it.num}</code> dans ${it.fichiers_etape.map((n) => `<code>${esc(n)}</code>`).join(' et ')} (onglet${it.fichiers_etape.length > 1 ? 's' : ''} marqué${it.fichiers_etape.length > 1 ? 's' : ''} ✎), puis appuie à nouveau sur « Vérifier ». Bloqué ? Le bouton « Aide » donne un indice.</p></div>`));
+        return;
+      }
+      occuper(bVerif, true);
+      try {
+        const r = await Java.verifier(courants(), it.tests_java, (serie.caches || []).concat(it.tests_fichiers));
+        afficherVerification(it, r, zoneRes, fichiers.map((f) => f.nom), surLigne, editeurs, fichiers);
+      } catch (e) {
+        zoneRes.appendChild(el(`<div class="resultats"><p class="ko">Java n'a pas pu s'exécuter : ${esc(e.message || e)}. Recharge la page si cela continue.</p></div>`));
+      } finally {
+        occuper(bVerif, false);
+        zoneRes.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    const bApp = actions.querySelector('[data-a="app"]');
+    bApp.addEventListener('click', async () => {
+      sauver();
+      occuper(bApp, true);
+      zoneRes.innerHTML = '';
+      try {
+        const fs = courants();
+        const r = await Java.executer(fs, 'App', '');
+        zoneRes.appendChild(rendreExecution(r, fs, surLigne));
+      } catch (e) {
+        zoneRes.appendChild(el(`<div class="resultats"><p class="ko">Java n'a pas pu s'exécuter : ${esc(e.message || e)}</p></div>`));
+      } finally {
+        occuper(bApp, false);
+        zoneRes.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    actions.querySelector('[data-a="aide"]').addEventListener('click', async () => {
+      const niveau = C.lire('aide:' + it.id, 0);
+      if (niveau >= 3) { zoneAide.lastElementChild && zoneAide.lastElementChild.scrollIntoView({ behavior: 'smooth' }); return; }
+      if (niveau === 2 && !(await dialogue('Voir le corrigé ? Essaie d\'abord avec les lignes à trous : tu retiens mieux ce que tu trouves toi-même.', 'Voir le corrigé', 'Je continue'))) return;
+      C.ecrire('aide:' + it.id, niveau + 1);
+      montrerAideEtape(it, zoneAide, niveau + 1, editeurs, fichiers, sauver, true);
+    });
+    actions.querySelector('[data-a="reinit"]').addEventListener('click', async () => {
+      const noms = it.fichiers_etape.map((n) => '« ' + n + ' »').join(' et ');
+      if (!(await dialogue(`Remettre ${noms} comme au début de l'étape ${it.num} ? Ce que tu as écrit dans ${it.fichiers_etape.length > 1 ? 'ces fichiers' : 'ce fichier'} est effacé ; les étapes d'avant y sont remplies avec le corrigé.`, 'Remettre', 'Annuler'))) return;
+      for (const n of it.fichiers_etape) C.ecrire('f:' + n, fichierAuDebut(n, it.num));
+      C.effacer('aide:' + it.id);
+      rendre();
+    });
+    const niveau = C.lire('aide:' + it.id, 0);
+    for (let n = 1; n <= niveau; n++) montrerAideEtape(it, zoneAide, n, editeurs, fichiers, sauver, false);
+  }
+
+  const AIDES_ETAPE = ['Indice', 'Les lignes à trous', 'Corrigé'];
+  function montrerAideEtape(it, zone, n, editeurs, fichiers, sauver, defiler) {
+    let corps = '';
+    if (n === 1) corps = md(it.indice);
+    else if (n === 2) corps = `<p>Les lignes à écrire, avec des trous <code>____</code> à remplir :</p><pre class="code">${esc(it.aide)}</pre>`;
+    else corps = it.corrige.map((c) => `<div class="sol"><div class="sol-nom">${esc(c.nom)}</div><pre class="code">${esc(c.code)}</pre></div>`).join('') +
+      '<button type="button" class="btn secondaire" data-ecrire>Écrire le corrigé dans le projet</button>';
+    const b = el(`<div class="bloc aide aide-${n}"><h3>${AIDES_ETAPE[n - 1]}</h3>${corps}${n < 3 ? `<p class="note">Encore bloqué ? Appuie à nouveau sur « Aide » pour : ${AIDES_ETAPE[n].toLowerCase()}.</p>` : ''}</div>`);
+    const ecrire = b.querySelector('[data-ecrire]');
+    if (ecrire) ecrire.addEventListener('click', async () => {
+      const nb = remplirAvecCorrige([it], editeurs, fichiers);
+      if (nb) {
+        sauver();
+        dialogue(`Le corrigé est écrit à ${nb > 1 ? 'ses ' + nb + ' endroits' : 'sa place'}. Appuie sur « Vérifier ».`, 'OK');
+      } else {
+        dialogue('Tu as déjà modifié cet endroit : recopie le corrigé à la main, ou appuie sur ↺ pour repartir du début de l\'étape.', 'OK');
+      }
+    });
+    zone.appendChild(b);
+    if (defiler) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   /* ------------------------------------------------------------ prédiction */
   function rendrePrediction(ex) {
     const page = el('<section class="page exercice-page prediction"></section>');
@@ -700,13 +1006,13 @@
     const prog = el('<div class="bloc"><h3>Le programme</h3></div>');
     new Editeur(prog, { valeur: ex.programme, lectureSeule: true, etiquette: 'Programme à lire', lignes: 8 });
     page.appendChild(prog);
-    const sauve = S.lire('code:' + ex.id, null);
+    const sauve = C.lire('code:' + ex.id, null);
     const nbLignes = (ex.sortie_attendue || '').replace(/\n$/, '').split('\n').length;
     const zp = el(`<div class="bloc"><h3>Ta prédiction</h3><p class="note">Une ligne par ligne affichée (${nbLignes} lignes).</p>
       <textarea class="prediction-zone" rows="${nbLignes + 1}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ta prédiction"></textarea></div>`);
     const ta = zp.querySelector('textarea');
     ta.value = sauve && sauve.prediction ? sauve.prediction : '';
-    ta.addEventListener('input', () => { S.ecrire('code:' + ex.id, { prediction: ta.value }); if (!etat[ex.id]) { etat[ex.id] = 'essaye'; sauverEtat(); } });
+    ta.addEventListener('input', () => { C.ecrire('code:' + ex.id, { prediction: ta.value }); if (!etat[ex.id]) { etat[ex.id] = 'essaye'; sauverEtat(); } });
     page.appendChild(zp);
     const actions = el(`<div class="actions barre-actions"><button type="button" class="btn principal grand" data-attente-java>Vérifier<span class="sous"></span></button>
       <button type="button" class="btn secondaire" data-a="aide">Aide</button></div>`);
@@ -724,7 +1030,8 @@
       occuper(b, true);
       zoneRes.innerHTML = '';
       try {
-        const r = await Java.executer([{ nom: ex.programme_classe + '.java', code: ex.programme }], ex.programme_classe, '');
+        const classe = ex.programme_classe.split('/').pop();
+        const r = await Java.executer([{ nom: classe + '.java', code: ex.programme }], classe, '');
         if (r.etape !== 'execution') throw new Error('le programme ne compile pas');
         const reel = r.sortie.replace(/\s+$/, '').split('\n').map((l) => l.replace(/\s+$/, ''));
         const pred = ta.value.replace(/\r/g, '').replace(/\s+$/, '').split('\n').map((l) => l.replace(/\s+$/, '').replace(/^\s+/, ''));
@@ -744,7 +1051,7 @@
           ${gagne ? '' : '<p class="note">Relis les lignes en rouge avec l\'indice et la décomposition (bouton « Aide »).</p>'}</div>`);
         if (gagne) {
           const suiv = items[items.indexOf(ex) + 1];
-          if (suiv) box.appendChild(el(`<a class="btn principal" href="#${suiv.id}">Continuer : ${esc(libelle(suiv))} ›</a>`));
+          if (suiv) box.appendChild(el(`<a class="btn principal" href="#${lien(suiv.id)}">Continuer : ${esc(libelle(suiv))} ›</a>`));
         }
         zoneRes.appendChild(box);
       } catch (e) {
@@ -755,7 +1062,7 @@
       }
     });
     actions.querySelector('[data-a="aide"]').addEventListener('click', () => aideSuivante(ex, zoneAide, [], []));
-    const niveau = S.lire('aide:' + ex.id, 0);
+    const niveau = C.lire('aide:' + ex.id, 0);
     for (let n = 1; n <= niveau; n++) montrerAide(ex, zoneAide, n, [], [], false);
   }
 
@@ -933,19 +1240,22 @@
         <li>La barre de symboles (<code>{ } ( ) ;</code>…) apparaît au-dessus du clavier dès que tu écris du code.</li>
         <li>La première ouverture télécharge Java (quelques dizaines de Mo) : prévois du Wi-Fi et un peu de patience. Les suivantes sont plus rapides.</li>
       </ul></div>
-      <div class="bloc"><h3>Mémo de la série</h3><pre class="code">${esc(serie.memo || '')}</pre></div>
-      <div class="bloc"><h3>Je sais faire</h3>${md(serie.je_sais || '')}</div>
+      ${cours.projet ? `<div class="bloc"><h3>Le projet</h3>${md(serie.intro || '')}</div>` : `<div class="bloc"><h3>Mémo de la série</h3><pre class="code">${esc(serie.memo || '')}</pre></div>
+      <div class="bloc"><h3>Je sais faire</h3>${md(serie.je_sais || '')}</div>`}
       <div class="bloc"><h3>Réglages</h3>
         <div class="reglage"><span>Taille du code</span><span><button type="button" class="btn secondaire" data-t="-1" aria-label="Plus petit">A−</button> <button type="button" class="btn secondaire" data-t="1" aria-label="Plus grand">A+</button></span></div>
-        <div class="reglage"><span>Recommencer toute la série</span><button type="button" class="btn danger" data-a="raz">Tout effacer</button></div>
+        <div class="reglage"><span>Recommencer ${cours.projet ? 'tout le projet' : 'toute la série'} (${esc(cours.court)})</span><button type="button" class="btn danger" data-a="raz">Tout effacer</button></div>
       </div>
       <p class="note">Java 11 tourne dans ton navigateur grâce à CheerpJ (gratuit pour un usage personnel). Rien n'est envoyé sur un serveur : ton code reste sur ton téléphone.</p>
     </section>`);
     page.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => changerTaille(+b.dataset.t)));
     page.querySelector('[data-a="raz"]').addEventListener('click', async () => {
-      if (!(await dialogue('Effacer tout ton code et ta progression sur cette série ? C\'est définitif.', 'Tout effacer', 'Annuler'))) return;
+      if (!(await dialogue(`Effacer tout ton code et ta progression dans « ${cours.court} · ${cours.titre} » ? Les autres cours ne changent pas. C'est définitif.`, 'Tout effacer', 'Annuler'))) return;
       try {
-        Object.keys(localStorage).filter((k) => k.startsWith(PREFIXE)).forEach((k) => localStorage.removeItem(k));
+        // seulement les clés de ce cours (la série 4 : code:…, aide:…, etat, dernier, sans préfixe)
+        const p = PREFIXE + cours.prefixe;
+        const duCours = (k) => (cours.prefixe ? k.startsWith(p) : (k.startsWith(PREFIXE + 'code:') || k.startsWith(PREFIXE + 'aide:') || k === PREFIXE + 'etat' || k === PREFIXE + 'dernier'));
+        Object.keys(localStorage).filter(duCours).forEach((k) => localStorage.removeItem(k));
       } catch (e) { /* rien */ }
       etat = {};
       aller('liste');
@@ -1001,14 +1311,13 @@
     BarreSymboles.init();
     Java.demarrer().catch(() => { /* affiché par la pastille */ });
     try {
-      const r = await fetch('data/serie4.json', { cache: 'no-cache' });
-      serie = await r.json();
+      await chargerCours(S.lire('cours', 'serie4'));
     } catch (e) {
-      vue.innerHTML = '<section class="page"><p class="ko">Impossible de charger les exercices. Vérifie ta connexion puis recharge la page.</p></section>';
-      return;
+      try { await chargerCours('serie4'); } catch (e2) {
+        vue.innerHTML = '<section class="page"><p class="ko">Impossible de charger les exercices. Vérifie ta connexion puis recharge la page.</p></section>';
+        return;
+      }
     }
-    items = serie.items;
-    window.__jm = { serie, items, S, Java };
     rendre();
     bienvenue();
   }

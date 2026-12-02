@@ -1,0 +1,1884 @@
+@@SERIE
+numero: 3
+theme: La classe String
+chapitre: bases
+chapitre_titre: Les bases du langage
+>>notions_couvertes
+(cours, chapitre 6, dans l'ordre du cours) construire une chaîne (littéral, `new String`, `var`, text block) · appeler une méthode : `length()` · comparer le contenu : `equals`, `equalsIgnoreCase`, `compareTo` · lire un caractère : `charAt` · chercher : `indexOf`, `lastIndexOf`, `startsWith`, `endsWith` · extraire : `substring` · transformer : `toUpperCase`, `toLowerCase`, `trim`, `replace` · l'immutabilité des `String` · concaténer avec `+`. En rappel (palier 1) : `else if` et le parcours de tableau (série 2).
+>>hors_cours
+`StringBuilder` · découper une chaîne avec `split` · `isBlank`, `strip` et `repeat` (Java 11).
+>>duree
+préparation 15 min + 12 blocs Notion (environ 1 h, exemples compris) + 40 exercices (environ 3 h 30) = environ 4 h 45. En 5 séances : ① préparation, ex 1 et 2, N1 à N4 et ex 3 à 6 ; ② N5 à N9 et ex 7 à 14 ; ③ ex 15 à 28 ; ④ H1, H2 et ex 29 à 34 ; ⑤ H3 et ex 35 à 40.
+>>explication_bloc4
+La première ligne (le nombre de fichiers Java créés) doit être exactement celle-ci. La suite est le résultat de `./tester.sh Ex01` sur l'étape 1, que tu n'as pas encore codée : la compilation signale que la variable `niveau` n'existe pas (c'est à toi de la créer, comme dans les TP du cours), puis les tests de l'étape échouent (✘), avec le même message. C'est normal : ton travail consiste à les faire passer au vert (✔). Seul le nombre de millisecondes de la ligne `Test run finished` change d'une fois à l'autre.
+>>memo
+s.length()   s.charAt(i)               → nombre de caractères ; caractère n° i (de 0 à length() - 1)
+a.equals(b)   a.equalsIgnoreCase(b)    → même contenu (jamais == entre deux String)
+a.compareTo(b) < 0                     → a vient avant b dans l'ordre alphabétique
+s.indexOf("x")   s.lastIndexOf('.')    → première / dernière position, -1 si absent
+s.startsWith("FR")   s.endsWith(".pdf")→ commence / se termine par
+s.substring(debut, fin)                → de debut (inclus) à fin (exclu)
+s.trim().toUpperCase().replace('a','b')→ renvoient une NOUVELLE chaîne (immutabilité)
+"total : " + 3 + 2   →   "total : 32"  → le + avec une chaîne colle du texte
+new StringBuilder().append(x).toString()→ construire une chaîne dans une boucle (hors cours)
+s.split(";")   s.isBlank()   "-".repeat(5) → découper, vide ?, répéter (hors cours)
+>>je_sais
+- [ ] Créer une chaîne, y compris sur plusieurs lignes avec un text block
+- [ ] Comparer deux chaînes avec `equals`, et expliquer pourquoi `==` ne convient pas
+- [ ] Parcourir une chaîne caractère par caractère avec `charAt` et `length()`
+- [ ] Trouver une position avec `indexOf` ou `lastIndexOf`, et en déduire un morceau avec `substring`
+- [ ] Nettoyer une saisie : `trim`, majuscules, minuscules, `replace`
+- [ ] Récupérer le résultat d'une méthode de `String` dans une variable (immutabilité)
+- [ ] Construire un texte à partir de nombres et de chaînes, sans piège d'ordre avec `+`
+- [ ] Construire une chaîne dans une boucle avec `StringBuilder`
+- [ ] Vérifier la clé d'un IBAN
+
+@@PALIER 1 — Rappels
+>>intro
+On se remet en route avec deux notions de la série 2 qui resservent sans cesse : les conditions enchaînées et le parcours d'un tableau. Les deux étapes sont dans `AppRappels.java`.
+
+@@EX 01 · P1 · Le niveau de la batterie
+app: AppRappels
+signature: public String etape1(int pourcentage)
+notions: rappel
+>>consigne
+Crée une variable `niveau` : `"faible"` en dessous de 20 %, `"moyen"` de 20 à 79 %, `"plein"` à partir de 80 %.
+>>solution
+String niveau;
+if (pourcentage < 20) {
+    niveau = "faible";
+} else if (pourcentage < 80) {
+    niveau = "moyen";
+} else {
+    niveau = "plein";
+}
+>>apres
+return niveau;
+>>tests
+ex "5 %" : etape1(5) => "faible"
+ex "20 %" : etape1(20) => "moyen"
+"79 %" : etape1(79) => "moyen"
+ex "80 %" : etape1(80) => "plein"
+"0 %" : etape1(0) => "faible"
+>>rappel
+Les conditions enchaînées (série 2, Notion N3) : Java teste les conditions dans l'ordre et exécute le bloc de la première vraie ; le `else` final prend tous les autres cas. Exemple d'une autre forme :
+
+```java
+int frais;
+if (distance > 100) {
+    frais = 30;
+} else if (distance > 20) {
+    frais = 10;
+} else {
+    frais = 0;
+}
+```
+>>indice
+Dans quel ordre tester les seuils pour n'avoir qu'une comparaison par condition ?
+>>decomposition
+- `if (pourcentage < 20)` : le cas le plus bas d'abord.
+- `else if (pourcentage < 80)` : n'est testé que si le pourcentage vaut au moins 20.
+- `else` : 80 et plus.
+>>erreur
+- Écrire `pourcentage <= 80` pour « moyen » : 80 % serait « moyen ». {MSG}
+>>erreur_code
+String niveau;
+if (pourcentage < 20) {
+    niveau = "faible";
+} else if (pourcentage <= 80) {
+    niveau = "moyen";
+} else {
+    niveau = "plein";
+}
+
+@@EX 02 · P1 · La somme des montants pairs
+app: AppRappels
+signature: public int etape2(int[] montants)
+notions: rappel
+>>consigne
+Crée `somme` : la somme des seuls montants pairs du tableau (0 si aucun).
+>>solution
+int somme = 0;
+for (int i = 0; i < montants.length; i++) {
+    if (montants[i] % 2 == 0) {
+        somme += montants[i];
+    }
+}
+>>apres
+return somme;
+>>tests
+ex "quatre montants" : etape2(new int[] {4, 7, 10, 3}) => 14
+ex "aucun montant" : etape2(new int[0]) => 0
+"que des impairs" : etape2(new int[] {1, 3}) => 0
+"montants négatifs" : etape2(new int[] {-2, -3, 6}) => 4
+>>rappel
+Parcourir un tableau (série 2, Notion N5) : `for (int i = 0; i < t.length; i++)`, et `t[i]` est l'élément de chaque tour ; `somme += x;` ajoute `x` à la somme (série 1, Notion N7). Exemple d'une autre forme :
+
+```java
+for (int i = 0; i < noms.length; i++) {
+    System.out.println(i + " : " + noms[i]);
+}
+```
+>>indice
+Quelle valeur de départ pour la somme ? Pour chaque montant, quelle condition décide s'il faut l'ajouter ?
+>>decomposition
+- `int somme = 0;` : la somme de départ.
+- `montants[i] % 2 == 0` : pair, y compris pour les négatifs.
+- `somme += montants[i];` : seulement dans le `if`.
+>>erreur
+- Tester `montants[i] % 2 == 1` pour exclure les impairs : -3 % 2 vaut -1, donc -3 serait ajouté. {MSG}
+>>erreur_code
+int somme = 0;
+for (int i = 0; i < montants.length; i++) {
+    if (montants[i] % 2 == 1) {
+        continue;
+    }
+    somme += montants[i];
+}
+
+@@PALIER 2 — Progression
+>>intro
+Chaque notion du chapitre 6 est présentée par un bloc Notion, puis pratiquée seule, de façon très guidée ; les exercices 12 à 14 en combinent deux. Les étapes sont dans `AppProgression.java`.
+
+@@NOTION N1 · Construire une chaîne de caractères
+fichier: ChaineDemo
+piege: ecj
+>>idee
+En Java, une chaîne de caractères est un objet de la classe `String`. Le plus souvent, on l'écrit littéralement entre guillemets doubles ; on peut aussi l'instancier avec l'opérateur `new` (`new String("texte")`), ou la déclarer avec `var`. Depuis Java 15, un text block, ouvert et fermé par trois guillemets `"""`, écrit une chaîne sur plusieurs lignes : chaque passage à la ligne du code devient un saut de ligne dans la chaîne.
+>>syntaxe
+String nom = "Dupont";
+String copie = new String(nom);
+var ville = "Toulouse";
+String bloc = """
+    première ligne
+    deuxième ligne
+    """;
+>>code
+public class ChaineDemo {
+    public static void main(String[] args) {
+        String vide = new String();
+        var service = "SIP";
+        String menu = """
+            1. Déclarer
+            2. Payer
+            """;
+        System.out.println("[" + vide + "]");
+        System.out.println(service);
+        System.out.print(menu);
+        System.out.println("fin");
+    }
+}
+>>retenir
+- Guillemets doubles pour une chaîne (`"A"`), apostrophes pour un seul caractère `char` (`'A'`) : le cours insiste sur ce point.
+- Dans un text block, l'indentation commune à toutes les lignes est retirée, et la chaîne se termine par un saut de ligne si les `"""` de fin sont seuls sur leur ligne.
+- Le cours dit « Depuis Java 17 » pour les text blocks ; en réalité ils sont définitifs depuis Java 15, comme l'indique son propre tableau des versions.
+>>piege
+confondre apostrophes et guillemets : `String code = 'SIP';` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeGuillemets {
+    public static void main(String[] args) {
+        String code = 'SIP';
+        System.out.println(code);
+    }
+}
+
+@@EX 03 · P2 · Le bandeau d'accueil
+app: AppProgression
+signature: public String etape3()
+notions: N1
+>>consigne
+Crée une chaîne `bandeau` sur trois lignes, avec un text block : la ligne `=========`, la ligne `Accueil`, puis à nouveau `=========` (9 signes =), chaque ligne terminée par un saut de ligne, sans espace au début.
+>>solution
+String bandeau = """
+    =========
+    Accueil
+    =========
+    """;
+>>apres
+return bandeau;
+>>tests
+helper source
+montre etape3()  →  "=========\nAccueil\n=========\n"
+"contenu exact" : etape3() => "=========\nAccueil\n=========\n"
+"trois sauts de ligne" : etape3().split("\n", -1).length => 4
+"écrit avec un text block" {
+    assertEquals("=========\nAccueil\n=========\n", app.etape3());
+    assertTrue(source("etape3").contains("\"\"\""), "un text block est attendu");
+}
+>>indice
+Comment ouvre-t-on un text block, et où placer les `"""` de fin pour que la dernière ligne se termine par un saut de ligne ?
+>>decomposition
+- `"""` puis un passage à la ligne : ouvre le text block.
+- Les trois lignes sont indentées comme le code ; cette indentation commune est retirée.
+- Les `"""` de fin seuls sur leur ligne : la chaîne se termine par `\n`.
+>>erreur
+- Mettre les `"""` de fin juste après `=========` : la dernière ligne n'a plus de saut de ligne. {MSG}
+>>erreur_code
+String bandeau = """
+    =========
+    Accueil
+    =========""";
+
+@@NOTION N2 · Appeler une méthode : length()
+fichier: LongueurDemo
+piege: ecj
+>>idee
+Une `String` est un objet : elle porte des méthodes, qu'on appelle avec un point, `nomVariable.nomMethode()`. Une méthode peut recevoir des paramètres entre les parenthèses et renvoie une valeur. `length()` renvoie le nombre de caractères de la chaîne (les espaces comptent).
+>>syntaxe
+int taille = chaine.length();
+>>code
+public class LongueurDemo {
+    public static void main(String[] args) {
+        String ville = "Toulouse";
+        String vide = "";
+        String phrase = "Bonjour à tous";
+        System.out.println(ville.length());
+        System.out.println(vide.length());
+        System.out.println(phrase.length());
+        System.out.println("abc".length() + 1);
+    }
+}
+>>retenir
+- Les parenthèses sont obligatoires : `length()` est une méthode.
+- Le cours dit que `length()` renvoie la longueur « d'une chaîne de caractères passée en paramètre » ; en réalité elle ne prend aucun paramètre : elle s'applique à la chaîne placée avant le point.
+- Trois écritures à ne pas confondre : `tableau.length` (tableau, sans parenthèses), `chaine.length()` (String), et plus tard `liste.size()`.
+>>piege
+oublier les parenthèses : `int taille = ville.length;` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeLength {
+    public static void main(String[] args) {
+        String ville = "Toulouse";
+        int taille = ville.length;
+        System.out.println(taille);
+    }
+}
+
+@@EX 04 · P2 · Un identifiant trop long ?
+app: AppProgression
+signature: public boolean etape4(String identifiant)
+notions: N2
+>>consigne
+Un identifiant de connexion ne doit pas dépasser 8 caractères. Crée `accepte`, vrai si `identifiant` a 8 caractères ou moins.
+>>solution
+boolean accepte = identifiant.length() <= 8;
+>>apres
+return accepte;
+>>tests
+ex "jdupont" : etape4("jdupont") => true
+ex "jean.dupont" : etape4("jean.dupont") => false
+ex "8 caractères tout juste" : etape4("abcdefgh") => true
+"identifiant vide" : etape4("") => true
+"9 caractères" : etape4("abcdefghi") => false
+>>indice
+Quelle méthode donne le nombre de caractères ? Faut-il `<` ou `<=` pour accepter 8 caractères ?
+>>decomposition
+- `identifiant.length()` : le nombre de caractères.
+- `<= 8` : 8 caractères est encore accepté.
+>>erreur
+- Écrire `< 8` : un identifiant de 8 caractères serait refusé. {MSG}
+>>erreur_code
+boolean accepte = identifiant.length() < 8;
+
+@@NOTION N3 · Comparer le contenu de deux chaînes
+fichier: EqualsDemo
+piege: run
+>>idee
+Pour savoir si deux chaînes ont le même contenu, on utilise `equals` : `a.equals(b)` renvoie un booléen. Il ne faut jamais utiliser `==` ou `!=` entre deux objets : ces opérateurs comparent les références (les emplacements en mémoire), pas les contenus. `equalsIgnoreCase` compare sans tenir compte des majuscules, et `compareTo` donne l'ordre alphabétique : un nombre négatif si `a` vient avant `b`, 0 si les contenus sont égaux, positif sinon.
+>>syntaxe
+boolean memeTexte = a.equals(b);
+boolean memeTexteSansCasse = a.equalsIgnoreCase(b);
+int ordre = a.compareTo(b);   // < 0, 0 ou > 0
+>>code
+public class EqualsDemo {
+    public static void main(String[] args) {
+        String saisie = new String("IMPOTS");
+        String attendu = "IMPOTS";
+        System.out.println(saisie == attendu);
+        System.out.println(saisie.equals(attendu));
+        System.out.println("impots".equalsIgnoreCase(attendu));
+        System.out.println("Brest".compareTo("Caen") < 0);
+        System.out.println("Caen".compareTo("Caen"));
+    }
+}
+>>retenir
+- `==` peut sembler marcher entre deux littéraux identiques (Java réutilise le même objet), puis échouer dès qu'une chaîne est construite ou saisie : n'utilise que `equals`.
+- `compareTo` compare les codes des caractères : les majuscules passent avant les minuscules (`"Zoé".compareTo("anne")` est négatif).
+>>piege
+comparer avec `==` une chaîne construite par le programme : `("IMP" + suffixe) == "IMPOTS"` affiche {PIEGE}, même quand le contenu est identique.
+>>piege_code
+public class PiegeEgalite {
+    public static void main(String[] args) {
+        String suffixe = "OTS";
+        String construite = "IMP" + suffixe;
+        System.out.println(construite == "IMPOTS");
+    }
+}
+
+@@EX 05 · P2 · Le mot de passe saisi
+app: AppProgression
+signature: public boolean etape5(String saisi, String attendu)
+notions: N3
+>>consigne
+Crée `correct`, vrai si le mot de passe `saisi` a exactement le même contenu que `attendu` (majuscules comprises).
+>>solution
+boolean correct = saisi.equals(attendu);
+>>apres
+return correct;
+>>tests
+ex "identiques" : etape5(new String("Toulouse31"), "Toulouse31") => true
+ex "une majuscule de différence" : etape5("toulouse31", "Toulouse31") => false
+"deux chaînes vides" : etape5(new String(""), "") => true
+"un caractère de plus" : etape5("Toulouse31!", "Toulouse31") => false
+>>indice
+Quelle méthode compare le contenu de deux chaînes, en tenant compte des majuscules ?
+>>decomposition
+- `saisi.equals(attendu)` : compare les contenus, caractère par caractère.
+- Les tests utilisent `new String("Toulouse31")` : comme une vraie saisie, la chaîne est un objet distinct du littéral.
+>>erreur
+- Comparer avec `==` : les deux objets sont différents, même si leur contenu est identique. {MSG}
+>>erreur_code
+boolean correct = saisi == attendu;
+
+@@NOTION N4 · Lire un caractère : charAt
+fichier: CharAtDemo
+piege: run
+>>idee
+`charAt(i)` renvoie le caractère (un `char`) situé à la position `i`. Comme dans un tableau, la première position est 0 et la dernière `length() - 1`. Avec une boucle `for` de 0 à `length() - 1`, on parcourt une chaîne caractère par caractère.
+>>syntaxe
+char c = chaine.charAt(i);
+for (int i = 0; i < chaine.length(); i++) {
+    // chaine.charAt(i) : le caractère de ce tour
+}
+>>code
+public class CharAtDemo {
+    public static void main(String[] args) {
+        String code = "B12";
+        System.out.println(code.charAt(0));
+        System.out.println(code.charAt(code.length() - 1));
+        int chiffres = 0;
+        for (int i = 0; i < code.length(); i++) {
+            char c = code.charAt(i);
+            if (c >= '0' && c <= '9') {
+                chiffres++;
+            }
+        }
+        System.out.println(chiffres + " chiffres");
+    }
+}
+>>retenir
+- `charAt` renvoie un `char` (entre apostrophes), pas une `String` : on le compare avec `==` (`c == 'A'`), ce qui est correct pour un type primitif.
+- `c >= '0' && c <= '9'` teste si un caractère est un chiffre (les codes des chiffres se suivent).
+>>piege
+lire une position qui n'existe pas : `"B12".charAt(3)` s'arrête sur {PIEGE}.
+>>piege_code
+public class PiegeCharAt {
+    public static void main(String[] args) {
+        String code = "B12";
+        System.out.println(code.charAt(3));
+    }
+}
+
+@@EX 06 · P2 · L'initiale
+app: AppProgression
+signature: public char etape6(String prenom)
+notions: N4
+>>consigne
+Crée `initiale` : le premier caractère du prénom. Si le prénom est vide, Java lève de lui-même une `StringIndexOutOfBoundsException` : c'est le comportement attendu (un test le vérifie).
+>>solution
+char initiale = prenom.charAt(0);
+>>apres
+return initiale;
+>>tests
+ex "Maxime" : etape6("Maxime") => 'M'
+ex "élodie" : etape6("élodie") => 'é'
+"un seul caractère" : etape6("A") => 'A'
+ex "prénom vide" : etape6("") !> StringIndexOutOfBoundsException
+>>indice
+Quelle méthode lit un caractère à une position donnée ? Quelle est la position du premier ?
+>>decomposition
+- `prenom.charAt(0)` : le caractère en position 0.
+- `char initiale` : `charAt` renvoie un `char`, pas une `String`.
+>>erreur
+- Ranger le résultat dans une `String` : `String initiale = prenom.charAt(0);` {MSG}
+>>erreur_code
+String initiale = prenom.charAt(0);
+@@NOTION N5 · Chercher dans une chaîne
+fichier: ChercherDemo
+piege: run
+>>idee
+`indexOf` renvoie la position de la première occurrence d'un caractère ou d'un morceau de texte, et `lastIndexOf` celle de la dernière ; les deux renvoient -1 si rien n'est trouvé. `startsWith` et `endsWith` disent (par un booléen) si la chaîne commence ou se termine par un texte donné.
+>>syntaxe
+int premiere = chaine.indexOf("texte");      // ou indexOf('c')
+int derniere = chaine.lastIndexOf('c');
+boolean debut = chaine.startsWith("texte");
+boolean fin = chaine.endsWith("texte");
+>>code
+public class ChercherDemo {
+    public static void main(String[] args) {
+        String fichier = "avis-imposition-2026.pdf";
+        System.out.println(fichier.indexOf('-'));
+        System.out.println(fichier.lastIndexOf('-'));
+        System.out.println(fichier.indexOf("2026"));
+        System.out.println(fichier.indexOf('#'));
+        System.out.println(fichier.startsWith("avis"));
+        System.out.println(fichier.endsWith(".PDF"));
+    }
+}
+>>retenir
+- -1 veut dire « absent » : teste toujours ce cas avant d'utiliser la position.
+- `startsWith` et `endsWith` tiennent compte des majuscules : `".PDF"` n'est pas `".pdf"`.
+>>piege
+oublier le cas « absent » : `fichier.substring(fichier.indexOf('#'))` part de la position -1 et s'arrête sur {PIEGE}.
+>>piege_code
+public class PiegeIndexOf {
+    public static void main(String[] args) {
+        String fichier = "avis.pdf";
+        System.out.println(fichier.substring(fichier.indexOf('#')));
+    }
+}
+
+@@EX 07 · P2 · La position de l'arobase
+app: AppProgression
+signature: public int etape7(String adresse)
+notions: N5
+>>consigne
+Crée `position` : la position du caractère `@` dans l'adresse de messagerie, ou -1 s'il n'y en a pas.
+>>solution
+int position = adresse.indexOf('@');
+>>apres
+return position;
+>>tests
+ex "adresse complète" : etape7("jean.dupont@exemple.fr") => 11
+ex "sans arobase" : etape7("jean.dupont") => -1
+"arobase au début" : etape7("@exemple.fr") => 0
+"chaîne vide" : etape7("") => -1
+>>indice
+Quelle méthode renvoie la position d'un caractère, et -1 s'il est absent ?
+>>decomposition
+- `adresse.indexOf('@')` : la position de la première arobase, en comptant à partir de 0.
+- Rien d'autre à écrire : -1 est déjà renvoyé quand l'arobase est absente.
+>>erreur
+- Chercher la chaîne `"@ "` avec un espace en trop : elle n'est jamais trouvée. {MSG}
+>>erreur_code
+int position = adresse.indexOf("@ ");
+
+@@NOTION N6 · Extraire un morceau : substring
+fichier: SubstringDemo
+piege: run
+>>idee
+`substring(debut, fin)` renvoie le morceau de la chaîne qui va de la position `debut` (incluse) à la position `fin` (exclue) : sa longueur vaut `fin - debut`. Avec un seul paramètre, `substring(debut)` va jusqu'à la fin de la chaîne.
+>>syntaxe
+String morceau = chaine.substring(debut, fin);   // fin exclue
+String suite = chaine.substring(debut);          // jusqu'au bout
+>>code
+public class SubstringDemo {
+    public static void main(String[] args) {
+        String date = "2026-11-19";
+        System.out.println(date.substring(0, 4));
+        System.out.println(date.substring(5, 7));
+        System.out.println(date.substring(8));
+        System.out.println(date.substring(4, 4).length());
+    }
+}
+>>retenir
+- La position de fin est exclue : `substring(0, 4)` donne les caractères 0, 1, 2 et 3.
+- `substring(i, i)` donne une chaîne vide, sans erreur.
+>>piege
+dépasser la fin : `"2026-11-19".substring(5, 11)` (la chaîne a 10 caractères) s'arrête sur {PIEGE}.
+>>piege_code
+public class PiegeSubstring {
+    public static void main(String[] args) {
+        String date = "2026-11-19";
+        System.out.println(date.substring(5, 11));
+    }
+}
+
+@@EX 08 · P2 · Le département d'un code postal
+app: AppProgression
+signature: public String etape8(String codePostal)
+notions: N6
+>>consigne
+Un code postal métropolitain a 5 chiffres, dont les deux premiers désignent le département. Crée `departement` : les deux premiers caractères du code postal.
+>>solution
+String departement = codePostal.substring(0, 2);
+>>apres
+return departement;
+>>tests
+ex "Toulouse" : etape8("31000") => "31"
+ex "Paris 8e" : etape8("75008") => "75"
+"Ain" : etape8("01000") => "01"
+"Versailles" : etape8("78000") => "78"
+>>indice
+Quelle est la position du premier caractère ? Quelle position de fin faut-il donner, sachant qu'elle est exclue ?
+>>decomposition
+- `substring(0, 2)` : les caractères en positions 0 et 1 ; la position 2 est exclue.
+- Le résultat reste une `String` : `"01"` garde son zéro, ce qu'un `int` ne ferait pas.
+>>erreur
+- Écrire `substring(1, 2)` : on oublie que les positions commencent à 0. {MSG}
+>>erreur_code
+String departement = codePostal.substring(1, 2);
+
+@@NOTION N7 · Transformer une chaîne
+fichier: TransformerDemo
+piege: run
+>>idee
+Plusieurs méthodes renvoient une version transformée de la chaîne : `toUpperCase()` (en majuscules), `toLowerCase()` (en minuscules), `trim()` (sans les espaces du début et de la fin) et `replace(ancien, nouveau)` (toutes les occurrences remplacées). On peut les enchaîner : chaque méthode s'applique au résultat de la précédente.
+>>syntaxe
+String propre = saisie.trim().toUpperCase();
+String corrigee = texte.replace('.', '/');      // ou replace("ancien", "nouveau")
+>>code
+public class TransformerDemo {
+    public static void main(String[] args) {
+        String saisie = "  Rue de la Paix  ";
+        System.out.println("[" + saisie.trim() + "]");
+        System.out.println(saisie.trim().toUpperCase());
+        System.out.println(saisie.toLowerCase().trim());
+        System.out.println("19.11.2026".replace('.', '/'));
+        System.out.println("a-b-c".replace("-", ""));
+    }
+}
+>>retenir
+- `trim()` n'enlève que les espaces du début et de la fin, jamais ceux du milieu.
+- `replace` remplace toutes les occurrences, pas seulement la première.
+- `toUpperCase()` sait gérer les accents : `"é"` devient `"É"`.
+>>piege
+appeler la méthode sans garder son résultat : `saisie.toUpperCase();` seul ne change pas `saisie`. Le programme affiche ensuite {PIEGE} (voir la Notion N8).
+>>piege_code
+public class PiegeTransformer {
+    public static void main(String[] args) {
+        String saisie = "dupont";
+        saisie.toUpperCase();
+        System.out.println(saisie);
+    }
+}
+
+@@EX 09 · P2 · Le nom en majuscules
+app: AppProgression
+signature: public String etape9(String nom)
+notions: N7
+>>consigne
+Un nom saisi peut contenir des espaces au début ou à la fin. Crée `nomPropre` : le nom sans ces espaces, en majuscules.
+>>solution
+String nomPropre = nom.trim().toUpperCase();
+>>apres
+return nomPropre;
+>>tests
+ex "espaces autour" : etape9("  dupont ") => "DUPONT"
+ex "déjà propre" : etape9("Martin") => "MARTIN"
+"avec accent" : etape9("élise") => "ÉLISE"
+"chaîne vide" : etape9("") => ""
+"espaces au milieu gardés" : etape9(" le goff ") => "LE GOFF"
+>>indice
+Quelles deux méthodes faut-il appliquer, et peut-on les enchaîner avec deux points ?
+>>decomposition
+- `nom.trim()` : une nouvelle chaîne, sans les espaces du début et de la fin.
+- `.toUpperCase()` : appliquée au résultat de `trim()`.
+- L'espace du milieu de « le goff » reste : `trim` ne touche qu'aux bords.
+>>erreur
+- Oublier `trim()` : les espaces restent autour du nom. {MSG}
+>>erreur_code
+String nomPropre = nom.toUpperCase();
+
+@@NOTION N8 · L'immutabilité des String
+fichier: ImmuableDemo
+piege: run
+>>idee
+Une `String` est immuable : une fois créée, son contenu ne peut plus être modifié. Les méthodes qui semblent la modifier (`toUpperCase`, `replace`, `trim`) laissent la chaîne d'origine intacte et renvoient une nouvelle chaîne. Une variable `String`, elle, peut changer : on lui fait désigner une autre chaîne.
+>>syntaxe
+chaine = chaine.toUpperCase();   // la variable désigne la nouvelle chaîne
+>>code
+public class ImmuableDemo {
+    public static void main(String[] args) {
+        String ville = "brest";
+        String copie = ville;
+        ville.toUpperCase();
+        System.out.println(ville);
+        ville = ville.toUpperCase();
+        System.out.println(ville);
+        System.out.println(copie);
+    }
+}
+>>retenir
+- `ville.toUpperCase();` seul calcule une nouvelle chaîne, puis la jette : il faut l'affecter.
+- `copie` désigne toujours l'ancienne chaîne « brest » : réaffecter `ville` ne change pas ce que désigne `copie` (comme dans l'exemple des chats du cours).
+>>piege
+croire que `replace` modifie la chaîne : après `code.replace('-', '/');` sans affectation, `code` affiche toujours {PIEGE}.
+>>piege_code
+public class PiegeImmuable {
+    public static void main(String[] args) {
+        String code = "12-11-2026";
+        code.replace('-', '/');
+        System.out.println(code);
+    }
+}
+
+@@EX 10 · P2 · Ce que devient une chaîne
+type: prediction
+fichier: Ex10Prediction
+notions: N8
+>>consigne
+Lis ce programme sans le lancer, et écris les cinq lignes qu'il va afficher. Puis lance-le avec `java exemples/Ex10Prediction.java` et compare.
+>>programme
+public class Ex10Prediction {
+    public static void main(String[] args) {
+        String service = "sip";
+        String sauvegarde = service;
+        service.toUpperCase();
+        System.out.println(service);
+        service = service.toUpperCase();
+        System.out.println(service);
+        System.out.println(sauvegarde);
+        String code = "  A-1  ";
+        code.trim();
+        System.out.println("[" + code + "]");
+        code = code.trim().replace("-", "");
+        System.out.println("[" + code + "]");
+    }
+}
+>>solution
+String service = "sip";
+String sauvegarde = service;
+service.toUpperCase();                    // résultat jeté
+System.out.println(service);              // sip
+service = service.toUpperCase();          // service désigne une nouvelle chaîne
+System.out.println(service);              // SIP
+System.out.println(sauvegarde);           // sip : désigne toujours l'ancienne chaîne
+String code = "  A-1  ";
+code.trim();                              // résultat jeté
+System.out.println("[" + code + "]");     // [  A-1  ]
+code = code.trim().replace("-", "");
+System.out.println("[" + code + "]");     // [A1]
+>>indice
+Pour chaque appel de méthode, son résultat est-il rangé dans une variable ? Et `sauvegarde` désigne-t-elle la chaîne d'avant ou d'après ?
+>>decomposition
+- `service.toUpperCase();` seul ne change rien : `service` affiche toujours `sip`.
+- Après `service = service.toUpperCase();`, la variable désigne une nouvelle chaîne, `SIP`.
+- `sauvegarde` désigne toujours la chaîne d'origine : `sip`.
+- `code.trim();` seul ne change rien : les espaces restent.
+- La dernière affectation enchaîne `trim()` et `replace` : `A1`.
+>>erreur
+- Prédire `SIP` pour la troisième ligne : `sauvegarde` a reçu une référence vers la chaîne « sip », et cette chaîne n'a jamais changé. La sortie réelle est `sip`.
+
+@@NOTION N9 · Concaténer des chaînes
+fichier: ConcatDemo
+piege: run
+>>idee
+L'opérateur `+` concatène : il colle deux chaînes bout à bout et renvoie une nouvelle chaîne. Dès qu'un des deux opérandes est une `String`, l'autre est converti en texte : `"Total : " + 42` donne `"Total : 42"`. Java calcule de gauche à droite : tant qu'aucune chaîne n'est apparue, `+` additionne des nombres.
+>>syntaxe
+String texte = "début" + variable + "fin";
+texte += " suite";        // ajoute à la fin
+>>code
+public class ConcatDemo {
+    public static void main(String[] args) {
+        String prenom = "Léa";
+        int age = 30;
+        String phrase = prenom + " a " + age + " ans";
+        System.out.println(phrase);
+        System.out.println(1 + 2 + " euros");
+        System.out.println("euros : " + (1 + 2));
+        String liste = "A";
+        liste += ",B";
+        System.out.println(liste);
+    }
+}
+>>retenir
+- `1 + 2 + " euros"` donne `3 euros` : les deux nombres sont additionnés avant de rencontrer la chaîne.
+- Des parenthèses forcent le calcul : `"euros : " + (1 + 2)` donne `euros : 3`.
+- La méthode `concat` du tableau du cours fait la même chose que `+` entre deux chaînes : `"a".concat("b")` donne `"ab"`.
+>>piege
+additionner après une chaîne : `"Total : " + 2 + 3` affiche {PIEGE}, et non `Total : 5`.
+>>piege_code
+public class PiegeConcat {
+    public static void main(String[] args) {
+        System.out.println("Total : " + 2 + 3);
+    }
+}
+
+@@EX 11 · P2 · Le libellé de virement
+app: AppProgression
+signature: public String etape11(int montant, String reference)
+notions: N9
+>>consigne
+Crée `libelle` : le texte `VIR`, un espace, le montant, un espace, `EUR`, un espace, puis la référence. Par exemple, 150 et `FACT-2026-001` donnent `VIR 150 EUR FACT-2026-001`.
+>>solution
+String libelle = "VIR " + montant + " EUR " + reference;
+>>apres
+return libelle;
+>>tests
+ex "facture" : etape11(150, "FACT-2026-001") => "VIR 150 EUR FACT-2026-001"
+ex "montant nul" : etape11(0, "TEST") => "VIR 0 EUR TEST"
+"référence vide" : etape11(42, "") => "VIR 42 EUR "
+"montant négatif" : etape11(-30, "AVOIR") => "VIR -30 EUR AVOIR"
+>>indice
+Quels morceaux de texte fixes faut-il coller entre les valeurs, avec quels espaces ?
+>>decomposition
+- `"VIR "` : le texte fixe, avec son espace.
+- `+ montant` : l'entier est converti en texte, car l'autre opérande est une chaîne.
+- `+ " EUR " + reference` : la suite, espaces compris.
+>>erreur
+- Oublier les espaces dans les morceaux fixes : `"VIR" + montant + "EUR" + reference` colle tout. {MSG}
+>>erreur_code
+String libelle = "VIR" + montant + "EUR" + reference;
+
+@@EX 12 · P2 · Compter les voyelles
+app: AppProgression
+signature: public int etape12(String mot)
+notions: N4, N5
+>>consigne
+Crée `voyelles` : le nombre de voyelles (`a`, `e`, `i`, `o`, `u`, `y`, en minuscules et sans accent) dans `mot`.
+>>solution
+int voyelles = 0;
+for (int i = 0; i < mot.length(); i++) {
+    char c = mot.charAt(i);
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y') {
+        voyelles++;
+    }
+}
+>>apres
+return voyelles;
+>>tests
+ex "toulouse" : etape12("toulouse") => 5
+ex "rythme" : etape12("rythme") => 2
+"pas de voyelle" : etape12("brr") => 0
+"mot vide" : etape12("") => 0
+>>indice
+Comment parcourir le mot caractère par caractère ? Un `char` se compare-t-il avec `==` ou avec `equals` ?
+>>decomposition
+- La boucle va de 0 à `mot.length() - 1`.
+- `char c = mot.charAt(i);` : le caractère du tour.
+- `c == 'a' || c == 'e'` : un `char` est un type primitif, `==` convient.
+>>erreur
+- Écrire `i <= mot.length()` : un tour de trop. {MSG}
+>>erreur_code
+int voyelles = 0;
+for (int i = 0; i <= mot.length(); i++) {
+    char c = mot.charAt(i);
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y') {
+        voyelles++;
+    }
+}
+
+@@EX 13 · P2 · Le domaine d'une adresse
+app: AppProgression
+signature: public String etape13(String adresse)
+notions: N5, N6
+>>consigne
+Crée `domaine` : tout ce qui suit l'arobase dans l'adresse de messagerie (`exemple.fr` pour `lea@exemple.fr`). L'adresse contient toujours une arobase.
+>>solution
+String domaine = adresse.substring(adresse.indexOf('@') + 1);
+>>apres
+return domaine;
+>>tests
+ex "adresse simple" : etape13("lea@exemple.fr") => "exemple.fr"
+ex "sous-domaine" : etape13("j.martin@dgfip.finances.gouv.fr") => "dgfip.finances.gouv.fr"
+"arobase à la fin" : etape13("lea@") => ""
+"une seule lettre" : etape13("a@b") => "b"
+>>indice
+Quelle position donne `indexOf('@')` ? Le domaine commence-t-il à cette position, ou juste après ?
+>>decomposition
+- `adresse.indexOf('@')` : la position de l'arobase.
+- `+ 1` : le domaine commence juste après.
+- `substring(debut)` avec un seul paramètre : jusqu'à la fin.
+>>erreur
+- Oublier le `+ 1` : le domaine commence par l'arobase. {MSG}
+>>erreur_code
+String domaine = adresse.substring(adresse.indexOf('@'));
+
+@@EX 14 · P2 · Même commune ?
+app: AppProgression
+signature: public boolean etape14(String saisie, String reference)
+notions: N3, N7
+>>consigne
+Une commune saisie doit être reconnue même avec des espaces autour et des majuscules différentes. Crée `meme`, vrai si `saisie`, sans ses espaces de début et de fin, a le même contenu que `reference`, sans tenir compte des majuscules.
+>>solution
+boolean meme = saisie.trim().equalsIgnoreCase(reference);
+>>apres
+return meme;
+>>tests
+ex "espaces et majuscules" : etape14("  TOULOUSE ", "Toulouse") => true
+ex "commune différente" : etape14("Tours", "Toulouse") => false
+"identique" : etape14("Brest", "Brest") => true
+"tiret manquant" : etape14("Saint Malo", "Saint-Malo") => false
+>>indice
+Quelle méthode retire les espaces des bords ? Laquelle compare en ignorant les majuscules ?
+>>decomposition
+- `saisie.trim()` : une nouvelle chaîne, sans les espaces des bords.
+- `.equalsIgnoreCase(reference)` : compare les contenus en ignorant les majuscules.
+- Le tiret n'est pas un espace : « Saint Malo » reste différent de « Saint-Malo ».
+>>erreur
+- Utiliser `equals` au lieu de `equalsIgnoreCase` : les majuscules comptent. {MSG}
+>>erreur_code
+boolean meme = saisie.trim().equals(reference);
+@@PALIER 3 — Niveau cours
+>>intro
+Le niveau du TP « immatriculation » du cours : construire, vérifier et transformer des codes et des identifiants, avec les méthodes de `String` et des boucles. Les étapes sont dans `AppNiveauCours.java`.
+
+@@EX 15 · P3 · L'identifiant de connexion
+app: AppNiveauCours
+signature: public String etape15(String prenom, String nom)
+notions: N4, N6, N7, N9
+>>consigne
+Un identifiant de connexion est formé de l'initiale du prénom suivie du nom, le tout en minuscules et limité à 8 caractères (on coupe ce qui dépasse). Crée `identifiant` (prénom et nom ne sont pas vides).
+>>solution
+String complet = (prenom.charAt(0) + nom).toLowerCase();
+String identifiant = complet.length() > 8 ? complet.substring(0, 8) : complet;
+>>apres
+return identifiant;
+>>tests
+ex "Jean Dupont" : etape15("Jean", "Dupont") => "jdupont"
+ex "nom long" : etape15("Marie", "Delacroix-Martin") => "mdelacro"
+"8 caractères tout juste" : etape15("Paul", "Lemaire") => "plemaire"
+"nom court" : etape15("Yves", "Ba") => "yba"
+>>rappel
+L'opérateur ternaire (série 1, Notion N10) choisit une valeur parmi deux : `condition ? valeurSiVrai : valeurSiFaux`. Exemple d'une autre forme :
+
+```java
+String libelle = quantite > 1 ? "articles" : "article";
+```
+>>indice
+Que donne `prenom.charAt(0) + nom` (un `char` plus une `String`) ? Dans quel cas faut-il couper, et à quelle position ?
+>>decomposition
+- `prenom.charAt(0) + nom` : un `char` concaténé à une `String` donne une `String` (« JDupont »).
+- `.toLowerCase()` : en minuscules.
+- Le ternaire coupe à 8 caractères seulement si c'est nécessaire : `substring(0, 8)` sur une chaîne plus courte lèverait une exception.
+>>erreur
+- Couper toujours avec `substring(0, 8)` : pour un nom court, la position 8 n'existe pas. {MSG}
+>>erreur_code
+String complet = (prenom.charAt(0) + nom).toLowerCase();
+String identifiant = complet.substring(0, 8);
+
+@@EX 16 · P3 · Un code postal bien formé
+app: AppNiveauCours
+signature: public boolean etape16(String codePostal)
+notions: N2, N4
+>>consigne
+Crée `valide` : vrai si `codePostal` contient exactement 5 caractères, tous des chiffres.
+>>solution
+boolean valide = codePostal.length() == 5;
+for (int i = 0; i < codePostal.length(); i++) {
+    char c = codePostal.charAt(i);
+    if (c < '0' || c > '9') {
+        valide = false;
+    }
+}
+>>apres
+return valide;
+>>tests
+ex "31000" : etape16("31000") => true
+ex "4 chiffres" : etape16("3100") => false
+ex "une lettre" : etape16("2A004") => false
+"6 chiffres" : etape16("310000") => false
+"vide" : etape16("") => false
+>>indice
+Il y a deux conditions : la longueur, puis chaque caractère. Comment tester qu'un `char` n'est pas un chiffre ?
+>>decomposition
+- `codePostal.length() == 5` : la longueur d'abord.
+- La boucle examine chaque caractère.
+- `c < '0' || c > '9'` : en dehors de l'intervalle des chiffres, le code n'est pas valide.
+>>erreur
+- Ne vérifier que la longueur : `2A004` serait accepté. {MSG}
+>>erreur_code
+boolean valide = codePostal.length() == 5;
+
+@@EX 17 · P3 · Une série de numéros de dossier
+app: AppNiveauCours
+signature: public String etape17(String service, int premier, int combien)
+notions: N9
+>>consigne
+Crée `liste` : `combien` numéros de dossier consécutifs, de la forme `SERVICE-numéro`, séparés par des virgules, sans virgule à la fin. Par exemple `"SIP"`, 41 et 3 donnent `SIP-41,SIP-42,SIP-43`. Si `combien` vaut 0, la liste est vide.
+>>solution
+String liste = "";
+for (int i = 0; i < combien; i++) {
+    if (i > 0) {
+        liste += ",";
+    }
+    liste += service + "-" + (premier + i);
+}
+>>apres
+return liste;
+>>tests
+ex "trois dossiers" : etape17("SIP", 41, 3) => "SIP-41,SIP-42,SIP-43"
+ex "un seul" : etape17("SIE", 7, 1) => "SIE-7"
+"aucun" : etape17("SIP", 1, 0) => ""
+"numéros à cheval" : etape17("CDIF", 99, 2) => "CDIF-99,CDIF-100"
+>>indice
+Avant quel numéro faut-il ajouter une virgule : avant chacun, sauf lequel ? Et comment éviter que `premier + i` soit collé comme du texte ?
+>>decomposition
+- `String liste = "";` : on part d'une chaîne vide.
+- `if (i > 0)` : une virgule avant chaque numéro, sauf le premier.
+- `(premier + i)` entre parenthèses : l'addition est faite avant la concaténation (41 + 1 donne 42, pas « 411 »).
+>>erreur
+- Oublier les parenthèses : `service + "-" + premier + i` colle `41` et `1`. {MSG}
+>>erreur_code
+String liste = "";
+for (int i = 0; i < combien; i++) {
+    if (i > 0) {
+        liste += ",";
+    }
+    liste += service + "-" + premier + i;
+}
+
+@@EX 18 · P3 · La date à la française
+app: AppNiveauCours
+signature: public String etape18(String dateIso)
+notions: N6, N9
+>>consigne
+`dateIso` est une date au format `AAAA-MM-JJ` (par exemple `2026-11-19`). Crée `dateFr` : la même date au format `JJ/MM/AAAA` (`19/11/2026`).
+>>solution
+String annee = dateIso.substring(0, 4);
+String mois = dateIso.substring(5, 7);
+String jour = dateIso.substring(8, 10);
+String dateFr = jour + "/" + mois + "/" + annee;
+>>apres
+return dateFr;
+>>tests
+ex "19 novembre 2026" : etape18("2026-11-19") => "19/11/2026"
+ex "1er janvier" : etape18("2027-01-01") => "01/01/2027"
+"31 décembre" : etape18("1999-12-31") => "31/12/1999"
+>>indice
+À quelles positions commencent l'année, le mois et le jour dans `2026-11-19` ? N'oublie pas que la position de fin de `substring` est exclue.
+>>decomposition
+- Positions 0 à 3 : l'année ; 4 est le premier tiret ; 5 et 6 : le mois ; 7 est le second tiret ; 8 et 9 : le jour.
+- `substring(5, 7)` : positions 5 et 6.
+- La concaténation remet les morceaux dans l'ordre français.
+>>erreur
+- Prendre le mois avec `substring(4, 6)` : on récupère le tiret. {MSG}
+>>erreur_code
+String annee = dateIso.substring(0, 4);
+String mois = dateIso.substring(4, 6);
+String jour = dateIso.substring(8, 10);
+String dateFr = jour + "/" + mois + "/" + annee;
+
+@@EX 19 · P3 · Le mot à l'envers
+app: AppNiveauCours
+signature: public String etape19(String mot)
+notions: N4, N9
+>>consigne
+Crée `inverse` : `mot` écrit à l'envers (`Brest` donne `tserB`).
+>>solution
+String inverse = "";
+for (int i = mot.length() - 1; i >= 0; i--) {
+    inverse += mot.charAt(i);
+}
+>>apres
+return inverse;
+>>tests
+ex "Brest" : etape19("Brest") => "tserB"
+ex "mot vide" : etape19("") => ""
+"une lettre" : etape19("a") => "a"
+"avec espace" : etape19("ab c") => "c ba"
+>>indice
+Par quelle position commencer pour lire le mot de la fin vers le début ? Jusqu'à quelle position aller ?
+>>decomposition
+- La boucle part de `mot.length() - 1` (le dernier caractère) et descend jusqu'à 0.
+- `inverse += mot.charAt(i);` : ajouter un `char` à une `String` donne une `String`.
+>>erreur
+- Partir de `mot.length()` : cette position n'existe pas. {MSG}
+>>erreur_code
+String inverse = "";
+for (int i = mot.length(); i >= 0; i--) {
+    inverse += mot.charAt(i);
+}
+
+@@EX 20 · P3 · Un palindrome ?
+app: AppNiveauCours
+signature: public boolean etape20(String mot)
+notions: N4, N7
+>>consigne
+Un palindrome se lit de la même façon dans les deux sens (`Kayak`, `radar`). Crée `palindrome`, sans tenir compte des majuscules ; une chaîne vide est un palindrome.
+>>solution
+String m = mot.toLowerCase();
+boolean palindrome = true;
+for (int i = 0; i < m.length() / 2; i++) {
+    if (m.charAt(i) != m.charAt(m.length() - 1 - i)) {
+        palindrome = false;
+    }
+}
+>>apres
+return palindrome;
+>>tests
+ex "Kayak" : etape20("Kayak") => true
+ex "Brest" : etape20("Brest") => false
+"radar" : etape20("radar") => true
+"vide" : etape20("") => true
+"longueur paire" : etape20("abba") => true
+>>indice
+Quel caractère faut-il comparer au caractère en position i ? Faut-il aller jusqu'au bout du mot ?
+>>decomposition
+- `toLowerCase()` d'abord : `K` et `k` deviennent égaux.
+- Le caractère i est comparé à son symétrique, `length() - 1 - i`.
+- La moitié du mot suffit : au-delà, les comparaisons se répètent.
+- `!=` entre deux `char` : correct, ce sont des types primitifs.
+>>erreur
+- Oublier `toLowerCase()` : « Kayak » n'est plus reconnu. {MSG}
+>>erreur_code
+String m = mot;
+boolean palindrome = true;
+for (int i = 0; i < m.length() / 2; i++) {
+    if (m.charAt(i) != m.charAt(m.length() - 1 - i)) {
+        palindrome = false;
+    }
+}
+
+@@EX 21 · P3 · Combien de fois ce caractère ?
+app: AppNiveauCours
+signature: public int etape21(String texte, char recherche)
+notions: N4
+>>consigne
+Crée `occurrences` : le nombre de fois où le caractère `recherche` apparaît dans `texte` (majuscules et minuscules sont différentes).
+>>solution
+int occurrences = 0;
+for (int i = 0; i < texte.length(); i++) {
+    if (texte.charAt(i) == recherche) {
+        occurrences++;
+    }
+}
+>>apres
+return occurrences;
+>>tests
+ex "les s de « assises »" : etape21("assises", 's') => 4
+ex "absent" : etape21("Toulouse", 'z') => 0
+"majuscule différente" : etape21("Anna", 'a') => 1
+"texte vide" : etape21("", 'a') => 0
+>>indice
+Comment comparer le caractère du tour à `recherche` ?
+>>decomposition
+- La boucle parcourt chaque position.
+- `texte.charAt(i) == recherche` : deux `char`, `==` convient.
+- `occurrences++;` : on compte.
+>>erreur
+- Comparer avec `equals` : un `char` est un type primitif, il n'a pas de méthode. {MSG}
+>>erreur_code
+int occurrences = 0;
+for (int i = 0; i < texte.length(); i++) {
+    if (texte.charAt(i).equals(recherche)) {
+        occurrences++;
+    }
+}
+
+@@EX 22 · P3 · Masquer un numéro de téléphone
+app: AppNiveauCours
+signature: public String etape22(String numero)
+notions: N6, N9
+>>consigne
+Pour l'afficher sur un écran partagé, un numéro (d'au moins 4 caractères) est masqué : tous ses caractères sont remplacés par `*`, sauf les 4 derniers. Crée `masque` (`0612345678` donne `******5678`).
+>>solution
+String masque = "";
+for (int i = 0; i < numero.length() - 4; i++) {
+    masque += "*";
+}
+masque += numero.substring(numero.length() - 4);
+>>apres
+return masque;
+>>tests
+ex "10 chiffres" : etape22("0612345678") => "******5678"
+ex "4 chiffres tout juste" : etape22("1234") => "1234"
+"5 chiffres" : etape22("98765") => "*8765"
+>>indice
+Combien d'étoiles faut-il ? À partir de quelle position garder les caractères ?
+>>decomposition
+- `numero.length() - 4` étoiles, une par caractère masqué.
+- `numero.substring(numero.length() - 4)` : les 4 derniers caractères.
+>>erreur
+- Garder les 4 premiers caractères au lieu des 4 derniers : `numero.substring(0, 4)`. {MSG}
+>>erreur_code
+String masque = "";
+for (int i = 0; i < numero.length() - 4; i++) {
+    masque += "*";
+}
+masque += numero.substring(0, 4);
+
+@@EX 23 · P3 · L'extension d'un fichier
+app: AppNiveauCours
+signature: public String etape23(String nomFichier)
+notions: N5, N6
+>>consigne
+Crée `extension` : ce qui suit le dernier point du nom de fichier (`pdf` pour `avis.2026.pdf`), ou une chaîne vide s'il n'y a pas de point.
+>>solution
+int point = nomFichier.lastIndexOf('.');
+String extension = point == -1 ? "" : nomFichier.substring(point + 1);
+>>apres
+return extension;
+>>tests
+ex "deux points" : etape23("avis.2026.pdf") => "pdf"
+ex "sans point" : etape23("LISEZMOI") => ""
+"un point" : etape23("photo.jpeg") => "jpeg"
+"point final" : etape23("brouillon.") => ""
+>>indice
+Pourquoi le dernier point, et pas le premier ? Que renvoie la méthode qui cherche quand elle ne trouve rien ?
+>>decomposition
+- `lastIndexOf('.')` : le dernier point (un nom peut en contenir plusieurs).
+- `point == -1 ? "" :` : pas de point, pas d'extension.
+- `substring(point + 1)` : ce qui suit le point.
+>>erreur
+- Utiliser `indexOf` : pour `avis.2026.pdf`, on récupère `2026.pdf`. {MSG}
+>>erreur_code
+int point = nomFichier.indexOf('.');
+String extension = point == -1 ? "" : nomFichier.substring(point + 1);
+
+@@EX 24 · P3 · Égalités et concaténations à prévoir
+type: prediction
+fichier: Ex24Prediction
+notions: N3, N8, N9
+>>consigne
+Lis ce programme sans le lancer, et écris les six lignes qu'il va afficher. Puis lance-le avec `java exemples/Ex24Prediction.java` et compare.
+>>programme
+public class Ex24Prediction {
+    public static void main(String[] args) {
+        String a = "SIP";
+        String b = "SI" + "P";
+        String debut = "SI";
+        String c = debut + "P";
+        System.out.println(a == b);
+        System.out.println(a == c);
+        System.out.println(a.equals(c));
+        System.out.println("1" + 2 + 3);
+        System.out.println(1 + 2 + "3");
+        String s = "abc";
+        s.replace('a', 'z');
+        System.out.println(s.toUpperCase().charAt(0) + "!");
+    }
+}
+>>solution
+String a = "SIP";
+String b = "SI" + "P";          // calculé à la compilation : le même littéral que a
+String debut = "SI";
+String c = debut + "P";         // construit à l'exécution : un nouvel objet
+System.out.println(a == b);     // true
+System.out.println(a == c);     // false : objets différents
+System.out.println(a.equals(c));// true : même contenu
+System.out.println("1" + 2 + 3);// 123 : une chaîne dès le début
+System.out.println(1 + 2 + "3");// 33 : 1 + 2 = 3, puis "3" collé
+String s = "abc";
+s.replace('a', 'z');            // résultat jeté
+System.out.println(s.toUpperCase().charAt(0) + "!");   // A!
+>>indice
+`==` compare des objets : `b` et `c` sont-ils le même objet que `a` ? Pour les `+`, à quel moment la première chaîne apparaît-elle, en lisant de gauche à droite ?
+>>decomposition
+- `"SI" + "P"` ne contient que des littéraux : le compilateur le remplace par `"SIP"`, le même objet que `a`. Voilà pourquoi `==` « semble marcher ».
+- `debut + "P"` est calculé pendant l'exécution : un nouvel objet, donc `a == c` est faux, alors que `equals` dit vrai.
+- `"1" + 2 + 3` : `"1" + 2` donne `"12"`, puis `"123"`.
+- `1 + 2 + "3"` : 1 + 2 vaut 3, puis `"33"`.
+- `s.replace` n'a rien changé : `s` vaut toujours `"abc"`, et sa première majuscule est `A`.
+>>exactitude
+Le cours dit que `==` compare « les emplacements mémoire » et qu'il ne faut jamais l'utiliser entre chaînes : c'est juste. Ce programme montre pourquoi il peut quand même sembler marcher entre deux littéraux.
+>>erreur
+- Prédire `true` pour `a == c` : le contenu est le même, mais `c` est un autre objet, construit pendant l'exécution. La sortie réelle est `false`.
+
+@@EX 25 · P3 · Des séparateurs à remplacer
+app: AppNiveauCours
+signature: public String etape25(String date)
+notions: N7
+>>consigne
+Des dates ont été saisies avec des points ou des tirets (`19.11.2026`, `19-11-2026`). Crée `normalisee` : la même date avec des barres obliques (`19/11/2026`).
+>>solution
+String normalisee = date.replace('.', '/').replace('-', '/');
+>>apres
+return normalisee;
+>>tests
+ex "avec des points" : etape25("19.11.2026") => "19/11/2026"
+ex "avec des tirets" : etape25("19-11-2026") => "19/11/2026"
+"déjà correcte" : etape25("19/11/2026") => "19/11/2026"
+"mélange" : etape25("19.11-2026") => "19/11/2026"
+>>indice
+Une seule méthode `replace` suffit-elle pour deux caractères différents ? Peut-on enchaîner deux appels ?
+>>decomposition
+- `replace('.', '/')` : renvoie une nouvelle chaîne sans points.
+- `.replace('-', '/')` : appliquée à ce résultat, enlève les tirets.
+>>erreur
+- Faire deux `replace` sans enchaîner ni réaffecter : le premier résultat est perdu. {MSG}
+>>erreur_code
+date.replace('.', '/');
+String normalisee = date.replace('-', '/');
+
+@@EX 26 · P3 · Une majuscule au début
+app: AppNiveauCours
+signature: public String etape26(String mot)
+notions: N6, N7
+>>consigne
+Crée `capitalise` : `mot` avec sa première lettre en majuscule et toutes les autres en minuscules (`dUPONT` donne `Dupont`). Un mot vide reste vide.
+>>solution
+String capitalise = mot.length() == 0 ? "" : mot.substring(0, 1).toUpperCase() + mot.substring(1).toLowerCase();
+>>apres
+return capitalise;
+>>tests
+ex "dUPONT" : etape26("dUPONT") => "Dupont"
+ex "élise" : etape26("élise") => "Élise"
+"une lettre" : etape26("a") => "A"
+"vide" : etape26("") => ""
+>>indice
+Coupe le mot en deux morceaux : lesquels ? Que faire de chacun ? Et que vaut `length()` pour le mot vide ?
+>>decomposition
+- `mot.length() == 0` : vrai pour `""` ; dans ce cas, pas de première lettre à prendre.
+- `mot.substring(0, 1).toUpperCase()` : la première lettre, en majuscule (une `String`, pas un `char`).
+- `mot.substring(1).toLowerCase()` : le reste, en minuscules (vide pour un mot d'une lettre).
+>>erreur
+- Oublier le cas du mot vide : `substring(0, 1)` sur `""` lève une exception. {MSG}
+>>erreur_code
+String capitalise = mot.substring(0, 1).toUpperCase() + mot.substring(1).toLowerCase();
+
+@@EX 27 · P3 · Le premier dans l'annuaire
+app: AppNiveauCours
+signature: public String etape27(String nom1, String nom2)
+notions: N3, N7
+>>consigne
+Crée `premier` : celui des deux noms qui vient en premier dans l'ordre alphabétique, sans tenir compte des majuscules (les deux noms sont en lettres sans accent). S'ils sont égaux à la casse près, renvoie `nom1`.
+>>solution
+String premier = nom1.toLowerCase().compareTo(nom2.toLowerCase()) <= 0 ? nom1 : nom2;
+>>apres
+return premier;
+>>tests
+ex "Martin et Bernard" : etape27("Martin", "Bernard") => "Bernard"
+ex "durand et Dupont" : etape27("durand", "Dupont") => "Dupont"
+"déjà dans l'ordre" : etape27("Arnaud", "Zola") => "Arnaud"
+"égaux à la casse près" : etape27("leroy", "LEROY") => "leroy"
+>>indice
+Quelle méthode compare deux chaînes dans l'ordre alphabétique ? Comment éviter que les majuscules faussent la comparaison, sans modifier les noms renvoyés ?
+>>decomposition
+- `nom1.toLowerCase()` et `nom2.toLowerCase()` : deux copies en minuscules, seulement pour comparer.
+- `.compareTo(nom2.toLowerCase()) <= 0` : `nom1` vient avant `nom2`, ou ils sont égaux.
+- Le ternaire renvoie le nom d'origine, avec ses majuscules.
+>>exactitude
+Avec `compareTo` seul, `"durand".compareTo("Dupont")` est positif, car toutes les majuscules passent avant toutes les minuscules dans l'ordre des codes : « durand » serait rangé après « Dupont » pour une mauvaise raison. (Java propose aussi `compareToIgnoreCase`, hors du tableau du cours.)
+>>erreur
+- Comparer les noms tels quels avec `compareTo` : les majuscules faussent l'ordre. {MSG}
+>>erreur_code
+String premier = nom1.compareTo(nom2) <= 0 ? nom1 : nom2;
+
+@@EX 28 · P3 · Compter les mots
+app: AppNiveauCours
+signature: public int etape28(String phrase)
+notions: N4, N7
+>>consigne
+Crée `mots` : le nombre de mots de `phrase`, les mots étant séparés par un ou plusieurs espaces (il peut y en avoir au début et à la fin). Une phrase vide ou faite d'espaces a 0 mot.
+>>solution
+int mots = 0;
+boolean dansUnMot = false;
+for (int i = 0; i < phrase.length(); i++) {
+    if (phrase.charAt(i) != ' ') {
+        if (!dansUnMot) {
+            mots++;
+            dansUnMot = true;
+        }
+    } else {
+        dansUnMot = false;
+    }
+}
+>>apres
+return mots;
+>>tests
+ex "quatre mots" : etape28("le centre des impôts") => 4
+ex "espaces multiples" : etape28("  un   deux ") => 2
+"vide" : etape28("") => 0
+"que des espaces" : etape28("   ") => 0
+"un mot" : etape28("Bonjour") => 1
+>>indice
+Un nouveau mot commence quand on rencontre un caractère qui n'est pas un espace, juste après un espace (ou au début). Que faut-il retenir d'un tour à l'autre ?
+>>decomposition
+- `dansUnMot` : vrai quand le caractère précédent faisait partie d'un mot.
+- Un caractère non espace alors qu'on n'était pas dans un mot : un nouveau mot commence, on compte.
+- Un espace : on sort du mot.
+>>erreur
+- Compter les espaces et ajouter 1 : les espaces multiples et ceux des bords faussent le compte. {MSG}
+>>erreur_code
+int mots = 1;
+for (int i = 0; i < phrase.length(); i++) {
+    if (phrase.charAt(i) == ' ') {
+        mots++;
+    }
+}
+@@PALIER 5 — Dépassement · A. Construire une chaîne avec StringBuilder
+>>intro
+Au-delà du cours : construire un texte morceau par morceau sans créer une nouvelle chaîne à chaque ajout. Les étapes du palier 5 sont dans `AppDepassement.java`.
+
+@@NOTION H1 · StringBuilder
+fichier: BuilderDemo
+horscours: oui
+piege: run
+>>idee
+Une `String` étant immuable, chaque `+=` dans une boucle crée une nouvelle chaîne et recopie tout le texte. `StringBuilder` est une chaîne modifiable : `append` ajoute à la fin, `insert` insère à une position, `reverse` inverse, et `toString()` produit la `String` finale. Pas besoin d'`import` : `StringBuilder` est dans `java.lang`, comme `String`.
+>>syntaxe
+StringBuilder sb = new StringBuilder();
+sb.append("texte").append(42).append('!');
+String resultat = sb.toString();
+>>code
+public class BuilderDemo {
+    public static void main(String[] args) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= 3; i++) {
+            sb.append("étape ").append(i).append(" ; ");
+        }
+        System.out.println(sb.toString());
+        System.out.println(new StringBuilder("radar").reverse());
+        System.out.println(new StringBuilder("1234").insert(1, ' ').toString());
+        System.out.println(sb.length());
+    }
+}
+>>retenir
+- Contrairement à `String`, les méthodes de `StringBuilder` modifient l'objet lui-même (et le renvoient, d'où l'enchaînement `sb.append(a).append(b)`).
+- Pour comparer le contenu, on passe par `toString()` : `sb.toString().equals("abc")`.
+>>piege
+comparer un `StringBuilder` avec `equals` : `sb.equals("abc")` compile, mais affiche {PIEGE} même si le contenu est « abc », car un `StringBuilder` n'est pas une `String`. Il faut écrire `sb.toString().equals("abc")`.
+>>piege_code
+public class PiegeBuilder {
+    public static void main(String[] args) {
+        StringBuilder sb = new StringBuilder("abc");
+        System.out.println(sb.equals("abc"));
+    }
+}
+
+@@EX 29 · P5 · Un tableau lisible
+app: AppDepassement
+signature: public String etape29(int[] valeurs)
+notions: H1
+>>consigne
+Crée `texte` : le contenu du tableau sous la forme `[3, 1, 4]` (crochets, éléments séparés par une virgule et un espace), construit avec un `StringBuilder`. Un tableau vide donne `[]`.
+>>solution
+StringBuilder sb = new StringBuilder("[");
+for (int i = 0; i < valeurs.length; i++) {
+    if (i > 0) {
+        sb.append(", ");
+    }
+    sb.append(valeurs[i]);
+}
+sb.append("]");
+String texte = sb.toString();
+>>apres
+return texte;
+>>tests
+helper source
+ex "trois valeurs" : etape29(new int[] {3, 1, 4}) => "[3, 1, 4]"
+ex "tableau vide" : etape29(new int[0]) => "[]"
+"une valeur" : etape29(new int[] {7}) => "[7]"
+"négatifs, avec StringBuilder" {
+    assertEquals("[-1, 0, 2]", app.etape29(new int[] {-1, 0, 2}));
+    assertTrue(source("etape29").contains("StringBuilder"), "StringBuilder est attendu");
+}
+>>indice
+Par quoi le `StringBuilder` commence-t-il ? Avant quels éléments faut-il ajouter `", "` ?
+>>decomposition
+- `new StringBuilder("[")` : on démarre avec le crochet ouvrant.
+- `if (i > 0)` : le séparateur avant chaque élément sauf le premier.
+- `sb.append(valeurs[i])` : `append` accepte un `int` directement.
+- `sb.toString()` : la `String` finale.
+>>erreur
+- Oublier `toString()` : `String texte = sb;` ne compile pas. {MSG}
+>>erreur_code
+StringBuilder sb = new StringBuilder("[");
+for (int i = 0; i < valeurs.length; i++) {
+    if (i > 0) {
+        sb.append(", ");
+    }
+    sb.append(valeurs[i]);
+}
+sb.append("]");
+String texte = sb;
+
+@@EX 30 · P5 · Les initiales
+app: AppDepassement
+signature: public String etape30(String nomComplet)
+notions: H1, N4
+>>consigne
+`nomComplet` contient des mots séparés par un seul espace, sans espace au début ni à la fin. Crée `initiales` : la première lettre de chaque mot, en majuscules, collées (`jean pierre martin` donne `JPM`).
+>>solution
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < nomComplet.length(); i++) {
+    if (i == 0 || nomComplet.charAt(i - 1) == ' ') {
+        sb.append(nomComplet.charAt(i));
+    }
+}
+String initiales = sb.toString().toUpperCase();
+>>apres
+return initiales;
+>>tests
+ex "trois mots" : etape30("jean pierre martin") => "JPM"
+ex "un mot" : etape30("Léa") => "L"
+"chaîne vide" : etape30("") => ""
+"majuscules déjà là" : etape30("Anne Le Goff") => "ALG"
+>>indice
+Quand un caractère est-il la première lettre d'un mot : à quelle position, ou après quel caractère ?
+>>decomposition
+- `i == 0` : la toute première lettre.
+- `nomComplet.charAt(i - 1) == ' '` : une lettre qui suit un espace ; grâce au `||`, ce test n'est pas fait quand `i` vaut 0 (pas de position -1).
+- `toUpperCase()` une seule fois, à la fin.
+>>erreur
+- Inverser les deux conditions : `nomComplet.charAt(i - 1) == ' ' || i == 0` lit la position -1 au premier tour. {MSG}
+>>erreur_code
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < nomComplet.length(); i++) {
+    if (nomComplet.charAt(i - 1) == ' ' || i == 0) {
+        sb.append(nomComplet.charAt(i));
+    }
+}
+String initiales = sb.toString().toUpperCase();
+
+@@EX 31 · P5 · Un numéro groupé par deux
+app: AppDepassement
+signature: public String etape31(String chiffres)
+notions: H1
+>>consigne
+Un numéro de téléphone saisi sans espace (`0612345678`) doit s'afficher groupé par deux (`06 12 34 56 78`). Crée `groupe`, en insérant un espace tous les deux caractères avec un `StringBuilder` (le nombre de chiffres est pair).
+>>solution
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < chiffres.length(); i++) {
+    if (i > 0 && i % 2 == 0) {
+        sb.append(' ');
+    }
+    sb.append(chiffres.charAt(i));
+}
+String groupe = sb.toString();
+>>apres
+return groupe;
+>>tests
+ex "10 chiffres" : etape31("0612345678") => "06 12 34 56 78"
+ex "2 chiffres" : etape31("31") => "31"
+"vide" : etape31("") => ""
+"4 chiffres" : etape31("1234") => "12 34"
+>>indice
+Avant quelles positions faut-il un espace : 2, 4, 6 ? Et avant la position 0 ?
+>>decomposition
+- `i % 2 == 0` : les positions paires (0, 2, 4).
+- `i > 0` : pas d'espace avant le premier chiffre.
+- `sb.append(' ')` puis `sb.append(chiffres.charAt(i))` : espace, puis chiffre.
+>>erreur
+- Oublier `i > 0` : le numéro commence par un espace. {MSG}
+>>erreur_code
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < chiffres.length(); i++) {
+    if (i % 2 == 0) {
+        sb.append(' ');
+    }
+    sb.append(chiffres.charAt(i));
+}
+String groupe = sb.toString();
+
+@@PALIER 5 — Dépassement · B. Découper une ligne de fichier
+>>intro
+Les fichiers échangés entre services (CSV) sont des lignes de champs séparés par `;`. `split` les découpe, à condition de connaître son piège des champs vides.
+
+@@NOTION H2 · Découper une chaîne avec split
+fichier: SplitDemo
+horscours: oui
+piege: run
+>>idee
+`split(separateur)` découpe une chaîne et renvoie un tableau de `String` : les morceaux situés entre les séparateurs. Le séparateur est une expression régulière : `";"` et `","` s'écrivent tels quels, mais le point s'écrit `"\\."`. Par défaut, `split` supprime les champs vides en fin de ligne ; avec un second paramètre `-1`, il les garde.
+>>syntaxe
+String[] champs = ligne.split(";");
+String[] tousLesChamps = ligne.split(";", -1);   // garde les champs vides de la fin
+>>code
+public class SplitDemo {
+    public static void main(String[] args) {
+        String ligne = "MARTIN;Paul;31000;;";
+        String[] champs = ligne.split(";");
+        System.out.println(champs.length);
+        System.out.println(champs[0] + " / " + champs[1]);
+        System.out.println(ligne.split(";", -1).length);
+        System.out.println("12.11.2026".split("\\.").length);
+    }
+}
+>>retenir
+- `split` renvoie un tableau : on y accède avec `champs[i]` et `champs.length`.
+- Un champ vide au milieu (`a;;c`) est toujours gardé ; seuls ceux de la fin disparaissent sans `-1`.
+>>piege
+découper sur un point sans l'échapper : `"12.11.2026".split(".")` ne garde rien, et le tableau a une longueur de {PIEGE}, car `.` veut dire « n'importe quel caractère ».
+>>piege_code
+public class PiegeSplit {
+    public static void main(String[] args) {
+        System.out.println("12.11.2026".split(".").length);
+    }
+}
+
+@@EX 32 · P5 · Le nom dans une ligne de fichier
+app: AppDepassement
+signature: public String etape32(String ligne)
+notions: H2
+>>consigne
+Une ligne de fichier a la forme `NOM;Prénom;code postal` (par exemple `DUPONT;Jean;31000`). Crée `prenom` : le deuxième champ, obtenu avec `split`.
+>>solution
+String[] champs = ligne.split(";");
+String prenom = champs[1];
+>>apres
+return prenom;
+>>tests
+ex "ligne complète" : etape32("DUPONT;Jean;31000") => "Jean"
+ex "prénom composé" : etape32("MARTIN;Anne-Marie;75008") => "Anne-Marie"
+"prénom vide" : etape32("X;;00000") => ""
+"sans point-virgule" : etape32("DUPONT") !> ArrayIndexOutOfBoundsException
+>>indice
+`split` renvoie un tableau : quel est l'indice du deuxième champ ?
+>>decomposition
+- `ligne.split(";")` : `{"DUPONT", "Jean", "31000"}`.
+- `champs[1]` : le deuxième élément (indice 1).
+- Une ligne sans `;` donne un tableau d'un seul champ : `champs[1]` n'existe pas, et l'exception est levée.
+>>erreur
+- Prendre `champs[2]` en comptant à partir de 1 : on récupère le code postal. {MSG}
+>>erreur_code
+String[] champs = ligne.split(";");
+String prenom = champs[2];
+
+@@EX 33 · P5 · Des champs vides en fin de ligne
+app: AppDepassement
+signature: public int etape33(String ligne)
+notions: H2
+>>consigne
+Une ligne de fichier doit avoir exactement 5 champs séparés par `;`, même vides (`A;B;;;` a 5 champs, dont 3 vides). Crée `vides` : le nombre de champs vides de la ligne, sans en perdre aucun.
+>>solution
+String[] champs = ligne.split(";", -1);
+int vides = 0;
+for (int i = 0; i < champs.length; i++) {
+    if (champs[i].length() == 0) {
+        vides++;
+    }
+}
+>>apres
+return vides;
+>>tests
+ex "trois vides à la fin" : etape33("A;B;;;") => 3
+ex "aucun vide" : etape33("A;B;C;D;E") => 0
+"un vide au milieu" : etape33("A;;C;D;E") => 1
+"tout vide" : etape33(";;;;") => 5
+>>indice
+Que fait `split(";")` des champs vides de la fin ? Quel second paramètre les garde ?
+>>decomposition
+- `split(";", -1)` : garde tous les champs, y compris les vides de la fin (5 champs pour `A;B;;;`).
+- `champs[i].length() == 0` : un champ vide.
+>>erreur
+- Oublier le `-1` : les champs vides de la fin disparaissent avant d'être comptés. {MSG}
+>>erreur_code
+String[] champs = ligne.split(";");
+int vides = 0;
+for (int i = 0; i < champs.length; i++) {
+    if (champs[i].length() == 0) {
+        vides++;
+    }
+}
+
+@@EX 34 · P5 · Le total d'une ligne de quantités
+app: AppDepassement
+signature: public int etape34(String ligne)
+notions: H2, N4
+>>consigne
+Une ligne contient des quantités entières positives séparées par `;` (`3;12;5`). Crée `total` : leur somme. Pour convertir chaque champ en nombre, calcule-le chiffre par chiffre : pour chaque caractère `c`, le nombre devient `nombre * 10 + (c - '0')`.
+>>solution
+String[] champs = ligne.split(";");
+int total = 0;
+for (int i = 0; i < champs.length; i++) {
+    int nombre = 0;
+    for (int j = 0; j < champs[i].length(); j++) {
+        nombre = nombre * 10 + (champs[i].charAt(j) - '0');
+    }
+    total += nombre;
+}
+>>apres
+return total;
+>>tests
+ex "trois quantités" : etape34("3;12;5") => 20
+ex "une quantité" : etape34("250") => 250
+"avec des zéros" : etape34("0;10;100") => 110
+"grand nombre" : etape34("123456;1") => 123457
+>>rappel
+Un `char` est un nombre (série 1, Notions N2 et N4) : on peut le soustraire à un autre caractère, et le résultat est un `int`. Exemple d'une autre forme :
+
+```java
+char lettre = 'D';
+int rang = lettre - 'A';   // 3 : D est la 4e lettre
+```
+>>indice
+Pour `"12"`, le nombre passe de 0 à 1, puis à 12 : que vaut `'2' - '0'` ? Où remettre `nombre` à 0 ?
+>>decomposition
+- `split(";")` : les champs, encore sous forme de texte.
+- `champs[i].charAt(j) - '0'` : la valeur du chiffre (`'7' - '0'` vaut 7, car les codes des chiffres se suivent).
+- `nombre * 10 + chiffre` : on décale vers la gauche et on ajoute le chiffre (1, puis 12).
+- `int nombre = 0;` à l'intérieur de la première boucle : chaque champ repart de 0.
+>>exactitude
+Java fournit `Integer.parseInt("12")` pour cette conversion : elle fait partie des classes enveloppantes, au chapitre 9 du cours (série 5).
+>>erreur
+- Oublier `- '0'` : le code du caractère `'3'` est 51, pas 3. {MSG}
+>>erreur_code
+String[] champs = ligne.split(";");
+int total = 0;
+for (int i = 0; i < champs.length; i++) {
+    int nombre = 0;
+    for (int j = 0; j < champs[i].length(); j++) {
+        nombre = nombre * 10 + champs[i].charAt(j);
+    }
+    total += nombre;
+}
+
+@@PALIER 5 — Dépassement · C. Saisies, mise en forme et mini-projets
+>>intro
+Trois méthodes récentes de `String`, puis des traitements réels : vérifier la clé d'un IBAN, le masquer, et écrire un montant à la française.
+
+@@NOTION H3 · isBlank, strip et repeat
+fichier: Java11Demo
+horscours: oui
+piege: run
+>>idee
+Java 11 a ajouté trois méthodes pratiques à `String` : `isBlank()` dit si la chaîne est vide ou ne contient que des espaces, `strip()` retire les espaces du début et de la fin (comme `trim()`, en reconnaissant aussi les espaces spéciaux), et `repeat(n)` renvoie la chaîne répétée n fois. Un appel de méthode sur une variable qui vaut `null` lève une `NullPointerException` : on teste `null` avant.
+>>syntaxe
+boolean videOuEspaces = saisie.isBlank();
+String nette = saisie.strip();
+String ligne = "-".repeat(20);
+>>code
+public class Java11Demo {
+    public static void main(String[] args) {
+        System.out.println("   ".isBlank());
+        System.out.println("   ".length() == 0);
+        System.out.println("[" + "  SIP  ".strip() + "]");
+        System.out.println("=".repeat(10));
+        String saisie = null;
+        System.out.println(saisie == null || saisie.isBlank());
+    }
+}
+>>retenir
+- `isBlank()` est vrai pour `""` et pour `"   "` ; `length() == 0` seulement pour `""`.
+- `saisie == null || saisie.isBlank()` : si `saisie` vaut `null`, le `||` s'arrête avant d'appeler la méthode (court-circuit, série 1).
+>>piege
+appeler une méthode sur `null` : si l'attribut `saisie` vaut `null`, `saisie.isBlank()` s'arrête sur {PIEGE}.
+>>piege_code
+public class PiegeNull {
+    static String saisie;
+
+    public static void main(String[] args) {
+        System.out.println(saisie.isBlank());
+    }
+}
+
+@@EX 35 · P5 · Une saisie vraiment vide ?
+app: AppDepassement
+signature: public boolean etape35(String saisie)
+notions: H3
+>>consigne
+Un champ de formulaire est considéré comme non rempli s'il vaut `null`, s'il est vide, ou s'il ne contient que des espaces. Crée `nonRempli`.
+>>solution
+boolean nonRempli = saisie == null || saisie.isBlank();
+>>apres
+return nonRempli;
+>>tests
+ex "null" : etape35(null) => true
+ex "que des espaces" : etape35("   ") => true
+"vide" : etape35("") => true
+ex "rempli" : etape35(" 31000 ") => false
+>>rappel
+Le court-circuit de `||` (série 1, Notion N9) : si la condition de gauche est vraie, celle de droite n'est pas évaluée. Exemple d'une autre forme :
+
+```java
+boolean ok = diviseur != 0 && total / diviseur > 2;
+```
+>>indice
+Que se passe-t-il si on appelle une méthode sur `null` ? Dans quel ordre faut-il donc faire les deux tests ?
+>>decomposition
+- `saisie == null` : testé d'abord ; `==` est correct pour tester `null`.
+- `||` : si `saisie` vaut `null`, la suite n'est pas évaluée.
+- `saisie.isBlank()` : vide ou seulement des espaces.
+>>erreur
+- Inverser les deux tests : `saisie.isBlank() || saisie == null` appelle `isBlank` sur `null`. {MSG} `<parameter1>` désigne le premier paramètre de la méthode, ici `saisie` : le compilateur n'a pas gardé son nom dans le fichier compilé.
+>>erreur_code
+boolean nonRempli = saisie.isBlank() || saisie == null;
+
+@@EX 36 · P5 · Un titre encadré
+app: AppDepassement
+signature: public String etape36(String titre)
+notions: H3, N9
+>>consigne
+Crée `cadre` : le titre entouré d'un cadre de trois lignes, chacune terminée par `\n`. La ligne du milieu est `| titre |` ; celles du haut et du bas sont `+`, puis autant de `-` que la ligne du milieu a de caractères moins 2, puis `+`. Utilise `repeat`.
+>>solution
+String milieu = "| " + titre + " |";
+String bord = "+" + "-".repeat(milieu.length() - 2) + "+";
+String cadre = bord + "\n" + milieu + "\n" + bord + "\n";
+>>apres
+return cadre;
+>>tests
+montre etape36("SIP")  →  "+-----+\n| SIP |\n+-----+\n"
+"SIP" : etape36("SIP") => "+-----+\n| SIP |\n+-----+\n"
+"Accueil" : etape36("Accueil") => "+---------+\n| Accueil |\n+---------+\n"
+"titre vide" : etape36("") => "+--+\n|  |\n+--+\n"
+>>indice
+Combien de caractères a la ligne du milieu pour `SIP` ? Combien de tirets faut-il alors entre les deux `+` ?
+>>decomposition
+- `"| " + titre + " |"` : la ligne du milieu (7 caractères pour `SIP`).
+- `"-".repeat(milieu.length() - 2)` : autant de tirets que la ligne du milieu, moins les deux `+`.
+- Les trois lignes sont collées avec des `"\n"`.
+>>erreur
+- Répéter `titre.length()` tirets : il manque les 4 caractères `| ` et ` |`. {MSG}
+>>erreur_code
+String milieu = "| " + titre + " |";
+String bord = "+" + "-".repeat(titre.length()) + "+";
+String cadre = bord + "\n" + milieu + "\n" + bord + "\n";
+
+@@EX 37 · P5 · Mini-projet : la clé d'un IBAN
+app: AppDepassement
+signature: public boolean etape37(String iban)
+notions: H3, N4, N5
+>>consigne
+Un IBAN (par exemple `FR76 3000 6000 0112 3456 7890 189`) est valide si : sans ses espaces et en majuscules, on déplace ses 4 premiers caractères à la fin, on remplace chaque lettre par un nombre (A = 10, B = 11, et ainsi de suite jusqu'à Z = 35), et le grand nombre obtenu, divisé par 97, donne un reste de 1. Ce nombre est trop grand pour un `long` : calcule le reste au fil des caractères, avec `reste = (reste * 10 + chiffre) % 97` pour un chiffre, et `reste = (reste * 100 + valeur) % 97` pour une lettre. Crée `valide`.
+>>solution
+String compact = iban.replace(" ", "").toUpperCase();
+String deplace = compact.substring(4) + compact.substring(0, 4);
+int reste = 0;
+for (int i = 0; i < deplace.length(); i++) {
+    char c = deplace.charAt(i);
+    if (c >= '0' && c <= '9') {
+        reste = (reste * 10 + (c - '0')) % 97;
+    } else {
+        reste = (reste * 100 + (c - 'A' + 10)) % 97;
+    }
+}
+boolean valide = reste == 1;
+>>apres
+return valide;
+>>tests
+ex "IBAN français valide" : etape37("FR76 3000 6000 0112 3456 7890 189") => true
+ex "dernier chiffre faux" : etape37("FR76 3000 6000 0112 3456 7890 188") => false
+"sans espaces" : etape37("FR7630006000011234567890189") => true
+"en minuscules" : etape37("fr76 3000 6000 0112 3456 7890 189") => true
+"avec une lettre dans le compte" : etape37("FR14 2004 1010 0505 0001 3M02 606") => true
+"IBAN allemand" : etape37("DE89 3704 0044 0532 0130 00") => true
+>>indice
+Fais-le en trois temps : nettoyer (espaces, majuscules), déplacer les 4 premiers caractères, puis une boucle qui met à jour le reste pour chaque caractère. Que vaut la lettre `M` ?
+>>decomposition
+- `replace(" ", "")` et `toUpperCase()` : une écriture unique, quelle que soit la saisie.
+- `substring(4) + substring(0, 4)` : `FR76` passe à la fin.
+- Un chiffre décale le reste d'un rang (× 10), une lettre de deux rangs (× 100), car elle vaut un nombre à deux chiffres (`M` vaut 22).
+- Garder seulement le reste à chaque étape donne le même résultat final que la division du grand nombre, sans jamais dépasser la capacité d'un `int`.
+>>erreur
+- Oublier de déplacer les 4 premiers caractères : le calcul porte sur le mauvais nombre. {MSG}
+>>erreur_code
+String compact = iban.replace(" ", "").toUpperCase();
+String deplace = compact;
+int reste = 0;
+for (int i = 0; i < deplace.length(); i++) {
+    char c = deplace.charAt(i);
+    if (c >= '0' && c <= '9') {
+        reste = (reste * 10 + (c - '0')) % 97;
+    } else {
+        reste = (reste * 100 + (c - 'A' + 10)) % 97;
+    }
+}
+boolean valide = reste == 1;
+
+@@EX 38 · P5 · Masquer un IBAN
+app: AppDepassement
+signature: public String etape38(String iban)
+notions: H3, N6
+>>consigne
+Pour un courrier, l'IBAN (saisi avec ou sans espaces) est écrit sans espaces, avec seulement ses 4 premiers et ses 3 derniers caractères visibles ; les autres sont remplacés par `*`. Crée `masque` (`FR76 3000 6000 0112 3456 7890 189` donne `FR76********************189`).
+>>solution
+String compact = iban.replace(" ", "");
+String masque = compact.substring(0, 4) + "*".repeat(compact.length() - 7) + compact.substring(compact.length() - 3);
+>>apres
+return masque;
+>>tests
+ex "avec espaces" : etape38("FR76 3000 6000 0112 3456 7890 189") => "FR76********************189"
+ex "sans espaces" : etape38("DE89370400440532013000") => "DE89***************000"
+"7 caractères" : etape38("FR76189") => "FR76189"
+>>indice
+Combien d'étoiles faut-il, si on garde 4 caractères au début et 3 à la fin ?
+>>decomposition
+- `replace(" ", "")` : l'IBAN compact.
+- `substring(0, 4)` : les 4 premiers caractères.
+- `"*".repeat(compact.length() - 7)` : une étoile par caractère masqué.
+- `substring(compact.length() - 3)` : les 3 derniers.
+>>erreur
+- Oublier d'enlever les espaces : les espaces sont comptés et masqués comme des caractères. {MSG}
+>>erreur_code
+String compact = iban;
+String masque = compact.substring(0, 4) + "*".repeat(compact.length() - 7) + compact.substring(compact.length() - 3);
+
+@@EX 39 · P5 · Aligner des montants à droite
+app: AppDepassement
+signature: public String etape39(String montant, int largeur)
+notions: H3
+>>consigne
+Dans un relevé, les montants sont alignés à droite sur une colonne de `largeur` caractères : on ajoute des espaces à gauche. Si le montant est déjà aussi long ou plus long que la colonne, il reste tel quel. Crée `aligne`.
+>>solution
+String aligne = montant.length() >= largeur ? montant : " ".repeat(largeur - montant.length()) + montant;
+>>apres
+return aligne;
+>>tests
+ex "colonne de 8" : etape39("12,50", 8) => "   12,50"
+ex "déjà assez long" : etape39("1 234,56", 5) => "1 234,56"
+"longueur exacte" : etape39("100", 3) => "100"
+"montant vide" : etape39("", 2) => "  "
+>>indice
+Combien d'espaces faut-il ajouter ? Que donnerait `repeat` avec un nombre négatif ?
+>>decomposition
+- `largeur - montant.length()` : le nombre d'espaces à ajouter.
+- Le ternaire protège le cas où le montant est trop long : `repeat` refuse un nombre négatif.
+>>erreur
+- Oublier le cas du montant trop long : {MSG}
+>>erreur_code
+String aligne = " ".repeat(largeur - montant.length()) + montant;
+
+@@EX 40 · P5 · Mini-projet : un montant à la française
+app: AppDepassement
+signature: public String etape40(long centimes)
+notions: H1, N6
+>>consigne
+Crée `texte` : le montant `centimes` écrit à la française, avec une espace tous les trois chiffres dans la partie entière, une virgule, toujours deux chiffres de centimes, puis ` €` (`123456` donne `1 234,56 €`, `5` donne `0,05 €`, `-1205` donne `-12,05 €`). Construis-le avec un `StringBuilder`, sans `String.format` (dont le résultat dépend de la langue du système).
+>>solution
+long positif = Math.abs(centimes);
+long euros = positif / 100;
+long cts = positif % 100;
+StringBuilder sb = new StringBuilder();
+String chiffres = "" + euros;
+for (int i = 0; i < chiffres.length(); i++) {
+    if (i > 0 && (chiffres.length() - i) % 3 == 0) {
+        sb.append(' ');
+    }
+    sb.append(chiffres.charAt(i));
+}
+if (centimes < 0) {
+    sb.insert(0, '-');
+}
+sb.append(',');
+if (cts < 10) {
+    sb.append('0');
+}
+sb.append(cts).append(" €");
+String texte = sb.toString();
+>>apres
+return texte;
+>>tests
+ex "1 234,56 €" : etape40(123456) => "1 234,56 €"
+ex "5 centimes" : etape40(5) => "0,05 €"
+ex "montant négatif" : etape40(-1205) => "-12,05 €"
+"un euro" : etape40(100) => "1,00 €"
+"zéro" : etape40(0) => "0,00 €"
+"un million moins un centime" : etape40(99999999) => "999 999,99 €"
+>>rappel
+La classe `Math` (série 1, Notion H1) : `Math.abs(x)` renvoie la valeur absolue de `x`, toujours positive. Exemple d'une autre forme :
+
+```java
+long ecart = Math.abs(prevu - realise);
+```
+>>indice
+Sépare d'abord euros et centimes (division et reste par 100). Pour la partie entière, avant quel chiffre faut-il une espace : en comptant depuis la gauche, ou depuis la droite ?
+>>decomposition
+- `Math.abs` puis `/ 100` et `% 100` : les euros et les centimes, sans le signe.
+- `"" + euros` : la partie entière sous forme de texte, pour la parcourir chiffre par chiffre.
+- `(chiffres.length() - i) % 3 == 0` : il reste un multiple de 3 chiffres à droite, donc une espace avant ce chiffre (jamais avant le premier).
+- `sb.insert(0, '-')` : le signe, ajouté au début à la fin.
+- `if (cts < 10)` : 5 centimes s'écrivent `05`.
+>>exactitude
+Avec `String.format("%,.2f", 1234.56)`, le séparateur dépend de la langue du système (`1,234.56` en anglais, `1 234,56` en français, avec une espace spéciale) : un test qui compare ce texte n'est pas fiable, d'où la construction à la main.
+>>erreur
+- Oublier le zéro des centimes : 5 centimes s'écrivent `0,5 €`. {MSG}
+>>erreur_code
+long positif = Math.abs(centimes);
+long euros = positif / 100;
+long cts = positif % 100;
+StringBuilder sb = new StringBuilder();
+String chiffres = "" + euros;
+for (int i = 0; i < chiffres.length(); i++) {
+    if (i > 0 && (chiffres.length() - i) % 3 == 0) {
+        sb.append(' ');
+    }
+    sb.append(chiffres.charAt(i));
+}
+if (centimes < 0) {
+    sb.insert(0, '-');
+}
+sb.append(',');
+sb.append(cts).append(" €");
+String texte = sb.toString();

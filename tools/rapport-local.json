@@ -60,8 +60,8 @@
    "solution_passe": true,
    "squelette_echoue": true,
    "erreur_echoue": true,
-   "erreur_message": "Le code ne compile pas.",
-   "erreur_compile": "Tests.java:18: error: constructor Agent in class Agent cannot be applied to given types;\n            Agent a = new Agent(\"Léa\", 3);\n                      ^\n  required: no arguments\n  found:    String,int\n  reason: actual and formal argument lists differ in length\n1 error\n",
+   "erreur_message": "javac refuse : « constructor Agent in class Agent cannot be applied to given types; »",
+   "erreur_compile": "src/Tests.java:18: error: constructor Agent in class Agent cannot be applied to given types;\n            Agent a = new Agent(\"Léa\", 3);\n                      ^\n  required: no arguments\n  found:    String,int\n  reason: actual and formal argument lists differ in length\n1 error\n",
    "ok": true
   },
   {
@@ -83,8 +83,8 @@
    "solution_passe": true,
    "squelette_echoue": true,
    "erreur_echoue": true,
-   "erreur_message": "Le code ne compile pas.",
-   "erreur_compile": "Tests.java:14: error: cannot find symbol\n            assertFalse(p.isEnStock());\n                         ^\n  symbol:   method isEnStock()\n  location: variable p of type Produit\n1 error\n",
+   "erreur_message": "javac refuse : « cannot find symbol »",
+   "erreur_compile": "src/Tests.java:14: error: cannot find symbol\n            assertFalse(p.isEnStock());\n                         ^\n  symbol:   method isEnStock()\n  location: variable p of type Produit\n1 error\n",
    "ok": true
   },
   {
@@ -106,8 +106,8 @@
    "solution_passe": true,
    "squelette_echoue": true,
    "erreur_echoue": true,
-   "erreur_message": "Le code ne compile pas.",
-   "erreur_compile": "Reservation.java:17: error: missing return statement\n    }\n    ^\n1 error\n",
+   "erreur_message": "javac refuse : « missing return statement »",
+   "erreur_compile": "src/Reservation.java:17: error: missing return statement\n    }\n    ^\n1 error\n",
    "ok": true
   },
   {
@@ -324,8 +324,8 @@
    "solution_passe": true,
    "squelette_echoue": true,
    "erreur_echoue": true,
-   "erreur_message": "Le code ne compile pas.",
-   "erreur_compile": "AppDepassement.java:5: error: non-static method enCentimes(double) cannot be referenced from a static context\n        long total = Conversion.enCentimes(19.99) + Conversion.enCentimes(0.01);\n                               ^\nAppDepassement.java:5: error: non-static method enCentimes(double) cannot be referenced from a static context\n        long total = Conversion.enCentimes(19.99) + Conversion.enCentimes(0.01);\n                                                              ^\nTests.java:12: error: non-static method enCentimes(double) cannot be referenced from a static context\n            assertE",
+   "erreur_message": "javac refuse : « non-static method enCentimes(double) cannot be referenced from a static context »",
+   "erreur_compile": "src/AppDepassement.java:5: error: non-static method enCentimes(double) cannot be referenced from a static context\n        long total = Conversion.enCentimes(19.99) + Conversion.enCentimes(0.01);\n                               ^\nsrc/AppDepassement.java:5: error: non-static method enCentimes(double) cannot be referenced from a static context\n        long total = Conversion.enCentimes(19.99) + Conversion.enCentimes(0.01);\n                                                              ^\nsrc/Tests.java:12: error: non-static method enCentimes(double) cannot be referenced from a static context\n       ",
    "ok": true
   },
   {

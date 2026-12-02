@@ -1,0 +1,2974 @@
+@@SERIE
+numero: 6
+theme: Les collections et l'architecture en couches
+chapitre: bases
+chapitre_titre: Les bases du langage
+tester: 3
+>>notions_couvertes
+(cours, chapitres 10 et 11, dans l'ordre du cours) créer une liste (`List`, `ArrayList`) · alimenter une liste (`add`, `List.of`) · lire une liste (`get`, `size`) · retirer d'une liste (`remove`) · parcourir une liste (`for`, for-each) · les ensembles (`Set`, `HashSet`) · les doublons d'un ensemble · les tableaux associatifs (`Map`, `HashMap`, `put`, `get`) · l'unicité des clés · parcourir un tableau associatif (`keySet`, `values`, `entrySet`) · l'architecture en couches (`metier`, `dao`, `service`, `presentation`). En rappel (palier 1) : les wrappers et les packages (série 5).
+>>hors_cours
+trier une liste (`Collections.sort`) · `equals` et `hashCode` dans les collections · les collections triées (`TreeSet`, `TreeMap`).
+>>duree
+préparation 15 min + 14 blocs Notion (environ 1 h 10, exemples compris) + 40 exercices (environ 4 h 15) = environ 5 h 40. En 6 séances : ① préparation, ex 1 et 2, N1 à N3 et ex 3 à 5 ; ② N4 à N7 et ex 6 à 9 ; ③ N8 à N11 et ex 10 à 14 ; ④ ex 15 à 28 ; ⑤ H1, H2 et ex 29 à 34 ; ⑥ H3 et ex 35 à 40.
+>>explication_bloc4
+La première ligne (le nombre de fichiers Java créés) doit être exactement celle-ci. La suite est le résultat de `./tester.sh Ex01` sur l'étape 1, que tu n'as pas encore codée : la compilation signale que la variable `total` n'existe pas (c'est à toi de la créer, comme dans les TP du cours), puis les tests de l'étape échouent (✘), avec le même message. C'est normal : ton travail consiste à les faire passer au vert (✔). Seul le nombre de millisecondes de la ligne `Test run finished` change d'une fois à l'autre. Comme en série 5, certaines classes à compléter sont rangées dans des sous-dossiers, un par package : `./tester.sh` affiche aussi leurs problèmes.
+>>memo
+List<String> l = new ArrayList<>();      → liste ordonnée, avec doublons (import java.util.*)
+l.add(x)   List.of(a, b)                 → ajouter à la fin ; liste fixe, immuable
+l.get(i)   l.size()                      → élément d'indice i (0 = le premier) ; nombre d'éléments
+l.remove(i)   l.remove(objet)            → retirer : les éléments suivants se décalent
+for (String s : l) { }                   → for-each : chaque élément, sans indice
+Set<String> s = new HashSet<>();         → ensemble sans doublon ni ordre : add renvoie false si présent
+Map<String, Integer> m = new HashMap<>();→ paires clé-valeur : put(cle, valeur), get(cle) (null si absente)
+m.put(cle, v)                            → remplace la valeur d'une clé existante ; remove(cle)
+m.keySet()   m.values()   m.entrySet()   → parcourir les clés, les valeurs, les paires (getKey, getValue)
+metier ← dao ← service ← presentation    → couches : chacune n'utilise que celles de sa droite
+>>je_sais
+- [ ] Créer une liste, l'alimenter avec `add`, et savoir quand `List.of` suffit
+- [ ] Lire, retirer et parcourir les éléments d'une liste (`get`, `size`, `remove`, for-each)
+- [ ] Utiliser un `HashSet` pour éliminer les doublons et tester une présence
+- [ ] Ranger des paires clé-valeur dans un `HashMap`, les lire et les remplacer
+- [ ] Parcourir les clés, les valeurs ou les paires d'un tableau associatif
+- [ ] Compter des occurrences avec un tableau associatif
+- [ ] Répartir une petite application en couches `metier`, `dao`, `service`, `presentation`
+- [ ] Trier une liste, et mettre ses propres objets dans un `HashSet` ou un `TreeMap`
+
+@@PALIER 1 — Rappels
+>>intro
+On se remet en route avec les wrappers et les packages de la série 5. Les deux étapes sont dans `AppRappels.java`.
+
+@@EX 01 · P1 · Deux saisies additionnées
+app: AppRappels
+signature: public int etape1(String premiere, String seconde)
+notions: rappel
+>>consigne
+Un formulaire renvoie deux montants sous forme de texte, comme `"120"` et `"35"`. Crée `total` : la somme des deux montants.
+>>solution
+int total = Integer.valueOf(premiere) + Integer.valueOf(seconde);
+>>apres
+return total;
+>>tests
+ex "120 et 35" : etape1("120", "35") => 155
+ex "un zéro devant" : etape1("007", "3") => 10
+"négatif" : etape1("-40", "40") => 0
+>>rappel
+Convertir un texte en nombre (série 5, Notions N8 et N10) : `Integer.valueOf(texte)` renvoie un `Integer`, qui redonne son `int` tout seul dans un calcul (autounboxing). Exemple d'une autre forme :
+
+```java
+double surface = Double.valueOf("72.5") * 2;   // 145.0
+```
+>>indice
+Que donne `premiere + seconde` avec deux textes ? Que faut-il faire de chacun avant de les additionner ?
+>>decomposition
+- `Integer.valueOf(premiere)` : le texte devient un `Integer`.
+- `+` entre deux `Integer` : l'autounboxing donne deux `int`, et `+` additionne.
+>>erreur
+- Additionner les textes : `premiere + seconde` les colle, et le résultat est un texte, qui ne va pas dans un `int`. {MSG}
+>>erreur_code
+int total = premiere + seconde;
+
+@@EX 02 · P1 · Le bulletin d'un agent
+app: AppRappels
+signature: public String etape2()
+fichier_classe: paie/Bulletin
+imports: fr.gouv.finances.enfip.serie6.paie.Bulletin, fr.gouv.finances.enfip.serie6.rh.Agent
+notions: rappel
+>>consigne
+La classe `Agent` (package `rh`, fichier `rh/Agent.java`, déjà écrit) donne le nom et le salaire d'un agent. La classe `Bulletin` (package `paie`) l'utilise, mais ne l'importe pas : ajoute l'import qui manque dans `paie/Bulletin.java`. Dans l'étape 2, crée `ligne` : la ligne du bulletin de l'agent `"Léa"`, qui gagne 2 100 €.
+>>solution
+Agent agent = new Agent("Léa", 2100);
+String ligne = new Bulletin(agent).ligne();
+>>apres
+return ligne;
+>>fourni rh/Agent
+package fr.gouv.finances.enfip.serie6.rh;
+
+// Ex 02 : la classe Agent (déjà écrite, à ne pas modifier)
+public class Agent {
+
+    private String nom;
+    private int salaire;
+
+    public Agent(String nom, int salaire) {
+        this.nom = nom;
+        this.salaire = salaire;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public int getSalaire() {
+        return salaire;
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie6.paie;
+
+// Ex 02 : la classe Bulletin, du package paie
+// Ajoute ici l'import de la classe Agent.
+
+public class Bulletin {
+
+    private Agent agent;
+
+    public Bulletin(Agent agent) {
+        this.agent = agent;
+    }
+
+    public String ligne() {
+        return agent.getNom() + " : " + agent.getSalaire() + " €";
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie6.paie;
+
+// Ex 02 : la classe Bulletin, du package paie
+import fr.gouv.finances.enfip.serie6.rh.Agent;
+
+public class Bulletin {
+
+    private Agent agent;
+
+    public Bulletin(Agent agent) {
+        this.agent = agent;
+    }
+
+    public String ligne() {
+        return agent.getNom() + " : " + agent.getSalaire() + " €";
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie6.paie.Bulletin
+import fr.gouv.finances.enfip.serie6.rh.Agent
+ex "Léa, 2 100 €" : etape2() => "Léa : 2100 €"
+"un autre agent" : new Bulletin(new Agent("Tom", 1850)).ligne() => "Tom : 1850 €"
+"deux bulletins" {
+    assertEquals("Léa : 2100 €", app.etape2());
+    assertEquals("Ana : 3000 €", new Bulletin(new Agent("Ana", 3000)).ligne());
+}
+>>rappel
+Importer une classe d'un autre package (série 5, Notion N2) : `import` suivi du nom complet de la classe, entre la ligne `package` et la classe. Exemple d'une autre forme :
+
+```java
+package fr.gouv.finances.enfip.serie5.garage;
+
+import fr.gouv.finances.enfip.serie5.atelier.Tarif;
+```
+>>indice
+Quel est le nom complet de la classe `Agent`, d'après la ligne `package` de son fichier ? Où se place l'import ?
+>>decomposition
+- `import fr.gouv.finances.enfip.serie6.rh.Agent;` : entre la ligne `package` et `public class Bulletin`.
+- Dans l'étape, `Agent` et `Bulletin` sont déjà importées en haut de `AppRappels.java`.
+>>erreur
+- Importer avec le nom du dossier seul : `import rh.Agent;` désigne un package `rh` qui n'existe pas. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie6.paie;
+
+// Ex 02 : la classe Bulletin, du package paie
+import rh.Agent;
+
+public class Bulletin {
+
+    private Agent agent;
+
+    public Bulletin(Agent agent) {
+        this.agent = agent;
+    }
+
+    public String ligne() {
+        return agent.getNom() + " : " + agent.getSalaire() + " €";
+    }
+}
+
+@@PALIER 2 — Progression
+>>intro
+Les listes, les ensembles et les tableaux associatifs (chapitre 10), puis l'architecture en couches (chapitre 11). Les étapes sont dans `AppProgression.java`, où les `import` de `java.util` nécessaires sont déjà écrits.
+
+@@NOTION N1 · Créer une liste
+fichier: ListeDemo
+piege: ecj
+>>idee
+Un tableau a une taille fixe, choisie à sa création. Une liste (`List`) est une collection ordonnée d'éléments, qui grandit et rétrécit à la demande, et qui accepte les doublons. On écrit le type de ses éléments entre chevrons : `List<String>` est une liste de chaînes. Pour la créer, l'implémentation `ArrayList` suffit presque toujours. `List` et `ArrayList` sont dans le package `java.util` : il faut les importer. Une liste ne contient que des objets : pour des nombres, on écrit `List<Integer>`, et l'autoboxing (série 5) fait le reste.
+>>syntaxe
+import java.util.ArrayList;
+import java.util.List;
+
+List<String> villes = new ArrayList<>();   // syntaxe historique : <> reprend le type de gauche
+var villes2 = new ArrayList<String>();      // syntaxe var : le type est précisé à droite
+>>code
+import java.util.ArrayList;
+import java.util.List;
+
+public class ListeDemo {
+    public static void main(String[] args) {
+        List<Integer> releves = new ArrayList<>();
+        System.out.println(releves.isEmpty());
+        releves.add(12);
+        releves.add(7);
+        System.out.println(releves);
+        System.out.println(releves.isEmpty());
+    }
+}
+>>retenir
+- Une liste neuve est vide (`isEmpty()` vaut `true`) ; `println` affiche son contenu entre crochets.
+- Le cours le souligne : `villes` est de type `List<String>`, alors que `villes2` est de type `ArrayList<String>`. On préfère déclarer `List`, le type le plus général.
+>>piege
+mettre un type primitif entre chevrons : `List<int>` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+import java.util.ArrayList;
+import java.util.List;
+
+public class PiegePrimitif {
+    public static void main(String[] args) {
+        List<int> notes = new ArrayList<>();
+        System.out.println(notes);
+    }
+}
+
+@@EX 03 · P2 · Une liste pour commencer
+app: AppProgression
+signature: public List<String> etape3()
+imports: java.util.ArrayList, java.util.List
+notions: N1
+>>consigne
+Crée `dossiers` : une nouvelle liste de `String`, vide, à laquelle on pourra ensuite ajouter des éléments.
+>>solution
+List<String> dossiers = new ArrayList<>();
+>>apres
+return dossiers;
+>>tests
+import java.util.List
+ex "une liste vide" : etape3().isEmpty() => true
+"une liste neuve à chaque appel" {
+    List<String> premiere = app.etape3();
+    premiere.add("dossier 1");
+    assertTrue(app.etape3().isEmpty());
+}
+"on peut y ajouter des éléments" {
+    List<String> dossiers = app.etape3();
+    dossiers.add("A");
+    dossiers.add("B");
+    assertEquals(2, dossiers.size());
+}
+>>indice
+Quel type écrire à gauche, et quelle classe instancier à droite ? Que mettre entre les chevrons ?
+>>decomposition
+- `List<String>` : une liste de chaînes, le type général.
+- `new ArrayList<>()` : l'implémentation, avec des chevrons vides qui reprennent `String`.
+>>erreur
+- Écrire `List<String> dossiers = new List<>();` : `List` décrit seulement ce que sait faire une liste (le cours parle d'interface) ; on ne peut pas l'instancier. {MSG}
+>>erreur_code
+List<String> dossiers = new List<>();
+
+@@NOTION N2 · Alimenter une liste : add et List.of
+fichier: AjoutDemo
+piege: run
+>>idee
+`liste.add(element)` ajoute un élément à la fin de la liste. Si tous les éléments sont connus dès le départ, `List.of(a, b, c)` crée la liste en une seule fois ; mais, le cours le signale, cette liste est immuable : on ne peut plus rien y ajouter ni en retirer.
+>>syntaxe
+villes.add("Albi");                            // ajoute à la fin
+List<String> mois = List.of("jan", "fév");     // liste fixe, immuable
+>>code
+import java.util.ArrayList;
+import java.util.List;
+
+public class AjoutDemo {
+    public static void main(String[] args) {
+        List<String> file = new ArrayList<>();
+        file.add("ticket 1");
+        file.add("ticket 2");
+        file.add("ticket 1");
+        System.out.println(file);
+        List<String> guichets = List.of("guichet A", "guichet B");
+        System.out.println(guichets);
+    }
+}
+>>retenir
+- Une liste accepte les doublons : `ticket 1` y figure deux fois, chacun à sa place d'arrivée.
+- `List.of` convient à une liste qui ne bouge pas (des guichets, des mois) ; pour une liste qui évolue, `new ArrayList<>()` puis `add`.
+>>piege
+ajouter un élément à une liste créée par `List.of` : le programme s'arrête sur {PIEGE}.
+>>piege_code
+import java.util.List;
+
+public class PiegeImmuable {
+    public static void main(String[] args) {
+        List<String> guichets = List.of("guichet A", "guichet B");
+        guichets.add("guichet C");
+        System.out.println(guichets);
+    }
+}
+
+@@EX 04 · P2 · La file d'attente du guichet
+app: AppProgression
+signature: public List<String> etape4(String premier, String second)
+notions: N2
+>>consigne
+Crée `file` : une liste modifiable (on y ajoutera d'autres personnes plus tard) qui contient, dans l'ordre d'arrivée, `premier`, `second`, puis `"Petit"`, qui avait pris rendez-vous.
+>>solution
+List<String> file = new ArrayList<>();
+file.add(premier);
+file.add(second);
+file.add("Petit");
+>>apres
+return file;
+>>tests
+ex "Martin et Durand" : etape4("Martin", "Durand") => List.of("Martin", "Durand", "Petit")
+"on peut encore ajouter quelqu'un" {
+    List<String> file = app.etape4("Léa", "Tom");
+    file.add("Bernard");
+    assertEquals(4, file.size());
+}
+"le premier arrivé est en tête" : etape4("Ana", "Max").get(0) => "Ana"
+>>indice
+Une liste créée par `List.of` est-elle modifiable ? Avec quelle méthode ajoute-t-on à la fin d'une `ArrayList` ?
+>>decomposition
+- `new ArrayList<>()` : une liste vide et modifiable.
+- Trois `add`, dans l'ordre d'arrivée : chaque nom se place à la fin.
+>>erreur
+- Créer la file avec `List.of` : le contenu est juste, mais la liste est figée, et l'ajout suivant échoue. {MSG}
+>>erreur_code
+List<String> file = List.of(premier, second, "Petit");
+
+@@NOTION N3 · Lire une liste : get et size
+fichier: LectureDemo
+piege: run
+>>idee
+`liste.get(index)` renvoie l'élément à cette position ; comme pour un tableau, le premier élément est à l'indice 0. `liste.size()` renvoie le nombre d'éléments : c'est l'équivalent du `length` d'un tableau, mais c'est une méthode, avec des parenthèses. Le dernier élément est donc à l'indice `size() - 1`.
+>>syntaxe
+String premier = villes.get(0);
+int nombre = villes.size();
+String dernier = villes.get(villes.size() - 1);
+>>code
+import java.util.ArrayList;
+import java.util.List;
+
+public class LectureDemo {
+    public static void main(String[] args) {
+        List<String> etapes = new ArrayList<>();
+        etapes.add("dépôt");
+        etapes.add("contrôle");
+        etapes.add("paiement");
+        System.out.println(etapes.size());
+        System.out.println(etapes.get(1));
+        System.out.println(etapes.get(etapes.size() - 1));
+    }
+}
+>>retenir
+- `get(1)` donne le deuxième élément : les indices commencent à 0.
+- `size()` compte les éléments ; l'indice `size()` est donc déjà en dehors de la liste.
+>>piege
+lire à l'indice `size()` : `etapes.get(3)` sur une liste de trois éléments arrête le programme sur {PIEGE}.
+>>piege_code
+import java.util.ArrayList;
+import java.util.List;
+
+public class PiegeIndice {
+    public static void main(String[] args) {
+        List<String> etapes = new ArrayList<>();
+        etapes.add("dépôt");
+        etapes.add("contrôle");
+        etapes.add("paiement");
+        System.out.println(etapes.get(3));
+    }
+}
+
+@@EX 05 · P2 · Le premier et le dernier
+app: AppProgression
+signature: public String etape5(List<String> passages)
+notions: N3
+>>consigne
+`passages` contient les noms des personnes passées au guichet, dans l'ordre (jamais vide). Crée `extremes` : le premier nom, `" puis "`, puis le dernier nom.
+>>solution
+String extremes = passages.get(0) + " puis " + passages.get(passages.size() - 1);
+>>apres
+return extremes;
+>>tests
+ex "trois passages" : etape5(List.of("Léa", "Tom", "Ana")) => "Léa puis Ana"
+ex "un seul passage" : etape5(List.of("Léa")) => "Léa puis Léa"
+"deux passages" : etape5(List.of("Martin", "Petit")) => "Martin puis Petit"
+>>indice
+À quel indice se trouve le premier élément ? Et le dernier, en fonction de `size()` ?
+>>decomposition
+- `passages.get(0)` : le premier élément.
+- `passages.get(passages.size() - 1)` : le dernier ; avec un seul passage, c'est le même que le premier.
+>>erreur
+- Lire le dernier à l'indice `size()` : cet indice est déjà en dehors de la liste. {MSG}
+>>erreur_code
+String extremes = passages.get(0) + " puis " + passages.get(passages.size());
+
+@@NOTION N4 · Retirer d'une liste : remove
+fichier: RetraitDemo
+piege: run
+>>idee
+`liste.remove(index)` retire l'élément à cette position, et le renvoie. `liste.remove(objet)` retire la première occurrence de cet objet (cherchée avec `equals`) et renvoie `true` s'il l'a trouvé, `false` sinon. Dans les deux cas, comme le montre le cours, les éléments suivants se décalent d'une position vers la gauche : leur indice diminue de 1.
+>>syntaxe
+String retire = atelier.remove(2);        // par position : renvoie l'élément retiré
+boolean trouve = atelier.remove("v2");    // par objet : renvoie true s'il était là
+>>code
+import java.util.ArrayList;
+import java.util.List;
+
+public class RetraitDemo {
+    public static void main(String[] args) {
+        List<String> atelier = new ArrayList<>();
+        atelier.add("v1");
+        atelier.add("v2");
+        atelier.add("v3");
+        atelier.add("v4");
+        String repare = atelier.remove(2);
+        boolean trouve = atelier.remove("v2");
+        System.out.println(repare + " " + trouve);
+        System.out.println(atelier);
+        System.out.println(atelier.remove("v9"));
+    }
+}
+>>retenir
+- Après les deux retraits, `v4` est passé de l'indice 3 à l'indice 1 : chaque retrait décale les éléments suivants.
+- Retirer un objet absent ne provoque pas d'erreur : `remove` renvoie simplement `false`.
+>>piege
+retirer un nombre d'une `List<Integer>` : `notes.remove(2)` retire l'élément d'indice 2, pas la valeur 2 ; avec `[5, 2, 9]`, le programme affiche {PIEGE}. Pour retirer la valeur, on écrit `notes.remove(Integer.valueOf(2))`.
+>>piege_code
+import java.util.ArrayList;
+import java.util.List;
+
+public class PiegeRetrait {
+    public static void main(String[] args) {
+        List<Integer> notes = new ArrayList<>();
+        notes.add(5);
+        notes.add(2);
+        notes.add(9);
+        notes.remove(2);
+        System.out.println(notes);
+    }
+}
+
+@@EX 06 · P2 · La voiture réparée
+app: AppProgression
+signature: public String etape6()
+notions: N4
+>>consigne
+L'atelier contient trois voitures, désignées par leur plaque (la liste est déjà créée). La voiture d'indice 1 est réparée : retire-la de la liste, puis crée `bilan` : la plaque retirée, `" / "`, puis la liste restante.
+>>avant
+List<String> atelier = new ArrayList<>();
+atelier.add("AB-123-CD");
+atelier.add("ET-456-RH");
+atelier.add("YU-789-AN");
+>>solution
+String repare = atelier.remove(1);
+String bilan = repare + " / " + atelier;
+>>apres
+return bilan;
+>>tests
+ex "la voiture d'indice 1" : etape6() => "ET-456-RH / [AB-123-CD, YU-789-AN]"
+"la plaque retirée vient en tête" : etape6().startsWith("ET-456-RH") => true
+"il reste deux voitures" : etape6().endsWith("[AB-123-CD, YU-789-AN]") => true
+>>indice
+Quelle forme de `remove` renvoie l'élément retiré ? Comment s'affiche une liste dans une concaténation ?
+>>decomposition
+- `atelier.remove(1)` retire la deuxième voiture et la renvoie : on la garde dans une variable.
+- `repare + " / " + atelier` : la liste s'écrit entre crochets, avec ce qui reste.
+>>erreur
+- Retirer, puis lire la plaque à l'indice 1 : la voiture suivante a pris cette place. {MSG}
+>>erreur_code
+atelier.remove(1);
+String repare = atelier.get(1);
+String bilan = repare + " / " + atelier;
+
+@@NOTION N5 · Parcourir une liste : for et for-each
+fichier: ParcoursDemo
+piege: run
+>>idee
+Comme un tableau, une liste se parcourt avec une boucle `for` sur les indices, de 0 à `size() - 1`. Le cours présente aussi la boucle for-each, qui donne directement chaque élément : `for (Integer montant : montants)` se lit « pour chaque montant de montants ». On la préfère quand on traite tous les éléments ; la boucle classique reste nécessaire pour connaître la position d'un élément, ou pour interrompre le parcours.
+>>syntaxe
+for (int i = 0; i < villes.size(); i++) {   // avec l'indice
+    System.out.println(i + " : " + villes.get(i));
+}
+for (String ville : villes) {               // for-each : chaque élément
+    System.out.println(ville);
+}
+>>code
+import java.util.List;
+
+public class ParcoursDemo {
+    public static void main(String[] args) {
+        List<Integer> montants = List.of(120, 45, 300);
+        int gros = 0;
+        for (Integer montant : montants) {
+            if (montant > 100) {
+                gros++;
+            }
+        }
+        System.out.println(gros + " gros montants");
+        for (int i = 0; i < montants.size(); i++) {
+            System.out.println((i + 1) + " : " + montants.get(i));
+        }
+    }
+}
+>>retenir
+- Le for-each marche aussi sur les tableaux : `for (int x : tableau)`.
+- Dans un for-each, on n'a pas l'indice : pour numéroter les lignes, la boucle classique est plus simple.
+>>piege
+retirer des éléments pendant un for-each : la liste change sous la boucle, et le programme s'arrête sur {PIEGE}.
+>>piege_code
+import java.util.ArrayList;
+import java.util.List;
+
+public class PiegeParcours {
+    public static void main(String[] args) {
+        List<String> file = new ArrayList<>();
+        file.add("Léa");
+        file.add("Tom");
+        file.add("Ana");
+        for (String nom : file) {
+            if (nom.equals("Léa")) {
+                file.remove(nom);
+            }
+        }
+        System.out.println(file);
+    }
+}
+
+@@EX 07 · P2 · Le total d'un panier
+app: AppProgression
+signature: public int etape7(List<Integer> prix)
+notions: N5
+>>consigne
+Crée `total` : la somme des prix de la liste, en la parcourant avec une boucle for-each.
+>>solution
+int total = 0;
+for (Integer p : prix) {
+    total = total + p;
+}
+>>apres
+return total;
+>>tests
+helper source
+ex "trois prix" : etape7(List.of(12, 30, 8)) => 50
+"panier vide" : etape7(List.of()) => 0
+"une boucle for-each" {
+    assertTrue(source("etape7").contains(" : prix)"), "utilise une boucle for-each sur prix");
+    assertEquals(5, app.etape7(List.of(5)));
+}
+>>indice
+Quel type donner à la variable de la boucle, pour une `List<Integer>` ? Faut-il un indice ?
+>>decomposition
+- `for (Integer p : prix)` : `p` prend tour à tour chaque prix (on peut aussi écrire `int p`, grâce à l'autounboxing).
+- `total + p` : l'`Integer` redonne son `int`.
+>>erreur
+- Donner un type qui ne correspond pas aux éléments : `for (String p : prix)` est refusé, la liste contient des `Integer`. {MSG}
+>>erreur_code
+int total = 0;
+for (String p : prix) {
+    total = total + p.length();
+}
+
+@@NOTION N6 · Les ensembles : Set et HashSet
+fichier: EnsembleDemo
+piege: ecj
+>>idee
+Un ensemble (`Set`) est une collection sans doublon et sans ordre : ses éléments n'ont pas de position, donc pas de `get(index)`. Le cours recommande l'implémentation `HashSet`, la plus utilisée à la DGFiP. On le crée comme une liste (`new HashSet<>()`, ou `Set.of(a, b)`, immuable), on ajoute avec `add`, on retire avec `remove(objet)`, et on le parcourt avec for-each, dans un ordre qu'on ne choisit pas. `contains(objet)` dit si un élément est présent, `size()` combien il y en a.
+>>syntaxe
+import java.util.HashSet;
+import java.util.Set;
+
+Set<String> services = new HashSet<>();
+services.add("SIP");
+boolean present = services.contains("SIP");
+>>code
+import java.util.HashSet;
+import java.util.Set;
+
+public class EnsembleDemo {
+    public static void main(String[] args) {
+        Set<String> services = new HashSet<>();
+        services.add("SIP");
+        services.add("SIE");
+        services.add("SIP");
+        System.out.println(services.size());
+        System.out.println(services.contains("SIE"));
+        System.out.println(services.contains("SPF"));
+    }
+}
+>>retenir
+- Le second `"SIP"` n'a pas été ajouté : un ensemble ne garde qu'un exemplaire de chaque élément.
+- `contains` est la question naturelle à poser à un ensemble : « cet élément y est-il ? ».
+>>piege
+demander un élément par sa position : `services.get(0)` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+import java.util.HashSet;
+import java.util.Set;
+
+public class PiegeSansIndice {
+    public static void main(String[] args) {
+        Set<String> services = new HashSet<>();
+        services.add("SIP");
+        System.out.println(services.get(0));
+    }
+}
+
+@@EX 08 · P2 · Les services visités
+app: AppProgression
+signature: public int etape8(String[] visites)
+imports: java.util.HashSet, java.util.Set
+notions: N6
+>>consigne
+`visites` contient les services visités par un usager dans la semaine, avec des répétitions. Crée `nombre` : le nombre de services différents, en les rangeant dans un `HashSet`.
+>>solution
+Set<String> differents = new HashSet<>();
+for (String service : visites) {
+    differents.add(service);
+}
+int nombre = differents.size();
+>>apres
+return nombre;
+>>tests
+ex "SIP, SIE, SIP" : etape8(new String[] { "SIP", "SIE", "SIP" }) => 2
+ex "le même trois fois" : etape8(new String[] { "SPF", "SPF", "SPF" }) => 1
+"aucune visite" : etape8(new String[0]) => 0
+"tous différents" : etape8(new String[] { "A", "B", "C", "D" }) => 4
+>>indice
+Que fait un `HashSet` d'un élément déjà présent ? Une fois tous les services ajoutés, quelle méthode compte les éléments ?
+>>decomposition
+- Chaque service est ajouté ; les répétitions sont ignorées par l'ensemble.
+- `differents.size()` : le nombre de services distincts.
+>>erreur
+- Ranger les services dans une liste : elle accepte les doublons, et compte toutes les visites. {MSG}
+>>erreur_code
+List<String> differents = new ArrayList<>();
+for (String service : visites) {
+    differents.add(service);
+}
+int nombre = differents.size();
+
+@@NOTION N7 · Les doublons d'un ensemble
+fichier: DoublonDemo
+piege: run
+>>idee
+Un `Set` refuse les doublons : `add` renvoie `true` si l'élément a été ajouté, et `false` s'il était déjà présent (l'ensemble ne change pas). D'après le cours, deux éléments sont des doublons si `equals` les dit égaux : deux `String` de même contenu, deux `Integer` de même valeur. Pour les objets de tes propres classes, il faut redéfinir `equals` et `hashCode` (série 4, Notion H2) ; sinon, seul un même objet est reconnu comme doublon.
+>>syntaxe
+boolean ajoute = numeros.add(1500);    // true : ajouté
+ajoute = numeros.add(1500);            // false : déjà présent, rien ne change
+>>code
+import java.util.HashSet;
+import java.util.Set;
+
+public class DoublonDemo {
+    public static void main(String[] args) {
+        Set<Integer> numeros = new HashSet<>();
+        System.out.println(numeros.add(1500));
+        System.out.println(numeros.add(2026));
+        System.out.println(numeros.add(1500));
+        System.out.println(numeros.size());
+    }
+}
+>>retenir
+- Le troisième `add` renvoie `false` : 1500 est déjà là, `equals` les dit égaux, même si ce sont deux objets `Integer` distincts.
+- Le résultat de `add` sert à détecter un doublon au moment de l'ajout.
+>>piege
+mettre dans un `HashSet` des objets dont la classe ne redéfinit pas `equals` et `hashCode` : deux badges de même code restent deux éléments, et `size()` affiche {PIEGE}.
+>>piege_code
+import java.util.HashSet;
+import java.util.Set;
+
+public class PiegeDoublon {
+    public static void main(String[] args) {
+        Set<Badge> badges = new HashSet<>();
+        badges.add(new Badge("B-17"));
+        badges.add(new Badge("B-17"));
+        System.out.println(badges.size());
+    }
+}
+
+class Badge {
+    private String code;
+
+    Badge(String code) {
+        this.code = code;
+    }
+}
+
+@@EX 09 · P2 · Une inscription en double
+app: AppProgression
+signature: public String etape9(String[] inscrits)
+notions: N7
+>>consigne
+Crée `doublon` : le premier nom qui apparaît pour la deuxième fois dans `inscrits`, en t'appuyant sur ce que renvoie `add` d'un `HashSet`, ou `"aucun"` si personne n'est inscrit deux fois.
+>>solution
+Set<String> vus = new HashSet<>();
+String doublon = "aucun";
+for (String nom : inscrits) {
+    if (!vus.add(nom) && doublon.equals("aucun")) {
+        doublon = nom;
+    }
+}
+>>apres
+return doublon;
+>>tests
+ex "Léa revient la première" : etape9(new String[] { "Léa", "Tom", "Léa", "Tom" }) => "Léa"
+ex "personne en double" : etape9(new String[] { "Léa", "Tom" }) => "aucun"
+"Tom revient avant Léa" : etape9(new String[] { "Léa", "Tom", "Tom", "Léa" }) => "Tom"
+"liste vide" : etape9(new String[0]) => "aucun"
+>>rappel
+Comparer le contenu de deux chaînes (série 3, Notion N3) : `a.equals(b)` compare les caractères, `==` les références. Exemple d'une autre forme :
+
+```java
+boolean memeVille = ville.equals("Toulouse");
+```
+>>indice
+Que renvoie `add` quand le nom est déjà dans l'ensemble ? Comment garder le premier doublon trouvé, et pas le dernier ?
+>>decomposition
+- `vus.add(nom)` ajoute le nom et renvoie `false` s'il y était déjà : c'est un doublon.
+- `doublon.equals("aucun")` : on ne remplace la réponse que si aucun doublon n'a encore été trouvé.
+>>erreur
+- Garder chaque doublon trouvé : la réponse devient le dernier doublon, pas le premier. {MSG}
+>>erreur_code
+Set<String> vus = new HashSet<>();
+String doublon = "aucun";
+for (String nom : inscrits) {
+    if (!vus.add(nom)) {
+        doublon = nom;
+    }
+}
+
+@@NOTION N8 · Les tableaux associatifs : Map et HashMap
+fichier: MapDemo
+piege: run
+>>idee
+Un tableau associatif (`Map`) range des paires clé-valeur : à chaque clé correspond une valeur, comme une immatriculation et sa voiture, ou un code de commune et son nom. On précise les deux types entre chevrons, `Map<String, Integer>`, et le cours recommande l'implémentation `HashMap`. `put(cle, valeur)` ajoute une paire, `get(cle)` renvoie la valeur associée, ou `null` si la clé est absente, et `size()` compte les paires.
+>>syntaxe
+import java.util.HashMap;
+import java.util.Map;
+
+Map<String, String> communes = new HashMap<>();
+communes.put("31555", "Toulouse");
+String nom = communes.get("31555");   // "Toulouse"
+>>code
+import java.util.HashMap;
+import java.util.Map;
+
+public class MapDemo {
+    public static void main(String[] args) {
+        Map<String, String> communes = new HashMap<>();
+        communes.put("31555", "Toulouse");
+        communes.put("78646", "Versailles");
+        System.out.println(communes.get("78646"));
+        System.out.println(communes.get("75056"));
+        System.out.println(communes.size());
+    }
+}
+>>retenir
+- `get` sur une clé absente ne lève pas d'erreur : il renvoie `null`, qu'il faut prévoir.
+- La clé et la valeur peuvent être de types différents : `Map<String, Integer>` associe des textes à des nombres.
+>>piege
+utiliser directement le résultat d'une clé absente : `communes.get("75056").length()` arrête le programme sur {PIEGE}.
+>>piege_code
+import java.util.HashMap;
+import java.util.Map;
+
+public class PiegeCleAbsente {
+    public static void main(String[] args) {
+        Map<String, String> communes = new HashMap<>();
+        communes.put("31555", "Toulouse");
+        System.out.println(communes.get("75056").length());
+    }
+}
+
+@@EX 10 · P2 · Le libellé d'un service
+app: AppProgression
+signature: public String etape10(String code)
+imports: java.util.HashMap, java.util.Map
+notions: N8
+>>consigne
+Crée la table des services : `"SIP"` pour `"service des impôts des particuliers"`, `"SIE"` pour `"service des impôts des entreprises"`, et `"SPF"` pour `"service de la publicité foncière"`. Puis crée `libelle` : le libellé du code reçu, ou `"code inconnu"` si le code n'est pas dans la table.
+>>solution
+Map<String, String> services = new HashMap<>();
+services.put("SIP", "service des impôts des particuliers");
+services.put("SIE", "service des impôts des entreprises");
+services.put("SPF", "service de la publicité foncière");
+String libelle = services.get(code);
+if (libelle == null) {
+    libelle = "code inconnu";
+}
+>>apres
+return libelle;
+>>tests
+ex "SIP" : etape10("SIP") => "service des impôts des particuliers"
+ex "inconnu" : etape10("XYZ") => "code inconnu"
+"SIE" : etape10("SIE") => "service des impôts des entreprises"
+"SPF" : etape10("SPF") => "service de la publicité foncière"
+>>indice
+Quelle méthode range une paire, et laquelle lit la valeur d'une clé ? Que renvoie-t-elle pour une clé absente ?
+>>decomposition
+- Trois `put`, un par service : la clé est le code, la valeur le libellé.
+- `services.get(code)` : le libellé, ou `null` pour un code inconnu ; on remplace alors `null` par `"code inconnu"`.
+>>erreur
+- Inverser la clé et la valeur dans `put` : la table associe alors les libellés aux codes, et la recherche d'un code ne trouve rien. {MSG}
+>>erreur_code
+Map<String, String> services = new HashMap<>();
+services.put("service des impôts des particuliers", "SIP");
+services.put("service des impôts des entreprises", "SIE");
+services.put("service de la publicité foncière", "SPF");
+String libelle = services.get(code);
+if (libelle == null) {
+    libelle = "code inconnu";
+}
+
+@@NOTION N9 · Une clé unique
+fichier: CleUniqueDemo
+piege: run
+>>idee
+Dans un `Map`, une clé est unique : un `put` sur une clé déjà présente remplace l'ancienne valeur (et la renvoie), alors qu'un `Set` ignorait le nouvel ajout. Une même valeur peut, elle, être associée à plusieurs clés. `remove(cle)` retire la paire, et renvoie la valeur qui était associée à cette clé.
+>>syntaxe
+stock.put("vis", 100);
+stock.put("vis", 80);       // remplace 100 par 80
+stock.remove("vis");        // retire la paire, renvoie 80
+>>code
+import java.util.HashMap;
+import java.util.Map;
+
+public class CleUniqueDemo {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new HashMap<>();
+        stock.put("vis", 100);
+        System.out.println(stock.put("vis", 80));
+        stock.put("clou", 80);
+        System.out.println(stock.get("vis") + " " + stock.size());
+        System.out.println(stock.remove("vis"));
+        System.out.println(stock);
+    }
+}
+>>retenir
+- Le second `put` sur `"vis"` renvoie l'ancienne valeur, 100, et la remplace : il n'y a toujours qu'une clé `"vis"`.
+- `"clou"` et `"vis"` valent tous les deux 80 : les valeurs, elles, peuvent se répéter.
+>>piege
+croire que `put` additionne : `stock.put("vis", 20)` sur une clé qui vaut 100 remplace la valeur, et le programme affiche {PIEGE}.
+>>piege_code
+import java.util.HashMap;
+import java.util.Map;
+
+public class PiegePut {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new HashMap<>();
+        stock.put("vis", 100);
+        stock.put("vis", 20);
+        System.out.println(stock.get("vis"));
+    }
+}
+
+@@EX 11 · P2 · Le dernier relevé de chaque compteur
+app: AppProgression
+signature: public String etape11()
+notions: N9
+>>consigne
+Trois relevés arrivent, dans cet ordre : le compteur `"C1"` à 1 200, le compteur `"C2"` à 800, puis le compteur `"C1"` à 1 350. Range-les dans un tableau associatif (compteur vers relevé), puis crée `bilan` : la valeur gardée pour `"C1"`, `" / "`, puis le nombre de compteurs.
+>>solution
+Map<String, Integer> releves = new HashMap<>();
+releves.put("C1", 1200);
+releves.put("C2", 800);
+releves.put("C1", 1350);
+String bilan = releves.get("C1") + " / " + releves.size();
+>>apres
+return bilan;
+>>tests
+ex "C1 deux fois" : etape11() => "1350 / 2"
+"C1 a gardé le dernier relevé" : etape11().startsWith("1350") => true
+"deux compteurs seulement" : etape11().endsWith("/ 2") => true
+>>indice
+Que devient la valeur de `"C1"` au second `put` ? Combien de clés différentes contient le tableau ?
+>>decomposition
+- Le second `put("C1", 1350)` remplace 1 200 : une clé ne garde qu'une valeur.
+- `releves.size()` compte les clés : `C1` et `C2`, soit 2.
+>>erreur
+- Ranger les relevés dans une liste : elle garde les trois, et ne sait pas à quel compteur ils appartiennent. {MSG}
+>>erreur_code
+List<Integer> releves = new ArrayList<>();
+releves.add(1200);
+releves.add(800);
+releves.add(1350);
+String bilan = releves.get(0) + " / " + releves.size();
+
+@@NOTION N10 · Parcourir un tableau associatif
+fichier: ParcoursMapDemo
+piege: ecj
+>>idee
+Un `Map` n'a pas d'indices : on le parcourt avec for-each, sur l'un de ses trois ensembles, comme l'explique le cours. `keySet()` donne les clés, `values()` les valeurs, et `entrySet()` les paires, dont chacune répond à `getKey()` et `getValue()`. L'ordre de parcours d'un `HashMap` est imprévisible : on ne doit pas compter dessus.
+>>syntaxe
+for (String jour : heures.keySet()) { }               // les clés
+for (Integer duree : heures.values()) { }             // les valeurs
+for (Map.Entry<String, Integer> paire : heures.entrySet()) {
+    String jour = paire.getKey();                    // la clé
+    Integer duree = paire.getValue();                // la valeur
+}
+>>code
+import java.util.HashMap;
+import java.util.Map;
+
+public class ParcoursMapDemo {
+    public static void main(String[] args) {
+        Map<String, Integer> heures = new HashMap<>();
+        heures.put("lundi", 7);
+        heures.put("mardi", 10);
+        heures.put("mercredi", 7);
+        int longues = 0;
+        for (Integer duree : heures.values()) {
+            if (duree > 8) {
+                longues++;
+            }
+        }
+        String plusLong = "";
+        int maximum = 0;
+        for (Map.Entry<String, Integer> paire : heures.entrySet()) {
+            if (paire.getValue() > maximum) {
+                maximum = paire.getValue();
+                plusLong = paire.getKey();
+            }
+        }
+        System.out.println(longues + " journée(s) longue(s), la plus longue : " + plusLong);
+    }
+}
+>>retenir
+- `Map.Entry<String, Integer>` est le type d'une paire ; le cours écrit `for (var paire : atelier.entrySet())`, et `var` évite d'écrire ce type un peu long.
+- Le comptage et le maximum donnent le même résultat quel que soit l'ordre de parcours : c'est ce qu'on veut avec un `HashMap`.
+>>piege
+parcourir le `Map` lui-même : `for (String jour : heures)` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+import java.util.HashMap;
+import java.util.Map;
+
+public class PiegeParcoursMap {
+    public static void main(String[] args) {
+        Map<String, Integer> heures = new HashMap<>();
+        heures.put("lundi", 7);
+        for (String jour : heures) {
+            System.out.println(jour);
+        }
+    }
+}
+
+@@EX 12 · P2 · Le total des heures de la semaine
+app: AppProgression
+signature: public int etape12(Map<String, Integer> heures)
+notions: N10
+>>consigne
+`heures` associe chaque jour travaillé au nombre d'heures de ce jour. Crée `total` : le total des heures de la semaine, en parcourant les valeurs du tableau associatif.
+>>solution
+int total = 0;
+for (Integer duree : heures.values()) {
+    total = total + duree;
+}
+>>apres
+return total;
+>>tests
+import java.util.HashMap
+import java.util.Map
+ex "trois jours" : etape12(Map.of("lundi", 7, "mardi", 10, "mercredi", 7)) => 24
+"aucun jour" : etape12(new HashMap<String, Integer>()) => 0
+"un seul jour" : etape12(Map.of("vendredi", 6)) => 6
+>>indice
+Lequel des trois ensembles du tableau associatif contient les heures ? Quel type ont ses éléments ?
+>>decomposition
+- `heures.values()` : les nombres d'heures, sans les jours.
+- `for (Integer duree : heures.values())` : chaque valeur, dans un ordre quelconque ; l'addition ne dépend pas de l'ordre.
+>>erreur
+- Parcourir les clés : ce sont les jours, des `String`, et le total les refuse. {MSG}
+>>erreur_code
+int total = 0;
+for (String jour : heures.keySet()) {
+    total = total + jour;
+}
+
+@@EX 13 · P2 · Compter les passages
+app: AppProgression
+signature: public Map<String, Integer> etape13(String[] badges)
+notions: N8, N9, N5
+>>consigne
+`badges` contient les codes des badges passés au portique, dans l'ordre. Crée `passages` : un tableau associatif qui donne, pour chaque badge, son nombre de passages. Pour chaque code : lis le nombre déjà compté (`null` la première fois), puis range ce nombre plus 1.
+>>solution
+Map<String, Integer> passages = new HashMap<>();
+for (String code : badges) {
+    Integer deja = passages.get(code);
+    if (deja == null) {
+        passages.put(code, 1);
+    } else {
+        passages.put(code, deja + 1);
+    }
+}
+>>apres
+return passages;
+>>tests
+ex "B-17 trois fois" : etape13(new String[] { "B-17", "C-02", "B-17", "B-17" }).get("B-17") => 3
+ex "C-02 une fois" : etape13(new String[] { "B-17", "C-02", "B-17", "B-17" }).get("C-02") => 1
+"deux badges en tout" : etape13(new String[] { "B-17", "C-02", "B-17" }).size() => 2
+"aucun passage" : etape13(new String[0]).isEmpty() => true
+>>indice
+Que renvoie `get` pour un badge pas encore compté ? Que doit faire le second `put` sur la même clé ?
+>>decomposition
+- `passages.get(code)` : le compte actuel, ou `null` au premier passage.
+- Premier passage : on range 1 ; ensuite, `deja + 1` remplace l'ancien compte (le `put` écrase la valeur de la clé).
+>>erreur
+- Ranger toujours 1 : chaque `put` remplace le compte, qui reste à 1. {MSG}
+>>erreur_code
+Map<String, Integer> passages = new HashMap<>();
+for (String code : badges) {
+    passages.put(code, 1);
+}
+
+@@NOTION N11 · L'architecture en couches
+fichier: CouchesDemo
+piege: ecj
+>>idee
+Le dernier chapitre du cours, un complément, range les classes d'une application dans quatre packages, selon leur rôle : `metier` (les objets du métier : un produit, un contribuable), `dao` (l'accès aux données : un fichier, une base), `service` (les règles de gestion, qui travaillent sur les objets métier obtenus par le `dao`) et `presentation` (l'affichage et la saisie, qui appellent les services). La règle de dépendance ne va que dans un sens : `presentation` utilise `service` et `metier` ; `service` utilise `dao` et `metier` ; `dao` utilise `metier` ; `metier` n'utilise aucune autre couche. Un service ignore donc tout de l'affichage.
+>>syntaxe
+fr.gouv.finances.enfip.demo.metier          Produit, ProduitStocke
+fr.gouv.finances.enfip.demo.dao             ProduitDao      (utilise metier)
+fr.gouv.finances.enfip.demo.service         ProduitService  (utilise dao et metier)
+fr.gouv.finances.enfip.demo.presentation    App             (utilise service et metier)
+>>code
+import java.util.List;
+
+public class CouchesDemo {
+    // presentation : affiche, et n'appelle que le service
+    public static void main(String[] args) {
+        ProduitService service = new ProduitService();
+        System.out.println("valeur du stock : " + service.valeurDuStock() + " euros");
+    }
+}
+
+// metier : un produit, sans rien savoir des autres couches
+class Produit {
+    private String libelle;
+    private int prix;
+
+    Produit(String libelle, int prix) {
+        this.libelle = libelle;
+        this.prix = prix;
+    }
+
+    int getPrix() {
+        return prix;
+    }
+}
+
+// dao : fournit les produits (ici écrits en dur, d'habitude lus dans une base)
+class ProduitDao {
+    List<Produit> tous() {
+        return List.of(new Produit("clavier", 25), new Produit("écran", 140));
+    }
+}
+
+// service : la règle de gestion, à partir des objets du dao
+class ProduitService {
+    private ProduitDao dao = new ProduitDao();
+
+    int valeurDuStock() {
+        int total = 0;
+        for (Produit p : dao.tous()) {
+            total = total + p.getPrix();
+        }
+        return total;
+    }
+}
+>>retenir
+- Dans un vrai projet, chaque classe est dans le package de sa couche ; l'exemple tient en un fichier pour pouvoir le lancer.
+- Le cours attribue l'architecture en couches à Robert C. Martin ; en réalité, l'organisation en couches est bien plus ancienne, et Robert C. Martin est surtout connu pour une variante, la « Clean Architecture ». La règle de dépendance, elle, est bien celle du cours.
+>>piege
+oublier qu'une couche est un package : dans `service`, utiliser `ProduitDao` sans importer `fr.gouv.finances.enfip.demo.dao.ProduitDao` donne {PIEGE}.
+>>piege_code
+package service;
+
+public class PiegeCouches {
+    private ProduitDao dao = new ProduitDao();
+}
+
+@@EX 14 · P2 · La valeur du stock
+app: AppProgression
+signature: public int etape14()
+fichier_classe: couches/service/StockService
+imports: fr.gouv.finances.enfip.serie6.couches.service.StockService
+notions: N11
+>>consigne
+L'application est rangée en couches, dans des sous-dossiers de `couches/` : `metier/Article.java` (un article : libellé, prix unitaire, quantité) et `dao/ArticleDao.java` (qui fournit la liste des articles), tous deux déjà écrits. Dans la couche service, complète `service/StockService.java` : les deux imports qui manquent, puis `valeurDuStock()`, la somme des prix unitaires multipliés par les quantités. Dans l'étape 14, qui joue le rôle de la présentation, crée `valeur` : la valeur du stock donnée par le service.
+>>solution
+StockService service = new StockService();
+int valeur = service.valeurDuStock();
+>>apres
+return valeur;
+>>fourni couches/metier/Article
+package fr.gouv.finances.enfip.serie6.couches.metier;
+
+// Ex 14 : couche metier (déjà écrite, à ne pas modifier)
+public class Article {
+
+    private String libelle;
+    private int prixUnitaire;
+    private int quantite;
+
+    public Article(String libelle, int prixUnitaire, int quantite) {
+        this.libelle = libelle;
+        this.prixUnitaire = prixUnitaire;
+        this.quantite = quantite;
+    }
+
+    public int getPrixUnitaire() {
+        return prixUnitaire;
+    }
+
+    public int getQuantite() {
+        return quantite;
+    }
+}
+>>fourni couches/dao/ArticleDao
+package fr.gouv.finances.enfip.serie6.couches.dao;
+
+import java.util.List;
+
+import fr.gouv.finances.enfip.serie6.couches.metier.Article;
+
+// Ex 14 : couche dao (déjà écrite, à ne pas modifier)
+public class ArticleDao {
+
+    public List<Article> tous() {
+        return List.of(new Article("ramette", 5, 40), new Article("stylo", 1, 120), new Article("agrafeuse", 12, 3));
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie6.couches.service;
+
+// Ex 14 : couche service
+// Ajoute ici les imports de ArticleDao et de Article.
+
+public class StockService {
+
+    private ArticleDao dao = new ArticleDao();
+
+    public int valeurDuStock() {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie6.couches.service;
+
+// Ex 14 : couche service
+import fr.gouv.finances.enfip.serie6.couches.dao.ArticleDao;
+import fr.gouv.finances.enfip.serie6.couches.metier.Article;
+
+public class StockService {
+
+    private ArticleDao dao = new ArticleDao();
+
+    public int valeurDuStock() {
+        // Votre code ici
+        int total = 0;
+        for (Article article : dao.tous()) {
+            total = total + article.getPrixUnitaire() * article.getQuantite();
+        }
+        return total;
+        // Fin de votre code
+    }
+}
+>>tests
+helper fichier
+import fr.gouv.finances.enfip.serie6.couches.service.StockService
+ex "ramettes, stylos, agrafeuses" : etape14() => 356
+"le service seul" : new StockService().valeurDuStock() => 356
+"le service utilise le dao, pas l'inverse" {
+    assertTrue(fichier("couches/service/StockService.java").contains("import fr.gouv.finances.enfip.serie6.couches.dao.ArticleDao;"), "importe ArticleDao");
+    assertFalse(fichier("couches/dao/ArticleDao.java").contains(".service."), "le dao ne doit pas dépendre du service");
+    assertEquals(356, new StockService().valeurDuStock());
+}
+>>indice
+De quelles couches le service a-t-il besoin, et quels sont les noms complets des deux classes ? Comment parcourir la liste fournie par `dao.tous()` ?
+>>decomposition
+- Les deux imports : le service utilise la couche `dao` (pour obtenir les articles) et la couche `metier` (le type `Article`).
+- `for (Article article : dao.tous())` : chaque article de la liste.
+- 5 × 40 + 1 × 120 + 12 × 3 = 356.
+- L'étape, côté présentation, n'appelle que le service : elle ne connaît pas le `dao`.
+>>erreur
+- N'importer que le dao : `Article` reste inconnue dans le service. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie6.couches.service;
+
+// Ex 14 : couche service
+import fr.gouv.finances.enfip.serie6.couches.dao.ArticleDao;
+
+public class StockService {
+
+    private ArticleDao dao = new ArticleDao();
+
+    public int valeurDuStock() {
+        // Votre code ici
+        int total = 0;
+        for (Article article : dao.tous()) {
+            total = total + article.getPrixUnitaire() * article.getQuantite();
+        }
+        return total;
+        // Fin de votre code
+    }
+}
+
+@@PALIER 3 — Niveau cours
+>>intro
+Des exercices du niveau des TP du cours : l'atelier de voitures, la médiathèque, des tableaux associatifs, et deux petites applications en couches. Les étapes sont dans `AppNiveauCours.java`.
+
+@@EX 15 · P3 · Les voitures réparées
+app: AppNiveauCours
+signature: public List<String> etape15(List<String> atelier, String[] reparees)
+imports: java.util.ArrayList, java.util.HashMap, java.util.HashSet, java.util.List, java.util.Map, java.util.Set
+notions: N2, N4, N5
+>>consigne
+`atelier` contient les plaques des voitures de l'atelier, dans l'ordre d'arrivée ; c'est une liste fixe, qu'il ne faut pas modifier. Crée `restantes` : une nouvelle liste qui contient les mêmes plaques, dans le même ordre, sauf celles du tableau `reparees`.
+>>solution
+List<String> restantes = new ArrayList<>();
+for (String plaque : atelier) {
+    restantes.add(plaque);
+}
+for (String plaque : reparees) {
+    restantes.remove(plaque);
+}
+>>apres
+return restantes;
+>>tests
+import java.util.List
+ex "une réparée sur trois" : etape15(List.of("AB-123-CD", "ET-456-RH", "YU-789-AN"), new String[] { "ET-456-RH" }) => List.of("AB-123-CD", "YU-789-AN")
+"toutes réparées" : etape15(List.of("A", "B"), new String[] { "B", "A" }).isEmpty() => true
+"une plaque inconnue ne gêne pas" : etape15(List.of("A", "B"), new String[] { "Z" }) => List.of("A", "B")
+"l'ordre est gardé" : etape15(List.of("C", "A", "B"), new String[] { "A" }) => List.of("C", "B")
+>>indice
+Peut-on retirer des éléments d'une liste créée par `List.of` ? Comment obtenir une copie modifiable ? Quelle forme de `remove` retire un objet ?
+>>decomposition
+- Une nouvelle `ArrayList`, remplie par un for-each : c'est une copie modifiable, dans le même ordre.
+- `restantes.remove(plaque)` retire la plaque si elle y est, et ne fait rien sinon.
+>>erreur
+- Retirer directement de `atelier` : une liste créée par `List.of` est immuable. {MSG}
+>>erreur_code
+for (String plaque : reparees) {
+    atelier.remove(plaque);
+}
+List<String> restantes = atelier;
+
+@@EX 16 · P3 · Les notes au-dessus de la moyenne
+app: AppNiveauCours
+signature: public List<Integer> etape16(List<Integer> notes)
+notions: N3, N5
+>>consigne
+Crée `meilleures` : la liste des notes strictement supérieures à la moyenne de la classe, dans l'ordre d'origine (`notes` n'est jamais vide).
+>>solution
+int somme = 0;
+for (Integer note : notes) {
+    somme = somme + note;
+}
+double moyenne = (double) somme / notes.size();
+List<Integer> meilleures = new ArrayList<>();
+for (Integer note : notes) {
+    if (note > moyenne) {
+        meilleures.add(note);
+    }
+}
+>>apres
+return meilleures;
+>>tests
+import java.util.List
+ex "moyenne 12" : etape16(List.of(8, 12, 16, 10, 14)) => List.of(16, 14)
+"tous égaux" : etape16(List.of(10, 10)).isEmpty() => true
+"moyenne non entière" : etape16(List.of(9, 10)) => List.of(10)
+>>indice
+Combien de parcours faut-il : un pour la moyenne, un pour choisir ? Pourquoi la moyenne doit-elle être un `double` ?
+>>decomposition
+- Premier parcours : la somme ; `(double) somme / notes.size()` évite la division entière (9,5 et non 9 pour 9 et 10).
+- Second parcours : on ajoute à une nouvelle liste les notes au-dessus de la moyenne.
+>>erreur
+- Retirer les notes trop basses de `notes` au lieu de construire une nouvelle liste : la liste reçue, créée par `List.of`, est immuable. {MSG}
+>>erreur_code
+int somme = 0;
+for (Integer note : notes) {
+    somme = somme + note;
+}
+double moyenne = (double) somme / notes.size();
+for (int i = notes.size() - 1; i >= 0; i--) {
+    if (notes.get(i) <= moyenne) {
+        notes.remove(i);
+    }
+}
+List<Integer> meilleures = notes;
+
+@@EX 17 · P3 · La liste à l'envers
+app: AppNiveauCours
+signature: public List<String> etape17(List<String> etapes)
+notions: N3, N5
+>>consigne
+Crée `envers` : une nouvelle liste qui contient les éléments de `etapes` dans l'ordre inverse.
+>>solution
+List<String> envers = new ArrayList<>();
+for (int i = etapes.size() - 1; i >= 0; i--) {
+    envers.add(etapes.get(i));
+}
+>>apres
+return envers;
+>>tests
+import java.util.List
+ex "trois étapes" : etape17(List.of("dépôt", "contrôle", "paiement")) => List.of("paiement", "contrôle", "dépôt")
+"une seule" : etape17(List.of("dépôt")) => List.of("dépôt")
+"aucune" : etape17(List.of()).isEmpty() => true
+>>indice
+Quelle boucle donne accès à la position des éléments ? De quel indice partir, et jusqu'où descendre ?
+>>decomposition
+- Ici, le for-each ne convient pas : il faut les indices, du dernier (`size() - 1`) au premier (0).
+- `envers.add(etapes.get(i))` ajoute à la fin de la nouvelle liste : le dernier élément arrive en premier.
+>>erreur
+- Partir de `etapes.size()` : le premier `get` est déjà en dehors de la liste. {MSG}
+>>erreur_code
+List<String> envers = new ArrayList<>();
+for (int i = etapes.size(); i >= 0; i--) {
+    envers.add(etapes.get(i));
+}
+
+@@EX 18 · P3 · Les plaques vues deux jours de suite
+app: AppNiveauCours
+signature: public Set<String> etape18(List<String> lundi, List<String> mardi)
+notions: N6, N5
+>>consigne
+Deux listes donnent les plaques relevées par le radar du parking, lundi puis mardi. Crée `communes` : l'ensemble des plaques relevées les deux jours.
+>>solution
+Set<String> vuesLundi = new HashSet<>();
+for (String plaque : lundi) {
+    vuesLundi.add(plaque);
+}
+Set<String> communes = new HashSet<>();
+for (String plaque : mardi) {
+    if (vuesLundi.contains(plaque)) {
+        communes.add(plaque);
+    }
+}
+>>apres
+return communes;
+>>tests
+import java.util.List
+import java.util.Set
+ex "deux plaques en commun" : etape18(List.of("A", "B", "C"), List.of("C", "D", "A")) => Set.of("A", "C")
+"aucune en commun" : etape18(List.of("A"), List.of("B")).isEmpty() => true
+"relevée deux fois mardi" : etape18(List.of("A"), List.of("A", "A")) => Set.of("A")
+>>indice
+Quelle collection permet de demander rapidement « cette plaque a-t-elle été vue lundi ? » ? Pourquoi un ensemble pour le résultat ?
+>>decomposition
+- Les plaques de lundi vont dans un ensemble : `contains` y répond directement.
+- On parcourt mardi, et on garde chaque plaque déjà vue lundi ; l'ensemble résultat ignore les répétitions.
+>>erreur
+- Rendre une liste au lieu d'un ensemble : une plaque relevée deux fois mardi apparaît deux fois. La signature impose un `Set`, et le compilateur refuse la liste. {MSG}
+>>erreur_code
+List<String> communes = new ArrayList<>();
+for (String plaque : mardi) {
+    if (lundi.contains(plaque)) {
+        communes.add(plaque);
+    }
+}
+
+@@EX 19 · P3 · Les livres encore sortis
+app: AppNiveauCours
+signature: public int etape19(String[] empruntes, String[] rendus)
+notions: N6, N7
+>>consigne
+À la médiathèque, `empruntes` contient les titres empruntés dans la journée (un titre peut être emprunté puis rendu, puis emprunté de nouveau), et `rendus` les titres rendus. Crée `dehors` : le nombre de titres différents encore dehors à la fin de la journée. Range les emprunts dans un `HashSet`, puis retire les titres rendus.
+>>solution
+Set<String> sortis = new HashSet<>();
+for (String titre : empruntes) {
+    sortis.add(titre);
+}
+for (String titre : rendus) {
+    sortis.remove(titre);
+}
+int dehors = sortis.size();
+>>apres
+return dehors;
+>>tests
+ex "un rendu sur trois" : etape19(new String[] { "Dune", "Fondation", "Hypérion" }, new String[] { "Fondation" }) => 2
+"emprunté deux fois, rendu une fois" : etape19(new String[] { "Dune", "Dune" }, new String[] { "Dune" }) => 0
+"rien de rendu" : etape19(new String[] { "A", "B" }, new String[0]) => 2
+"rendu d'un titre jamais sorti" : etape19(new String[] { "A" }, new String[] { "Z" }) => 1
+>>indice
+Combien d'exemplaires de « Dune » l'ensemble garde-t-il, si le titre est ajouté deux fois ? Que fait `remove` d'un titre absent ?
+>>decomposition
+- Un ensemble ne garde qu'une fois chaque titre : on compte des titres différents.
+- `sortis.remove(titre)` retire le titre s'il est présent, et ne fait rien sinon.
+>>erreur
+- Utiliser une liste : « Dune » emprunté deux fois y figure deux fois, et un seul `remove` en laisse un. {MSG}
+>>erreur_code
+List<String> sortis = new ArrayList<>();
+for (String titre : empruntes) {
+    sortis.add(titre);
+}
+for (String titre : rendus) {
+    sortis.remove(titre);
+}
+int dehors = sortis.size();
+
+@@EX 20 · P3 · Une liste, un ensemble, un tableau associatif
+type: prediction
+fichier: Ex20Prediction
+notions: N2, N4, N7, N9
+>>consigne
+Lis ce programme sans le lancer, et écris les six lignes qu'il va afficher. Puis lance-le avec `java exemples/Ex20Prediction.java` et compare.
+>>programme
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class Ex20Prediction {
+    public static void main(String[] args) {
+        List<String> liste = new ArrayList<>();
+        Set<String> ensemble = new HashSet<>();
+        Map<String, Integer> table = new HashMap<>();
+        String[] mots = { "vis", "clou", "vis", "vis" };
+        for (String mot : mots) {
+            liste.add(mot);
+            ensemble.add(mot);
+            table.put(mot, liste.size());
+        }
+        System.out.println(liste.size());
+        System.out.println(ensemble.size());
+        System.out.println(table.size());
+        System.out.println(table.get("vis"));
+        System.out.println(liste.remove("vis") + " " + liste);
+        System.out.println(ensemble.add("clou"));
+    }
+}
+>>solution
+for (String mot : mots) {
+    liste.add(mot);                // la liste garde tout : 4 éléments
+    ensemble.add(mot);             // l'ensemble ignore les doublons : vis, clou
+    table.put(mot, liste.size());  // chaque put remplace la valeur de la clé
+}
+System.out.println(liste.size());          // 4
+System.out.println(ensemble.size());       // 2
+System.out.println(table.size());          // 2 : deux clés, vis et clou
+System.out.println(table.get("vis"));      // 4 : la taille de la liste au dernier « vis »
+System.out.println(liste.remove("vis") + " " + liste);   // true [clou, vis, vis] : la première occurrence
+System.out.println(ensemble.add("clou"));  // false : déjà présent
+>>indice
+Que garde chacune des trois collections quand on lui donne deux fois le même élément ? Quelle valeur reste associée à `"vis"` après le dernier tour ? Quelle occurrence `remove` retire-t-il ?
+>>decomposition
+- La liste accepte les doublons (4 éléments), l'ensemble non (2), et le tableau associatif garde une valeur par clé (2 clés).
+- Au dernier tour, `"vis"` reçoit la taille de la liste, 4 : les valeurs précédentes (1 et 3) ont été remplacées.
+- `remove("vis")` retire la première occurrence et renvoie `true` ; les autres éléments se décalent.
+- `add` d'un élément déjà présent renvoie `false`.
+>>erreur
+- Prédire `3` pour `table.get("vis")` : `put` remplace la valeur à chaque tour, et la dernière est la taille de la liste au quatrième mot, soit `4`.
+
+@@EX 21 · P3 · Les services d'une ville
+app: AppNiveauCours
+signature: public int etape21(Map<String, String> annuaire, String ville)
+notions: N10
+>>consigne
+`annuaire` associe le nom de chaque service à sa ville. Crée `nombre` : le nombre de services situés dans `ville`.
+>>solution
+int nombre = 0;
+for (String lieu : annuaire.values()) {
+    if (lieu.equals(ville)) {
+        nombre++;
+    }
+}
+>>apres
+return nombre;
+>>tests
+import java.util.Map
+ex "deux à Toulouse" : etape21(Map.of("SIP Toulouse Sud", "Toulouse", "SIE Mirail", "Toulouse", "SIP Albi", "Albi"), "Toulouse") => 2
+"une ville absente" : etape21(Map.of("SIP Albi", "Albi"), "Brest") => 0
+"construite pendant l'exécution" {
+    String debut = "Tou";
+    assertEquals(1, app.etape21(Map.of("SIE", "Toulouse"), debut + "louse"));
+}
+>>indice
+Quel ensemble du tableau associatif contient les villes ? Comment comparer deux chaînes ?
+>>decomposition
+- `annuaire.values()` : les villes, une par service (une même ville peut revenir).
+- `lieu.equals(ville)` : comparaison du contenu, jamais `==` (série 3).
+>>erreur
+- Comparer les villes avec `==` : une ville construite pendant l'exécution n'est pas le même objet. {MSG}
+>>erreur_code
+int nombre = 0;
+for (String lieu : annuaire.values()) {
+    if (lieu == ville) {
+        nombre++;
+    }
+}
+
+@@EX 22 · P3 · Le stock par référence
+app: AppNiveauCours
+signature: public Map<String, Integer> etape22(String[] mouvements)
+notions: N8, N9
+>>consigne
+Chaque mouvement de stock s'écrit `"vis:+10"` ou `"vis:-3"` : la référence, deux-points, puis la variation (avec son signe). Crée `stock` : le tableau associatif de chaque référence vers sa quantité finale, en partant de 0 ; une référence qui revient à 0 est retirée du tableau.
+>>solution
+Map<String, Integer> stock = new HashMap<>();
+for (String mouvement : mouvements) {
+    int position = mouvement.indexOf(':');
+    String reference = mouvement.substring(0, position);
+    int variation = Integer.valueOf(mouvement.substring(position + 1));
+    Integer avant = stock.get(reference);
+    int apres = variation;
+    if (avant != null) {
+        apres = avant + variation;
+    }
+    if (apres == 0) {
+        stock.remove(reference);
+    } else {
+        stock.put(reference, apres);
+    }
+}
+>>apres
+return stock;
+>>tests
+import java.util.Map
+ex "vis et clous" : etape22(new String[] { "vis:+10", "clou:+5", "vis:-3" }) => Map.of("vis", 7, "clou", 5)
+"une référence épuisée disparaît" : etape22(new String[] { "vis:+4", "vis:-4", "clou:+1" }) => Map.of("clou", 1)
+"aucun mouvement" : etape22(new String[0]).isEmpty() => true
+>>rappel
+Chercher et découper une chaîne (série 3, Notions N5 et N6) : `texte.indexOf(c)` donne la position du premier `c` ; `texte.substring(debut, fin)` le morceau de `debut` inclus à `fin` exclu, et `texte.substring(debut)` la fin de la chaîne. Exemple d'une autre forme :
+
+```java
+String mail = "agent@dgfip.fr";
+String identifiant = mail.substring(0, mail.indexOf('@'));   // "agent"
+```
+>>indice
+Comment séparer la référence de la variation ? `Integer.valueOf` accepte-t-il le signe `+` ? Que faire quand la référence n'est pas encore dans le tableau ?
+>>decomposition
+- `indexOf(':')`, puis deux `substring` : la référence avant, la variation après ; `Integer.valueOf("+10")` vaut 10.
+- Si `avant` vaut `null`, la référence est nouvelle : sa quantité est la variation elle-même ; sinon on l'ajoute à l'ancienne quantité.
+- `remove` si la quantité tombe à 0, sinon `put`, qui remplace l'ancienne quantité.
+>>erreur
+- Ranger la quantité sans retirer les références épuisées : `vis` reste dans le tableau avec 0. {MSG}
+>>erreur_code
+Map<String, Integer> stock = new HashMap<>();
+for (String mouvement : mouvements) {
+    int position = mouvement.indexOf(':');
+    String reference = mouvement.substring(0, position);
+    int variation = Integer.valueOf(mouvement.substring(position + 1));
+    Integer avant = stock.get(reference);
+    int apres = variation;
+    if (avant != null) {
+        apres = avant + variation;
+    }
+    stock.put(reference, apres);
+}
+
+@@EX 23 · P3 · L'atelier et ses immatriculations
+app: AppNiveauCours
+signature: public String etape23()
+imports: fr.gouv.finances.enfip.serie6.garage.Voiture
+notions: N8, N9
+>>consigne
+Comme dans l'exemple du cours, l'atelier associe chaque immatriculation à sa voiture (classe `Voiture` du package `garage`, déjà écrite : une marque et une vitesse, avec `getMarque()`). Crée un tableau associatif avec `"AB-123-CD"` pour une Swift (vitesse 10), `"ET-456-RH"` pour une Clio (20) et `"YU-789-AN"` pour une Fiat (15). La voiture `"ET-456-RH"` est réparée : retire-la. Puis crée `bilan` : la marque de la voiture retirée, `" / "`, la marque de `"YU-789-AN"`, `" / "`, puis le nombre de voitures restantes.
+>>solution
+Map<String, Voiture> atelier = new HashMap<>();
+atelier.put("AB-123-CD", new Voiture("Swift", 10));
+atelier.put("ET-456-RH", new Voiture("Clio", 20));
+atelier.put("YU-789-AN", new Voiture("Fiat", 15));
+Voiture reparee = atelier.remove("ET-456-RH");
+String bilan = reparee.getMarque() + " / " + atelier.get("YU-789-AN").getMarque() + " / " + atelier.size();
+>>apres
+return bilan;
+>>fourni garage/Voiture
+package fr.gouv.finances.enfip.serie6.garage;
+
+// Ex 23 : la classe Voiture (déjà écrite, à ne pas modifier)
+public class Voiture {
+
+    private String marque;
+    private int vitesse;
+
+    public Voiture(String marque, int vitesse) {
+        this.marque = marque;
+        this.vitesse = vitesse;
+    }
+
+    public String getMarque() {
+        return marque;
+    }
+
+    public int getVitesse() {
+        return vitesse;
+    }
+
+    @Override
+    public String toString() {
+        return marque + " (" + vitesse + ")";
+    }
+}
+>>tests
+ex "la Clio sort de l'atelier" : etape23() => "Clio / Fiat / 2"
+"commence par la voiture retirée" : etape23().startsWith("Clio") => true
+"il reste deux voitures" : etape23().endsWith("/ 2") => true
+>>indice
+Que renvoie `remove` sur un tableau associatif ? Comment lire la marque d'une voiture obtenue par `get` ?
+>>decomposition
+- `Map<String, Voiture>` : la clé est l'immatriculation, la valeur l'objet `Voiture`.
+- `atelier.remove("ET-456-RH")` retire la paire et renvoie la voiture, dont on lit la marque.
+- `atelier.get("YU-789-AN").getMarque()` : la voiture associée, puis sa marque.
+>>erreur
+- Lire la voiture après l'avoir retirée : `get` renvoie alors `null`, et `getMarque()` arrête le programme. {MSG}
+>>erreur_code
+Map<String, Voiture> atelier = new HashMap<>();
+atelier.put("AB-123-CD", new Voiture("Swift", 10));
+atelier.put("ET-456-RH", new Voiture("Clio", 20));
+atelier.put("YU-789-AN", new Voiture("Fiat", 15));
+atelier.remove("ET-456-RH");
+Voiture reparee = atelier.get("ET-456-RH");
+String bilan = reparee.getMarque() + " / " + atelier.get("YU-789-AN").getMarque() + " / " + atelier.size();
+
+@@EX 24 · P3 · Les voitures rapides
+app: AppNiveauCours
+signature: public List<String> etape24(List<Voiture> voitures)
+notions: N2, N5
+>>consigne
+À partir d'une liste de voitures (la classe `Voiture` de l'exercice 23), crée `rapides` : la liste des marques des voitures dont la vitesse dépasse 50, dans l'ordre de la liste.
+>>solution
+List<String> rapides = new ArrayList<>();
+for (Voiture voiture : voitures) {
+    if (voiture.getVitesse() > 50) {
+        rapides.add(voiture.getMarque());
+    }
+}
+>>apres
+return rapides;
+>>tests
+import java.util.List
+import fr.gouv.finances.enfip.serie6.garage.Voiture
+ex "une sur trois" : etape24(List.of(new Voiture("Audi", 90), new Voiture("Fiat", 30), new Voiture("Clio", 50))) => List.of("Audi")
+"aucune" : etape24(List.of(new Voiture("Fiat", 10))).isEmpty() => true
+"toutes" : etape24(List.of(new Voiture("A", 60), new Voiture("B", 51))) => List.of("A", "B")
+>>indice
+Quel type pour la variable du for-each ? Que range-t-on dans la nouvelle liste : la voiture ou sa marque ?
+>>decomposition
+- `for (Voiture voiture : voitures)` : chaque objet de la liste.
+- `voiture.getVitesse() > 50` : strictement plus de 50 ; la Clio à 50 n'est pas retenue.
+- `rapides.add(voiture.getMarque())` : une liste de `String`, comme l'annonce le type de retour.
+>>erreur
+- Ajouter la voiture au lieu de sa marque : une `List<String>` ne peut pas recevoir une `Voiture`. {MSG}
+>>erreur_code
+List<String> rapides = new ArrayList<>();
+for (Voiture voiture : voitures) {
+    if (voiture.getVitesse() > 50) {
+        rapides.add(voiture);
+    }
+}
+
+@@EX 25 · P3 · Le meilleur vendeur
+app: AppNiveauCours
+signature: public String etape25(Map<String, Integer> ventes)
+notions: N10
+>>consigne
+`ventes` associe chaque vendeur à son nombre de ventes du mois (il y a au moins un vendeur, et un seul a le plus de ventes). Crée `meilleur` : le nom du vendeur qui a le plus vendu, `" : "`, puis son nombre de ventes, en parcourant les paires avec `entrySet()`.
+>>solution
+String nom = "";
+int maximum = -1;
+for (Map.Entry<String, Integer> paire : ventes.entrySet()) {
+    if (paire.getValue() > maximum) {
+        maximum = paire.getValue();
+        nom = paire.getKey();
+    }
+}
+String meilleur = nom + " : " + maximum;
+>>apres
+return meilleur;
+>>tests
+import java.util.Map
+ex "Tom en tête" : etape25(Map.of("Léa", 12, "Tom", 30, "Ana", 7)) => "Tom : 30"
+"un seul vendeur" : etape25(Map.of("Ana", 0)) => "Ana : 0"
+"le plus grand en dernier" : etape25(Map.of("A", 1, "B", 2, "C", 3, "D", 99)) => "D : 99"
+>>indice
+Que faut-il retenir pendant le parcours, en plus du maximum ? Quelles méthodes donnent la clé et la valeur d'une paire ?
+>>decomposition
+- `ventes.entrySet()` : les paires ; `getKey()` donne le vendeur, `getValue()` ses ventes.
+- On garde le maximum et le nom qui va avec ; `-1` au départ, pour qu'un vendeur à 0 vente soit quand même retenu.
+- L'ordre de parcours est imprévisible, mais le maximum ne dépend pas de l'ordre.
+>>erreur
+- Partir d'un maximum de 0 : un vendeur unique à 0 vente n'est jamais retenu, et le nom reste vide. {MSG}
+>>erreur_code
+String nom = "";
+int maximum = 0;
+for (Map.Entry<String, Integer> paire : ventes.entrySet()) {
+    if (paire.getValue() > maximum) {
+        maximum = paire.getValue();
+        nom = paire.getKey();
+    }
+}
+String meilleur = nom + " : " + maximum;
+
+@@EX 26 · P3 · L'annuaire à l'envers
+app: AppNiveauCours
+signature: public Map<String, String> etape26(Map<String, String> codes)
+notions: N8, N10
+>>consigne
+`codes` associe chaque code de commune à son nom (deux communes n'ont jamais le même nom ici). Crée `noms` : le tableau associatif inverse, qui associe chaque nom à son code.
+>>solution
+Map<String, String> noms = new HashMap<>();
+for (Map.Entry<String, String> paire : codes.entrySet()) {
+    noms.put(paire.getValue(), paire.getKey());
+}
+>>apres
+return noms;
+>>tests
+import java.util.Map
+ex "le code de Toulouse" : etape26(Map.of("31555", "Toulouse", "78646", "Versailles")).get("Toulouse") => "31555"
+"le code de Versailles" : etape26(Map.of("31555", "Toulouse", "78646", "Versailles")).get("Versailles") => "78646"
+"vide" : etape26(Map.of()).isEmpty() => true
+"le code d'Albi" : etape26(Map.of("81004", "Albi")).get("Albi") => "81004"
+>>indice
+Pour chaque paire, que devient la clé, et que devient la valeur, dans le nouveau tableau ?
+>>decomposition
+- Chaque paire `(code, nom)` devient la paire `(nom, code)` : `noms.put(paire.getValue(), paire.getKey())`.
+- Si deux communes avaient le même nom, la seconde remplacerait la première : une clé est unique.
+>>erreur
+- Recopier les paires sans les inverser : le tableau obtenu est le même que `codes`. {MSG}
+>>erreur_code
+Map<String, String> noms = new HashMap<>();
+for (Map.Entry<String, String> paire : codes.entrySet()) {
+    noms.put(paire.getKey(), paire.getValue());
+}
+
+@@EX 27 · P3 · Couches : le dao de l'annuaire
+app: AppNiveauCours
+signature: public String etape27()
+fichier_classe: annuaire/dao/AgentDao
+imports: fr.gouv.finances.enfip.serie6.annuaire.service.AnnuaireService
+notions: N11, N8
+>>consigne
+Une petite application en couches gère l'annuaire des agents, dans `annuaire/` : `metier/Agent.java` (un agent : matricule, nom) et `service/AnnuaireService.java` sont déjà écrits. Dans la couche d'accès aux données, complète `dao/AgentDao.java`, qui garde les agents en mémoire dans un tableau associatif (matricule vers agent) : `enregistrer(Agent agent)` range l'agent sous son matricule, et `trouver(String matricule)` renvoie l'agent, ou `null`. Dans l'étape 27 (la présentation), le service est déjà utilisé : crée `resultat` : ce que renvoie `fiche("A-02")` d'un `AnnuaireService`.
+>>solution
+AnnuaireService service = new AnnuaireService();
+String resultat = service.fiche("A-02");
+>>apres
+return resultat;
+>>fourni annuaire/metier/Agent
+package fr.gouv.finances.enfip.serie6.annuaire.metier;
+
+// Ex 27 : couche metier (déjà écrite, à ne pas modifier)
+public class Agent {
+
+    private String matricule;
+    private String nom;
+
+    public Agent(String matricule, String nom) {
+        this.matricule = matricule;
+        this.nom = nom;
+    }
+
+    public String getMatricule() {
+        return matricule;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+}
+>>fourni annuaire/service/AnnuaireService
+package fr.gouv.finances.enfip.serie6.annuaire.service;
+
+import fr.gouv.finances.enfip.serie6.annuaire.dao.AgentDao;
+import fr.gouv.finances.enfip.serie6.annuaire.metier.Agent;
+
+// Ex 27 : couche service (déjà écrite, à ne pas modifier)
+public class AnnuaireService {
+
+    private AgentDao dao = new AgentDao();
+
+    public AnnuaireService() {
+        dao.enregistrer(new Agent("A-01", "Léa Martin"));
+        dao.enregistrer(new Agent("A-02", "Tom Petit"));
+    }
+
+    public String fiche(String matricule) {
+        Agent agent = dao.trouver(matricule);
+        if (agent == null) {
+            return matricule + " : inconnu";
+        }
+        return matricule + " : " + agent.getNom();
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie6.annuaire.dao;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import fr.gouv.finances.enfip.serie6.annuaire.metier.Agent;
+
+// Ex 27 : couche dao
+public class AgentDao {
+
+    private Map<String, Agent> agents = new HashMap<>();
+
+    public void enregistrer(Agent agent) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+
+    public Agent trouver(String matricule) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie6.annuaire.dao;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import fr.gouv.finances.enfip.serie6.annuaire.metier.Agent;
+
+// Ex 27 : couche dao
+public class AgentDao {
+
+    private Map<String, Agent> agents = new HashMap<>();
+
+    public void enregistrer(Agent agent) {
+        // Votre code ici
+        agents.put(agent.getMatricule(), agent);
+        // Fin de votre code
+    }
+
+    public Agent trouver(String matricule) {
+        // Votre code ici
+        return agents.get(matricule);
+        // Fin de votre code
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie6.annuaire.dao.AgentDao
+import fr.gouv.finances.enfip.serie6.annuaire.metier.Agent
+import fr.gouv.finances.enfip.serie6.annuaire.service.AnnuaireService
+ex "l'agent A-02" : etape27() => "A-02 : Tom Petit"
+"un matricule inconnu" : new AnnuaireService().fiche("Z-99") => "Z-99 : inconnu"
+"le dao seul" {
+    AgentDao dao = new AgentDao();
+    dao.enregistrer(new Agent("B-07", "Ana Roux"));
+    assertEquals("Ana Roux", dao.trouver("B-07").getNom());
+    assertNull(dao.trouver("B-08"));
+}
+>>indice
+Quelle est la clé, et quelle est la valeur, dans le tableau `agents` ? Que renvoie `get` pour une clé absente ?
+>>decomposition
+- `agents.put(agent.getMatricule(), agent)` : le matricule sert de clé, l'objet `Agent` de valeur.
+- `agents.get(matricule)` renvoie l'agent, ou `null` : c'est le service qui décide quoi afficher dans ce cas.
+- Les couches restent séparées : le dao ne fait que ranger et retrouver ; la règle (« inconnu ») est dans le service ; l'étape ne connaît que le service.
+>>erreur
+- Ranger l'agent sous son nom au lieu de son matricule : la recherche par matricule ne trouve plus personne. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie6.annuaire.dao;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import fr.gouv.finances.enfip.serie6.annuaire.metier.Agent;
+
+// Ex 27 : couche dao
+public class AgentDao {
+
+    private Map<String, Agent> agents = new HashMap<>();
+
+    public void enregistrer(Agent agent) {
+        // Votre code ici
+        agents.put(agent.getNom(), agent);
+        // Fin de votre code
+    }
+
+    public Agent trouver(String matricule) {
+        // Votre code ici
+        return agents.get(matricule);
+        // Fin de votre code
+    }
+}
+
+@@EX 28 · P3 · Couches : le service des foyers
+app: AppNiveauCours
+signature: public String etape28()
+fichier_classe: fiscal/service/FoyerService
+imports: fr.gouv.finances.enfip.serie6.fiscal.service.FoyerService
+notions: N11, N5
+>>consigne
+Dans `fiscal/`, la couche `metier` (`Foyer.java` : identifiant, revenu, nombre de parts) et la couche `dao` (`FoyerDao.java`, dont `tous()` renvoie la liste des foyers) sont déjà écrites. Dans la couche service, complète `service/FoyerService.java` : `nombreSousLeSeuil(int seuil)` renvoie le nombre de foyers dont le revenu par part (revenu divisé par le nombre de parts) est inférieur à `seuil`. Dans l'étape 28 (la présentation), crée `message` : `"foyers sous 15000 € par part : "` suivi du nombre donné par le service pour le seuil 15 000.
+>>solution
+FoyerService service = new FoyerService();
+String message = "foyers sous 15000 € par part : " + service.nombreSousLeSeuil(15000);
+>>apres
+return message;
+>>fourni fiscal/metier/Foyer
+package fr.gouv.finances.enfip.serie6.fiscal.metier;
+
+// Ex 28 : couche metier (déjà écrite, à ne pas modifier)
+public class Foyer {
+
+    private String identifiant;
+    private int revenu;
+    private double parts;
+
+    public Foyer(String identifiant, int revenu, double parts) {
+        this.identifiant = identifiant;
+        this.revenu = revenu;
+        this.parts = parts;
+    }
+
+    public int getRevenu() {
+        return revenu;
+    }
+
+    public double getParts() {
+        return parts;
+    }
+}
+>>fourni fiscal/dao/FoyerDao
+package fr.gouv.finances.enfip.serie6.fiscal.dao;
+
+import java.util.List;
+
+import fr.gouv.finances.enfip.serie6.fiscal.metier.Foyer;
+
+// Ex 28 : couche dao (déjà écrite, à ne pas modifier)
+public class FoyerDao {
+
+    public List<Foyer> tous() {
+        return List.of(new Foyer("F1", 24000, 1), new Foyer("F2", 40000, 3), new Foyer("F3", 30000, 2), new Foyer("F4", 14000, 1));
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie6.fiscal.service;
+
+import fr.gouv.finances.enfip.serie6.fiscal.dao.FoyerDao;
+import fr.gouv.finances.enfip.serie6.fiscal.metier.Foyer;
+
+// Ex 28 : couche service
+public class FoyerService {
+
+    private FoyerDao dao = new FoyerDao();
+
+    public int nombreSousLeSeuil(int seuil) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie6.fiscal.service;
+
+import fr.gouv.finances.enfip.serie6.fiscal.dao.FoyerDao;
+import fr.gouv.finances.enfip.serie6.fiscal.metier.Foyer;
+
+// Ex 28 : couche service
+public class FoyerService {
+
+    private FoyerDao dao = new FoyerDao();
+
+    public int nombreSousLeSeuil(int seuil) {
+        // Votre code ici
+        int nombre = 0;
+        for (Foyer foyer : dao.tous()) {
+            if (foyer.getRevenu() / foyer.getParts() < seuil) {
+                nombre++;
+            }
+        }
+        return nombre;
+        // Fin de votre code
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie6.fiscal.service.FoyerService
+ex "seuil de 15 000" : etape28() => "foyers sous 15000 € par part : 2"
+"seuil de 20 000" : new FoyerService().nombreSousLeSeuil(20000) => 3
+"seuil de 10 000" : new FoyerService().nombreSousLeSeuil(10000) => 0
+>>indice
+Où se trouve la règle « revenu par part sous le seuil » : dans la présentation, le service ou le dao ? Comment obtenir la liste des foyers depuis le service ?
+>>decomposition
+- La règle de gestion est dans le service : il demande les foyers au dao (`dao.tous()`) et les parcourt.
+- `foyer.getRevenu() / foyer.getParts()` : un `int` divisé par un `double`, donc une division réelle (13 333,33 pour F2).
+- Pour 15 000 : F2 (13 333) et F4 (14 000) sont sous le seuil, F1 (24 000) et F3 (15 000, pas strictement inférieur) non.
+- L'étape ne fait qu'afficher le résultat du service.
+>>erreur
+- Comparer le revenu total au lieu du revenu par part : seul F4 est compté. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie6.fiscal.service;
+
+import fr.gouv.finances.enfip.serie6.fiscal.dao.FoyerDao;
+import fr.gouv.finances.enfip.serie6.fiscal.metier.Foyer;
+
+// Ex 28 : couche service
+public class FoyerService {
+
+    private FoyerDao dao = new FoyerDao();
+
+    public int nombreSousLeSeuil(int seuil) {
+        // Votre code ici
+        int nombre = 0;
+        for (Foyer foyer : dao.tous()) {
+            if (foyer.getRevenu() < seuil) {
+                nombre++;
+            }
+        }
+        return nombre;
+        // Fin de votre code
+    }
+}
+
+@@PALIER 5 — Dépassement · A. Trier une liste
+>>intro
+Au-delà du cours : trier, ranger ses propres objets dans les collections, et garder des collections toujours triées. Les étapes du palier 5 sont dans `AppDepassement.java`, où les `import` de `java.util` nécessaires sont déjà écrits.
+
+@@NOTION H1 · Trier une liste avec Collections.sort
+fichier: TriDemo
+horscours: oui
+piege: run
+>>idee
+La classe `Collections` (avec un s, du package `java.util`) offre des méthodes utilitaires pour les listes. `Collections.sort(liste)` trie la liste elle-même, dans l'ordre naturel de ses éléments : croissant pour les nombres, par code de caractère pour les chaînes. `Collections.reverse(liste)` inverse l'ordre, et `Collections.max(liste)` et `Collections.min(liste)` renvoient le plus grand et le plus petit élément. Pour trier sans toucher à une liste, on trie une copie : `new ArrayList<>(liste)` crée une liste modifiable avec les mêmes éléments.
+>>syntaxe
+Collections.sort(notes);                      // trie la liste elle-même, ne renvoie rien
+Collections.reverse(notes);                   // inverse l'ordre
+int meilleure = Collections.max(notes);       // le plus grand élément
+List<Integer> copie = new ArrayList<>(notes);  // une copie modifiable
+>>code
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class TriDemo {
+    public static void main(String[] args) {
+        List<Integer> montants = new ArrayList<>();
+        montants.add(300);
+        montants.add(45);
+        montants.add(120);
+        Collections.sort(montants);
+        System.out.println(montants);
+        Collections.reverse(montants);
+        System.out.println(montants + " max " + Collections.max(montants));
+        List<String> villes = new ArrayList<>(List.of("albi", "Brest", "Évry", "caen"));
+        Collections.sort(villes);
+        System.out.println(villes);
+    }
+}
+>>retenir
+- L'ordre des chaînes est celui des codes des caractères : `Brest` passe avant `albi` (les majuscules d'abord), et `Évry` après `caen` (les lettres accentuées après z). Un vrai ordre alphabétique français demande un outil spécialisé, `java.text.Collator`.
+- `Collections.sort` modifie la liste qu'on lui donne, et ne renvoie rien.
+>>piege
+trier une liste créée par `List.of` : elle est immuable, et `Collections.sort` arrête le programme sur {PIEGE}.
+>>piege_code
+import java.util.Collections;
+import java.util.List;
+
+public class PiegeTri {
+    public static void main(String[] args) {
+        List<Integer> notes = List.of(14, 9, 17);
+        Collections.sort(notes);
+        System.out.println(notes);
+    }
+}
+
+@@EX 29 · P5 · Les agents par ordre alphabétique
+app: AppDepassement
+signature: public List<String> etape29(List<String> noms)
+imports: java.util.ArrayList, java.util.Collections, java.util.HashMap, java.util.HashSet, java.util.List, java.util.Map, java.util.Set, java.util.TreeMap, java.util.TreeSet
+notions: H1
+>>consigne
+`noms` est une liste fixe (créée par `List.of`) de noms d'agents, tous en majuscules. Crée `tries` : une nouvelle liste, modifiable, avec les mêmes noms triés par `Collections.sort`.
+>>solution
+List<String> tries = new ArrayList<>(noms);
+Collections.sort(tries);
+>>apres
+return tries;
+>>tests
+import java.util.List
+ex "trois agents" : etape29(List.of("PETIT", "MARTIN", "DURAND")) => List.of("DURAND", "MARTIN", "PETIT")
+"déjà triés" : etape29(List.of("A", "B")) => List.of("A", "B")
+"aucun" : etape29(List.of()).isEmpty() => true
+>>indice
+Peut-on trier `noms` lui-même ? Comment obtenir une copie modifiable ? Que renvoie `Collections.sort` ?
+>>decomposition
+- `new ArrayList<>(noms)` : une copie modifiable, avec les mêmes noms.
+- `Collections.sort(tries)` trie la copie sur place ; il ne renvoie rien, on renvoie donc `tries`.
+>>erreur
+- Trier directement `noms` : la liste reçue est immuable. {MSG}
+>>erreur_code
+Collections.sort(noms);
+List<String> tries = noms;
+
+@@EX 30 · P5 · Les trois plus gros montants
+app: AppDepassement
+signature: public List<Integer> etape30(List<Integer> montants)
+notions: H1
+>>consigne
+Crée `podium` : les trois plus gros montants de la liste (moins si la liste en contient moins de trois), du plus gros au plus petit.
+>>solution
+List<Integer> copie = new ArrayList<>(montants);
+Collections.sort(copie);
+Collections.reverse(copie);
+List<Integer> podium = new ArrayList<>();
+for (int i = 0; i < copie.size() && i < 3; i++) {
+    podium.add(copie.get(i));
+}
+>>apres
+return podium;
+>>tests
+import java.util.List
+ex "cinq montants" : etape30(List.of(120, 45, 300, 80, 210)) => List.of(300, 210, 120)
+"deux montants" : etape30(List.of(5, 9)) => List.of(9, 5)
+"aucun montant" : etape30(List.of()).isEmpty() => true
+"des égalités" : etape30(List.of(7, 7, 7, 7)) => List.of(7, 7, 7)
+>>indice
+Après un tri croissant, où sont les plus gros montants ? Comment s'arrêter à trois, sans dépasser la taille de la liste ?
+>>decomposition
+- Tri croissant, puis `reverse` : les plus gros montants passent en tête.
+- `i < copie.size() && i < 3` : au plus trois tours, et jamais au-delà de la liste.
+>>erreur
+- Oublier `reverse` : après le tri croissant, les trois premiers sont les plus petits. {MSG}
+>>erreur_code
+List<Integer> copie = new ArrayList<>(montants);
+Collections.sort(copie);
+List<Integer> podium = new ArrayList<>();
+for (int i = 0; i < copie.size() && i < 3; i++) {
+    podium.add(copie.get(i));
+}
+
+@@EX 31 · P5 · La médiane des loyers
+app: AppDepassement
+signature: public double etape31(List<Integer> loyers)
+notions: H1
+>>consigne
+Crée `mediane` : la valeur du milieu de la liste une fois triée ; pour un nombre pair de loyers, la moyenne des deux valeurs du milieu. La liste n'est jamais vide.
+>>solution
+List<Integer> tries = new ArrayList<>(loyers);
+Collections.sort(tries);
+int n = tries.size();
+double mediane;
+if (n % 2 == 1) {
+    mediane = tries.get(n / 2);
+} else {
+    mediane = (tries.get(n / 2 - 1) + tries.get(n / 2)) / 2.0;
+}
+>>apres
+return mediane;
+>>tests
+import java.util.List
+ex "trois loyers" : etape31(List.of(650, 900, 720)) ~> 720.0
+ex "quatre loyers" : etape31(List.of(500, 800, 600, 700)) ~> 650.0
+"un seul loyer" : etape31(List.of(480)) ~> 480.0
+>>indice
+Pour trois éléments triés, quel indice est au milieu ? Et pour quatre, quels sont les deux indices du milieu ?
+>>decomposition
+- Pour `n` impair, le milieu est à l'indice `n / 2` (1 pour 3 éléments).
+- Pour `n` pair, ce sont les indices `n / 2 - 1` et `n / 2` (1 et 2 pour 4) ; `/ 2.0` évite la division entière.
+>>erreur
+- Prendre le milieu sans trier : l'élément du milieu de la liste d'origine n'est pas la médiane. {MSG}
+>>erreur_code
+List<Integer> tries = new ArrayList<>(loyers);
+int n = tries.size();
+double mediane;
+if (n % 2 == 1) {
+    mediane = tries.get(n / 2);
+} else {
+    mediane = (tries.get(n / 2 - 1) + tries.get(n / 2)) / 2.0;
+}
+
+@@PALIER 5 — Dépassement · B. Ses propres objets dans les collections
+>>intro
+Les collections s'appuient sur `equals` et `hashCode` : pour y ranger ses propres objets, il faut les redéfinir.
+
+@@NOTION H2 · equals et hashCode dans les collections
+fichier: CollectionsObjetsDemo
+horscours: oui
+piege: run
+>>idee
+`contains`, `remove` et `indexOf` d'une liste, et tout le fonctionnement d'un `HashSet` ou des clés d'un `HashMap`, reposent sur `equals`. Les collections « Hash » utilisent en plus `hashCode` : un nombre calculé à partir du contenu, qui sert à ranger et à retrouver vite un élément. Deux objets égaux doivent avoir le même `hashCode`, et ce nombre ne doit pas changer tant que l'objet est rangé. Pour mettre tes propres objets dans ces collections, redéfinis donc toujours `equals` et `hashCode` ensemble (série 4, Notion H2).
+>>syntaxe
+@Override
+public boolean equals(Object autre) {
+    if (autre == null || getClass() != autre.getClass()) {
+        return false;
+    }
+    return numero.equals(((Plaque) autre).numero);
+}
+
+@Override
+public int hashCode() {
+    return numero.hashCode();          // calculé sur les mêmes attributs qu'equals
+}
+>>code
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+public class CollectionsObjetsDemo {
+    public static void main(String[] args) {
+        Set<Matricule> equipe = new HashSet<>();
+        equipe.add(new Matricule("A-01"));
+        equipe.add(new Matricule("A-01"));
+        System.out.println(equipe.size() + " " + equipe.contains(new Matricule("A-01")));
+        Map<Matricule, String> noms = new HashMap<>();
+        noms.put(new Matricule("B-07"), "Ana");
+        System.out.println(noms.get(new Matricule("B-07")));
+    }
+}
+
+class Matricule {
+    private String code;
+
+    Matricule(String code) {
+        this.code = code;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        return code.equals(((Matricule) autre).code);
+    }
+
+    @Override
+    public int hashCode() {
+        return code.hashCode();
+    }
+}
+>>retenir
+- Le second `Matricule("A-01")` est reconnu comme doublon, et un objet neuf de même code retrouve la valeur rangée dans le `HashMap`.
+- `hashCode` utilise les mêmes attributs qu'`equals` : `code`, et rien d'autre.
+>>piege
+modifier un objet après l'avoir rangé dans un `HashSet` : son `hashCode` change, l'ensemble le cherche au mauvais endroit, et `contains` sur ce même objet affiche {PIEGE}.
+>>piege_code
+import java.util.HashSet;
+import java.util.Set;
+
+public class PiegeCleModifiee {
+    public static void main(String[] args) {
+        Set<Etiquette> etiquettes = new HashSet<>();
+        Etiquette e = new Etiquette("AB-123-CD");
+        etiquettes.add(e);
+        e.texte = "ZZ-999-ZZ";
+        System.out.println(etiquettes.contains(e));
+    }
+}
+
+class Etiquette {
+    String texte;
+
+    Etiquette(String texte) {
+        this.texte = texte;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        return autre instanceof Etiquette && texte.equals(((Etiquette) autre).texte);
+    }
+
+    @Override
+    public int hashCode() {
+        return texte.hashCode();
+    }
+}
+
+@@EX 32 · P5 · Des plaques sans doublon
+app: AppDepassement
+signature: public int etape32()
+fichier_classe: Plaque
+notions: H2, N6
+>>consigne
+Dans `Plaque.java`, redéfinis `equals` et `hashCode` : deux plaques sont égales si elles ont le même numéro. Dans l'étape 32, le tableau des numéros relevés est déjà créé ; range une `Plaque` par numéro relevé dans un `HashSet`, puis crée `differentes` : le nombre de plaques différentes.
+>>avant
+String[] releves = { "AB-123-CD", "ET-456-RH", "AB-123-CD", "AB-123-CD" };
+>>solution
+Set<Plaque> plaques = new HashSet<>();
+for (String numero : releves) {
+    plaques.add(new Plaque(numero));
+}
+int differentes = plaques.size();
+>>apres
+return differentes;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie6;
+
+// Ex 32 : la classe Plaque
+public class Plaque {
+
+    private String numero;
+
+    public Plaque(String numero) {
+        this.numero = numero;
+    }
+
+    public String getNumero() {
+        return numero;
+    }
+
+    // Redéfinis ici equals(Object autre) et hashCode().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie6;
+
+// Ex 32 : la classe Plaque
+public class Plaque {
+
+    private String numero;
+
+    public Plaque(String numero) {
+        this.numero = numero;
+    }
+
+    public String getNumero() {
+        return numero;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        Plaque p = (Plaque) autre;
+        return numero.equals(p.numero);
+    }
+
+    @Override
+    public int hashCode() {
+        return numero.hashCode();
+    }
+}
+>>tests
+import java.util.HashSet
+import java.util.Set
+ex "deux plaques différentes" : etape32() => 2
+"même numéro : égales, même hashCode" {
+    Plaque a = new Plaque("AB-123-CD");
+    Plaque b = new Plaque("AB-123-CD");
+    assertTrue(a.equals(b));
+    assertEquals(a.hashCode(), b.hashCode());
+}
+"un HashSet les fusionne" {
+    Set<Plaque> plaques = new HashSet<>();
+    plaques.add(new Plaque("X-1"));
+    plaques.add(new Plaque("X-1"));
+    plaques.add(new Plaque("X-2"));
+    assertEquals(2, plaques.size());
+}
+>>indice
+Quelle signature exacte pour `equals` ? Sur quel attribut calculer `hashCode`, pour que deux plaques égales aient le même ?
+>>decomposition
+- `equals(Object autre)` : `null` et les autres classes d'abord, puis la comparaison des numéros avec `equals`.
+- `hashCode()` renvoie celui du numéro : deux plaques de même numéro ont donc le même.
+- Dans l'étape, chaque `new Plaque(numero)` est un objet neuf : c'est `equals` et `hashCode` qui permettent au `HashSet` de reconnaître les doublons.
+>>erreur
+- Écrire `equals(Plaque autre)` au lieu de `equals(Object autre)` : c'est une autre méthode, que le `HashSet` n'appelle jamais ; il garde les doublons. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie6;
+
+// Ex 32 : la classe Plaque
+public class Plaque {
+
+    private String numero;
+
+    public Plaque(String numero) {
+        this.numero = numero;
+    }
+
+    public String getNumero() {
+        return numero;
+    }
+
+    public boolean equals(Plaque autre) {
+        return autre != null && numero.equals(autre.numero);
+    }
+
+    @Override
+    public int hashCode() {
+        return numero.hashCode();
+    }
+}
+
+@@EX 33 · P5 · Un rendez-vous par créneau
+app: AppDepassement
+signature: public String etape33()
+fichier_classe: Creneau
+notions: H2, N8
+>>consigne
+Dans `Creneau.java` (un jour et une heure), redéfinis `equals` et `hashCode` : deux créneaux sont égaux s'ils ont le même jour et la même heure. Dans l'étape 33, crée un `HashMap` des rendez-vous, avec le créneau lundi 9 h pour `"Martin"` et le créneau mardi 14 h pour `"Durand"`. Puis crée `qui` : le nom associé au créneau lundi 9 h, en le cherchant avec un nouvel objet `Creneau`.
+>>solution
+Map<Creneau, String> agenda = new HashMap<>();
+agenda.put(new Creneau("lundi", 9), "Martin");
+agenda.put(new Creneau("mardi", 14), "Durand");
+String qui = agenda.get(new Creneau("lundi", 9));
+>>apres
+return qui;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie6;
+
+// Ex 33 : la classe Creneau
+public class Creneau {
+
+    private String jour;
+    private int heure;
+
+    public Creneau(String jour, int heure) {
+        this.jour = jour;
+        this.heure = heure;
+    }
+
+    // Redéfinis ici equals(Object autre) et hashCode().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie6;
+
+// Ex 33 : la classe Creneau
+public class Creneau {
+
+    private String jour;
+    private int heure;
+
+    public Creneau(String jour, int heure) {
+        this.jour = jour;
+        this.heure = heure;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        Creneau c = (Creneau) autre;
+        return heure == c.heure && jour.equals(c.jour);
+    }
+
+    @Override
+    public int hashCode() {
+        return jour.hashCode() * 31 + heure;
+    }
+}
+>>tests
+import java.util.HashMap
+import java.util.Map
+ex "lundi 9 h" : etape33() => "Martin"
+"jour construit pendant l'exécution" {
+    Map<Creneau, String> agenda = new HashMap<>();
+    agenda.put(new Creneau("mardi", 14), "Durand");
+    String debut = "mar";
+    assertEquals("Durand", agenda.get(new Creneau(debut + "di", 14)));
+}
+"un créneau déjà pris est remplacé" {
+    Map<Creneau, String> agenda = new HashMap<>();
+    agenda.put(new Creneau("jeudi", 10), "Léa");
+    agenda.put(new Creneau("jeudi", 10), "Tom");
+    assertEquals(1, agenda.size());
+    assertEquals("Tom", agenda.get(new Creneau("jeudi", 10)));
+}
+>>indice
+Quels attributs comparer dans `equals`, et avec quel outil pour chacun ? Comment combiner les deux attributs dans `hashCode` ?
+>>decomposition
+- `heure == c.heure` pour l'`int`, `jour.equals(c.jour)` pour la `String`.
+- `jour.hashCode() * 31 + heure` : un nombre qui dépend des deux attributs, identique pour deux créneaux égaux.
+- `agenda.get(new Creneau("lundi", 9))` : un objet neuf, que le `HashMap` reconnaît grâce à `hashCode` puis `equals`.
+>>erreur
+- Comparer les jours avec `==` : un jour construit pendant l'exécution n'est pas le même objet que le littéral. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie6;
+
+// Ex 33 : la classe Creneau
+public class Creneau {
+
+    private String jour;
+    private int heure;
+
+    public Creneau(String jour, int heure) {
+        this.jour = jour;
+        this.heure = heure;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        Creneau c = (Creneau) autre;
+        return heure == c.heure && jour == c.jour;
+    }
+
+    @Override
+    public int hashCode() {
+        return jour.hashCode() * 31 + heure;
+    }
+}
+
+@@EX 34 · P5 · La position d'une référence
+app: AppDepassement
+signature: public int etape34(List<Reference> catalogue)
+fourni Reference
+notions: H2, N3
+>>consigne
+La classe `Reference` (fichier `Reference.java`, déjà écrit) redéfinit `equals` et `hashCode` : deux références sont égales si elles ont le même code. Crée `position` : l'indice de la référence de code `"R-204"` dans `catalogue`, ou -1 si elle n'y est pas, en utilisant la méthode `indexOf` de la liste avec un nouvel objet `Reference`.
+>>solution
+int position = catalogue.indexOf(new Reference("R-204"));
+>>apres
+return position;
+>>fourni Reference
+package fr.gouv.finances.enfip.serie6;
+
+// Ex 34 : la classe Reference (déjà écrite, à ne pas modifier)
+public class Reference {
+
+    private String code;
+
+    public Reference(String code) {
+        this.code = code;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        return code.equals(((Reference) autre).code);
+    }
+
+    @Override
+    public int hashCode() {
+        return code.hashCode();
+    }
+}
+>>tests
+import java.util.List
+ex "en troisième position" : etape34(List.of(new Reference("R-100"), new Reference("R-150"), new Reference("R-204"))) => 2
+"absente" : etape34(List.of(new Reference("R-100"))) => -1
+"en tête" : etape34(List.of(new Reference("R-204"), new Reference("R-204"))) => 0
+>>indice
+Que renvoie `indexOf` quand l'élément est absent ? Sur quelle méthode s'appuie-t-elle pour reconnaître la référence ?
+>>decomposition
+- `catalogue.indexOf(objet)` renvoie l'indice du premier élément égal à l'objet (au sens d'`equals`), ou -1.
+- `new Reference("R-204")` est un objet neuf : sans `equals` redéfini, `indexOf` ne le trouverait jamais.
+>>erreur
+- Chercher avec `==` dans une boucle : l'objet neuf n'est aucun des objets du catalogue. {MSG}
+>>erreur_code
+Reference cherchee = new Reference("R-204");
+int position = -1;
+for (int i = 0; i < catalogue.size(); i++) {
+    if (position == -1 && catalogue.get(i) == cherchee) {
+        position = i;
+    }
+}
+
+@@PALIER 5 — Dépassement · C. Les collections triées
+>>intro
+`TreeSet` et `TreeMap` gardent leurs éléments, ou leurs clés, toujours triés.
+
+@@NOTION H3 · Les collections triées : TreeSet et TreeMap
+fichier: CollectionsTrieesDemo
+horscours: oui
+piege: run
+>>idee
+`TreeSet` est un ensemble qui garde ses éléments triés, et `TreeMap` un tableau associatif qui garde ses clés triées, dans l'ordre naturel (nombres croissants, chaînes par code de caractère). Ils s'utilisent exactement comme `HashSet` et `HashMap`, avec les mêmes méthodes, mais le for-each et l'affichage suivent l'ordre. `TreeSet` offre aussi `first()` et `last()`, `TreeMap` `firstKey()` et `lastKey()`. On peut en créer un à partir d'une autre collection : `new TreeMap<>(depenses)`.
+>>syntaxe
+Set<Integer> codes = new TreeSet<>();             // toujours trié
+Map<String, Integer> postes = new TreeMap<>();    // clés toujours triées
+Map<String, Integer> trie = new TreeMap<>(autreMap);
+>>code
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+public class CollectionsTrieesDemo {
+    public static void main(String[] args) {
+        TreeSet<Integer> departements = new TreeSet<>();
+        departements.add(75);
+        departements.add(13);
+        departements.add(31);
+        departements.add(13);
+        System.out.println(departements + " " + departements.first() + " " + departements.last());
+        Map<String, Integer> agents = new TreeMap<>();
+        agents.put("Versailles", 120);
+        agents.put("Albi", 35);
+        agents.put("Toulouse", 210);
+        System.out.println(agents);
+    }
+}
+>>retenir
+- `13` ajouté deux fois n'apparaît qu'une fois : un `TreeSet` reste un ensemble, sans doublon.
+- Pour utiliser `first()` et `last()`, la variable doit être déclarée `TreeSet` : le type `Set` ne les connaît pas.
+>>piege
+attendre l'ordre alphabétique du dictionnaire : un `TreeSet` de `"Évry"`, `"albi"` et `"Brest"` suit les codes des caractères, et s'affiche {PIEGE}.
+>>piege_code
+import java.util.Set;
+import java.util.TreeSet;
+
+public class PiegeOrdre {
+    public static void main(String[] args) {
+        Set<String> villes = new TreeSet<>();
+        villes.add("Évry");
+        villes.add("albi");
+        villes.add("Brest");
+        System.out.println(villes);
+    }
+}
+
+@@EX 35 · P5 · Les codes postaux du secteur
+app: AppDepassement
+signature: public String etape35(String[] codes)
+notions: H3
+>>consigne
+`codes` contient les codes postaux des dossiers du jour, avec des répétitions. Crée `liste` : l'affichage d'un `TreeSet` de ces codes, c'est-à-dire les codes différents, triés, entre crochets (`[31000, 31200, 31400]`).
+>>solution
+Set<String> tries = new TreeSet<>();
+for (String code : codes) {
+    tries.add(code);
+}
+String liste = tries.toString();
+>>apres
+return liste;
+>>tests
+ex "trois codes différents" : etape35(new String[] { "31400", "31000", "31400", "31200" }) => "[31000, 31200, 31400]"
+"un seul code" : etape35(new String[] { "81000", "81000" }) => "[81000]"
+"aucun dossier" : etape35(new String[0]) => "[]"
+"dans l'ordre, quel que soit l'ordre d'arrivée" : etape35(new String[] { "75015", "13001", "33000", "06000" }) => "[06000, 13001, 33000, 75015]"
+>>indice
+Quelle collection élimine les doublons et trie en même temps ? Que donne son `toString()` ?
+>>decomposition
+- `new TreeSet<>()` : un ensemble (pas de doublon), toujours trié.
+- `tries.toString()` : les éléments dans l'ordre, entre crochets, séparés par une virgule et une espace.
+- Les codes sont des `String` de même longueur : l'ordre des caractères est aussi l'ordre numérique.
+>>erreur
+- Utiliser un `HashSet` : les doublons disparaissent, mais l'ordre de l'affichage n'est pas celui du tri. {MSG}
+>>erreur_code
+Set<String> tries = new HashSet<>();
+for (String code : codes) {
+    tries.add(code);
+}
+String liste = tries.toString();
+
+@@EX 36 · P5 · Le relevé des dépenses, poste par poste
+app: AppDepassement
+signature: public String etape36(Map<String, Integer> depenses)
+notions: H3, N10
+>>consigne
+`depenses` associe chaque poste de dépense à son montant, dans un ordre quelconque. Crée `releve` : les lignes `poste : montant`, dans l'ordre des postes (celui d'un `TreeMap`), séparées par `" ; "`.
+>>solution
+Map<String, Integer> tries = new TreeMap<>(depenses);
+String releve = "";
+for (Map.Entry<String, Integer> paire : tries.entrySet()) {
+    if (!releve.isEmpty()) {
+        releve = releve + " ; ";
+    }
+    releve = releve + paire.getKey() + " : " + paire.getValue();
+}
+>>apres
+return releve;
+>>tests
+import java.util.HashMap
+import java.util.Map
+ex "trois postes" : etape36(new HashMap<>(Map.of("loyer", 650, "assurance", 30, "transport", 75))) => "assurance : 30 ; loyer : 650 ; transport : 75"
+"un seul poste" : etape36(new HashMap<>(Map.of("loyer", 650))) => "loyer : 650"
+"aucun poste" : etape36(new HashMap<String, Integer>()) => ""
+"un accent passe après z" : etape36(new HashMap<>(Map.of("énergie", 80, "loyer", 650))) => "loyer : 650 ; énergie : 80"
+>>indice
+Comment obtenir les mêmes paires avec les clés triées ? Comment éviter un `" ; "` en trop au début ?
+>>decomposition
+- `new TreeMap<>(depenses)` : les mêmes paires, clés triées.
+- Le séparateur n'est ajouté que si le relevé contient déjà quelque chose (`!releve.isEmpty()`).
+- `énergie` passe après `loyer` : `é` vient après toutes les lettres sans accent.
+>>erreur
+- Parcourir `depenses` directement : l'ordre d'un tableau associatif quelconque n'est pas celui des postes. {MSG}
+>>erreur_code
+String releve = "";
+for (Map.Entry<String, Integer> paire : depenses.entrySet()) {
+    if (!releve.isEmpty()) {
+        releve = releve + " ; ";
+    }
+    releve = releve + paire.getKey() + " : " + paire.getValue();
+}
+
+@@PALIER 5 — Dépassement · D. Mini-projets
+>>intro
+Quatre mini-projets qui réunissent listes, ensembles, tableaux associatifs et couches.
+
+@@EX 37 · P5 · Mini-projet : l'index des mots
+app: AppDepassement
+signature: public String etape37(String texte)
+notions: H3, N9
+>>consigne
+Crée `index` : pour chaque mot de `texte` (des mots séparés par une espace, jamais vide), mis en minuscules, le nombre de fois où il apparaît, sous la forme qu'affiche un `TreeMap` : `{avis=2, de=1, taxe=1}`.
+>>solution
+Map<String, Integer> compte = new TreeMap<>();
+for (String mot : texte.toLowerCase().split(" ")) {
+    Integer deja = compte.get(mot);
+    if (deja == null) {
+        compte.put(mot, 1);
+    } else {
+        compte.put(mot, deja + 1);
+    }
+}
+String index = compte.toString();
+>>apres
+return index;
+>>tests
+ex "un avis de taxe" : etape37("Avis de taxe avis") => "{avis=2, de=1, taxe=1}"
+"un seul mot" : etape37("impôt") => "{impôt=1}"
+"majuscules et minuscules" : etape37("TVA tva Tva") => "{tva=3}"
+>>rappel
+Découper une chaîne avec `split` (série 3, Notion H2) : `texte.split(" ")` renvoie le tableau des morceaux séparés par une espace. Exemple d'une autre forme :
+
+```java
+String[] champs = "DURAND;1250;oui".split(";");   // 3 champs
+```
+>>indice
+Dans quel ordre : passer en minuscules, puis découper, ou l'inverse ? Comment compter avec un tableau associatif, et lequel affiche les mots triés ?
+>>decomposition
+- `texte.toLowerCase().split(" ")` : le texte en minuscules, découpé en mots.
+- Le comptage habituel (Ex 13) : `get` donne le compte actuel ou `null`, puis `put` range le nouveau compte.
+- Un `TreeMap` affiche ses paires triées par clé, sous la forme `{cle=valeur, cle=valeur}`.
+>>erreur
+- Oublier de passer en minuscules : `Avis` et `avis` sont deux clés différentes. {MSG}
+>>erreur_code
+Map<String, Integer> compte = new TreeMap<>();
+for (String mot : texte.split(" ")) {
+    Integer deja = compte.get(mot);
+    if (deja == null) {
+        compte.put(mot, 1);
+    } else {
+        compte.put(mot, deja + 1);
+    }
+}
+String index = compte.toString();
+
+@@EX 38 · P5 · Mini-projet : le planning des rendez-vous
+app: AppDepassement
+signature: public String etape38(String[] demandes)
+notions: H3, N8
+>>consigne
+Chaque demande de rendez-vous s'écrit `"9:Martin"` : l'heure, deux-points, puis le nom. Les demandes sont servies dans l'ordre d'arrivée : si l'heure est déjà prise, la demande est refusée. Crée `planning` : le planning sous la forme qu'affiche un `TreeMap` de l'heure (`Integer`) vers le nom, `" ; "`, le nombre de refus, puis `" refus"`. Par exemple : `{9=Martin, 14=Durand} ; 1 refus`.
+>>solution
+Map<Integer, String> rendezVous = new TreeMap<>();
+int refus = 0;
+for (String demande : demandes) {
+    int position = demande.indexOf(':');
+    Integer heure = Integer.valueOf(demande.substring(0, position));
+    String nom = demande.substring(position + 1);
+    if (rendezVous.get(heure) == null) {
+        rendezVous.put(heure, nom);
+    } else {
+        refus++;
+    }
+}
+String planning = rendezVous + " ; " + refus + " refus";
+>>apres
+return planning;
+>>tests
+ex "un créneau demandé deux fois" : etape38(new String[] { "14:Durand", "9:Martin", "9:Petit" }) => "{9=Martin, 14=Durand} ; 1 refus"
+"aucun conflit" : etape38(new String[] { "11:Léa", "8:Tom" }) => "{8=Tom, 11=Léa} ; 0 refus"
+"aucune demande" : etape38(new String[0]) => "{} ; 0 refus"
+>>indice
+Pourquoi la clé doit-elle être un `Integer`, et non le texte `"9"`, pour que 9 passe avant 14 ? Comment savoir qu'une heure est déjà prise, sans la remplacer ?
+>>decomposition
+- La clé est l'heure convertie en `Integer` : le `TreeMap` trie alors les nombres (9 avant 14), et non les textes (`"14"` avant `"9"`).
+- `rendezVous.get(heure) == null` : l'heure est libre ; sinon on compte un refus, sans `put`, qui remplacerait le premier demandeur.
+>>erreur
+- Ranger chaque demande avec `put`, sans vérifier : le second demandeur remplace le premier, et aucun refus n'est compté. {MSG}
+>>erreur_code
+Map<Integer, String> rendezVous = new TreeMap<>();
+int refus = 0;
+for (String demande : demandes) {
+    int position = demande.indexOf(':');
+    Integer heure = Integer.valueOf(demande.substring(0, position));
+    String nom = demande.substring(position + 1);
+    rendezVous.put(heure, nom);
+}
+String planning = rendezVous + " ; " + refus + " refus";
+
+@@EX 39 · P5 · Mini-projet : la déclaration en couches
+app: AppDepassement
+signature: public String etape39()
+fichier_classe: declaration/service/DeclarationService
+imports: fr.gouv.finances.enfip.serie6.declaration.service.DeclarationService
+notions: N11, H3, N10
+>>consigne
+Dans `declaration/`, la couche `metier` (`Revenu.java` : une catégorie et un montant) et la couche `dao` (`RevenuDao.java`, dont `revenusDe(String foyer)` renvoie la liste des revenus déclarés par un foyer) sont déjà écrites. Dans la couche service, complète `service/DeclarationService.java` : `totalParCategorie(String foyer)` renvoie un `TreeMap` qui associe chaque catégorie au total des montants de cette catégorie, pour ce foyer. Dans l'étape 39 (la présentation), crée `affichage` : le résultat du service pour le foyer `"F1"`, sous forme de texte.
+>>solution
+DeclarationService service = new DeclarationService();
+String affichage = service.totalParCategorie("F1").toString();
+>>apres
+return affichage;
+>>fourni declaration/metier/Revenu
+package fr.gouv.finances.enfip.serie6.declaration.metier;
+
+// Ex 39 : couche metier (déjà écrite, à ne pas modifier)
+public class Revenu {
+
+    private String categorie;
+    private int montant;
+
+    public Revenu(String categorie, int montant) {
+        this.categorie = categorie;
+        this.montant = montant;
+    }
+
+    public String getCategorie() {
+        return categorie;
+    }
+
+    public int getMontant() {
+        return montant;
+    }
+}
+>>fourni declaration/dao/RevenuDao
+package fr.gouv.finances.enfip.serie6.declaration.dao;
+
+import java.util.List;
+
+import fr.gouv.finances.enfip.serie6.declaration.metier.Revenu;
+
+// Ex 39 : couche dao (déjà écrite, à ne pas modifier)
+public class RevenuDao {
+
+    public List<Revenu> revenusDe(String foyer) {
+        if (foyer.equals("F1")) {
+            return List.of(new Revenu("salaires", 24000), new Revenu("fonciers", 3600),
+                    new Revenu("salaires", 18000), new Revenu("capitaux", 450));
+        }
+        return List.of();
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie6.declaration.service;
+
+import java.util.Map;
+import java.util.TreeMap;
+
+import fr.gouv.finances.enfip.serie6.declaration.dao.RevenuDao;
+import fr.gouv.finances.enfip.serie6.declaration.metier.Revenu;
+
+// Ex 39 : couche service
+public class DeclarationService {
+
+    private RevenuDao dao = new RevenuDao();
+
+    public Map<String, Integer> totalParCategorie(String foyer) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie6.declaration.service;
+
+import java.util.Map;
+import java.util.TreeMap;
+
+import fr.gouv.finances.enfip.serie6.declaration.dao.RevenuDao;
+import fr.gouv.finances.enfip.serie6.declaration.metier.Revenu;
+
+// Ex 39 : couche service
+public class DeclarationService {
+
+    private RevenuDao dao = new RevenuDao();
+
+    public Map<String, Integer> totalParCategorie(String foyer) {
+        // Votre code ici
+        Map<String, Integer> totaux = new TreeMap<>();
+        for (Revenu revenu : dao.revenusDe(foyer)) {
+            Integer deja = totaux.get(revenu.getCategorie());
+            if (deja == null) {
+                totaux.put(revenu.getCategorie(), revenu.getMontant());
+            } else {
+                totaux.put(revenu.getCategorie(), deja + revenu.getMontant());
+            }
+        }
+        return totaux;
+        // Fin de votre code
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie6.declaration.service.DeclarationService
+ex "le foyer F1" : etape39() => "{capitaux=450, fonciers=3600, salaires=42000}"
+"un foyer sans revenu" : new DeclarationService().totalParCategorie("F9").isEmpty() => true
+"les salaires de F1" : new DeclarationService().totalParCategorie("F1").get("salaires") => 42000
+>>indice
+Où se trouve la règle de calcul : dans la présentation, le service ou le dao ? Comment additionner, catégorie par catégorie, avec un tableau associatif ?
+>>decomposition
+- Le service demande les revenus au dao, puis applique la règle : l'addition par catégorie.
+- Même schéma que le comptage : `get` donne le total actuel de la catégorie, ou `null` ; `put` range le nouveau total.
+- Le `TreeMap` donne les catégories dans l'ordre ; la présentation se contente d'afficher.
+>>erreur
+- Ranger chaque montant sans l'ajouter au total déjà présent : le second salaire remplace le premier. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie6.declaration.service;
+
+import java.util.Map;
+import java.util.TreeMap;
+
+import fr.gouv.finances.enfip.serie6.declaration.dao.RevenuDao;
+import fr.gouv.finances.enfip.serie6.declaration.metier.Revenu;
+
+// Ex 39 : couche service
+public class DeclarationService {
+
+    private RevenuDao dao = new RevenuDao();
+
+    public Map<String, Integer> totalParCategorie(String foyer) {
+        // Votre code ici
+        Map<String, Integer> totaux = new TreeMap<>();
+        for (Revenu revenu : dao.revenusDe(foyer)) {
+            totaux.put(revenu.getCategorie(), revenu.getMontant());
+        }
+        return totaux;
+        // Fin de votre code
+    }
+}
+
+@@EX 40 · P5 · Mini-projet : le registre des véhicules
+app: AppDepassement
+signature: public String etape40(String[] cartesGrises)
+notions: H3, N2, N8
+>>consigne
+Chaque carte grise s'écrit `"DURAND:AB-123-CD"` : le propriétaire, deux-points, puis l'immatriculation. Crée `registre` : un `TreeMap` qui associe chaque propriétaire à la liste de ses immatriculations, dans l'ordre des cartes grises, puis son affichage sous forme de texte, par exemple `{DURAND=[AB-123-CD, ET-456-RH], PETIT=[YU-789-AN]}`.
+>>solution
+Map<String, List<String>> parProprietaire = new TreeMap<>();
+for (String carte : cartesGrises) {
+    int position = carte.indexOf(':');
+    String proprietaire = carte.substring(0, position);
+    String plaque = carte.substring(position + 1);
+    List<String> plaques = parProprietaire.get(proprietaire);
+    if (plaques == null) {
+        plaques = new ArrayList<>();
+        parProprietaire.put(proprietaire, plaques);
+    }
+    plaques.add(plaque);
+}
+String registre = parProprietaire.toString();
+>>apres
+return registre;
+>>tests
+ex "deux propriétaires" : etape40(new String[] { "PETIT:YU-789-AN", "DURAND:AB-123-CD", "DURAND:ET-456-RH" }) => "{DURAND=[AB-123-CD, ET-456-RH], PETIT=[YU-789-AN]}"
+"un seul véhicule" : etape40(new String[] { "MARTIN:GH-111-JK" }) => "{MARTIN=[GH-111-JK]}"
+"aucune carte grise" : etape40(new String[0]) => "{}"
+>>indice
+Quel est le type des valeurs du tableau associatif ? Que faire la première fois qu'un propriétaire apparaît ? Faut-il un `put` à chaque nouvelle immatriculation ?
+>>decomposition
+- `Map<String, List<String>>` : chaque valeur est une liste, celle des immatriculations du propriétaire.
+- Au premier passage d'un propriétaire, `get` renvoie `null` : on crée sa liste, et on la range avec `put`.
+- Ensuite, `plaques.add(plaque)` ajoute à la liste rangée dans le tableau : c'est le même objet, inutile de refaire `put`.
+>>erreur
+- Créer une nouvelle liste à chaque carte grise : chaque `put` remplace la liste précédente, et un propriétaire ne garde que son dernier véhicule. {MSG}
+>>erreur_code
+Map<String, List<String>> parProprietaire = new TreeMap<>();
+for (String carte : cartesGrises) {
+    int position = carte.indexOf(':');
+    String proprietaire = carte.substring(0, position);
+    String plaque = carte.substring(position + 1);
+    List<String> plaques = new ArrayList<>();
+    plaques.add(plaque);
+    parProprietaire.put(proprietaire, plaques);
+}
+String registre = parProprietaire.toString();

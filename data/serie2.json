@@ -1,0 +1,2593 @@
+{
+ "items": [
+  {
+   "kind": "exercice",
+   "id": "ex01",
+   "num": 1,
+   "titre": "La remise de quantité",
+   "palier": "p1",
+   "notions": "rappel",
+   "consigne": "Crée une variable `total` : le prix unitaire multiplié par la quantité, avec une remise de 10 % (multiplier encore par 0.9) à partir de 10 articles, en une seule instruction.",
+   "rappel": "L'opérateur ternaire (série 1, Notion N10) choisit une valeur parmi deux : `condition ? valeurSiVrai : valeurSiFaux`. Exemple d'une autre forme, au milieu d'un calcul :\n\n```java\nint places = 40 + (salleAgrandie ? 20 : 0);\n```",
+   "indice": "Quelle est la condition de la remise ? Quelles sont les deux valeurs possibles de `total` ?",
+   "decomposition": "- `quantite >= 10` : « à partir de 10 articles » inclut 10.\n- `? prixUnitaire * quantite * 0.9` : le total avec la remise.\n- `: prixUnitaire * quantite` : le total sans remise.",
+   "erreur": "- Écrire `quantite > 10` : 10 articles n'auraient pas la remise. → Le test « 10 articles à 2 € » échoue : attendu : 18.0, obtenu : 20.0",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppRappels",
+   "methode": "etape1",
+   "signature": "public double etape1(double prixUnitaire, int quantite)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public double etape1(double prixUnitaire, int quantite) {\n        // Votre code ici\n\n        // Fin de votre code\n        return total;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public double etape1(double prixUnitaire, int quantite) {\n        // Votre code ici\n        double total = quantite >= 10 ? prixUnitaire * quantite * 0.9 : prixUnitaire * quantite;\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public double etape1(double prixUnitaire, int quantite) {\n        // Votre code ici\n        double total = quantite > 10 ? prixUnitaire * quantite * 0.9 : prixUnitaire * quantite;\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"5 articles à 2 €\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(10.0, app.etape1(2.0, 5), 1e-9);\n        });\n        test(\"10 articles à 2 €\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(18.0, app.etape1(2.0, 10), 1e-9);\n        });\n        test(\"aucun article\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(0.0, app.etape1(1.5, 0), 1e-9);\n        });\n        test(\"20 articles à 3 €\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(54.0, app.etape1(3.0, 20), 1e-9);\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "5 articles à 2 €",
+    "10 articles à 2 €",
+    "aucun article",
+    "20 articles à 3 €"
+   ],
+   "exemples": [
+    {
+     "nom": "5 articles à 2 €",
+     "appel": "etape1(2.0, 5)",
+     "resultat": "10.0"
+    },
+    {
+     "nom": "10 articles à 2 €",
+     "appel": "etape1(2.0, 10)",
+     "resultat": "18.0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex02",
+   "num": 2,
+   "titre": "L'écart entre le premier et le dernier relevé",
+   "palier": "p1",
+   "notions": "rappel",
+   "consigne": "Le tableau `releves` contient des relevés de compteur, du plus ancien au plus récent (au moins un). Crée une variable `ecart` : le dernier relevé moins le premier.",
+   "rappel": "Un tableau (série 1, Notion N5) : `t[0]` est le premier élément, `t.length` la taille, et les indices vont de 0 à `t.length - 1`. Exemple d'une autre forme :\n\n```java\nString[] mois = {\"janvier\", \"février\", \"mars\"};\nString deuxieme = mois[1];\nint nombreDeMois = mois.length;\n```",
+   "indice": "Quel est l'indice du premier élément ? Et celui du dernier, écrit avec la taille du tableau ?",
+   "decomposition": "- `releves[releves.length - 1]` : le dernier relevé.\n- `releves[0]` : le premier.\n- Avec un seul relevé, c'est la même case : l'écart vaut 0.",
+   "erreur": "- Écrire `releves[releves.length]` : → Le test « trois relevés » échoue : Exception ArrayIndexOutOfBoundsException : case de tableau inexistante (les indices vont de 0 à length - 1) — message : « Index 3 out of bounds for length 3 » — dans AppRappels.etape2() (ligne 5)",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppRappels",
+   "methode": "etape2",
+   "signature": "public int etape2(int[] releves)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public int etape2(int[] releves) {\n        // Votre code ici\n\n        // Fin de votre code\n        return ecart;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public int etape2(int[] releves) {\n        // Votre code ici\n        int ecart = releves[releves.length - 1] - releves[0];\n        // Fin de votre code\n        return ecart;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public int etape2(int[] releves) {\n        // Votre code ici\n        int ecart = releves[releves.length] - releves[0];\n        // Fin de votre code\n        return ecart;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois relevés\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(51, app.etape2(new int[] {100, 130, 151}));\n        });\n        test(\"un seul relevé\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(0, app.etape2(new int[] {42}));\n        });\n        test(\"compteur qui a baissé\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(-5, app.etape2(new int[] {10, 5}));\n        });\n        test(\"quatre relevés\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(7, app.etape2(new int[] {0, 0, 0, 7}));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois relevés",
+    "un seul relevé",
+    "compteur qui a baissé",
+    "quatre relevés"
+   ],
+   "exemples": [
+    {
+     "nom": "trois relevés",
+     "appel": "etape2(new int[] {100, 130, 151})",
+     "resultat": "51"
+    },
+    {
+     "nom": "un seul relevé",
+     "appel": "etape2(new int[] {42})",
+     "resultat": "0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N1",
+   "code_notion": "N1",
+   "titre": "L'instruction if",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "L'instruction `if` exécute un bloc d'instructions seulement si une condition (une expression booléenne) est vraie. Le bloc est délimité par des accolades. Si la condition est fausse, le bloc est sauté, et l'exécution continue après l'accolade fermante.",
+   "syntaxe": "if (condition) {\n    // exécuté seulement si la condition est vraie\n}",
+   "exemple": "public class IfDemo {\n    public static void main(String[] args) {\n        int temperature = 31;\n        String conseil = \"rien à signaler\";\n        if (temperature >= 30) {\n            conseil = \"plan canicule\";\n        }\n        System.out.println(conseil);\n        if (temperature < 0) {\n            System.out.println(\"risque de gel\");\n        }\n        System.out.println(\"fin du bulletin\");\n    }\n}",
+   "exemple_classe": "IfDemo",
+   "retenir": "- Une variable modifiée dans le bloc garde sa nouvelle valeur après le `if`.\n- Sans accolades, seule la première instruction dépend du `if` (le cours en montre un exemple dans `DemoOperateursLogiques`) : mets toujours les accolades.",
+   "piege": "un `;` juste après la parenthèse : `if (temperature >= 30); { conseil = \"plan canicule\"; }` compile, mais le `;` termine le `if`, et le bloc s'exécute toujours. Avec 20 degrés, le programme affiche quand même ce que montre le bouton « Essayer le piège ».",
+   "piege_code": "public class PiegeIf {\n    public static void main(String[] args) {\n        int temperature = 20;\n        String conseil = \"rien à signaler\";\n        if (temperature >= 30); {\n            conseil = \"plan canicule\";\n        }\n        System.out.println(conseil);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex03",
+   "num": 3,
+   "titre": "Les frais des petits montants",
+   "palier": "p2",
+   "notions": "N1",
+   "consigne": "Crée une variable `total` égale au montant ; puis, seulement si le montant est inférieur à 50 €, ajoute-lui 2,50 € de frais de traitement.",
+   "rappel": "Les opérateurs d'affectation combinés (série 1, Notion N7) modifient une variable à partir de sa propre valeur : `a += 5;` équivaut à `a = a + 5;`, et de même pour `-=`, `*=`, `/=` et `%=`. Exemple d'une autre forme :\n\n```java\nint stock = 40;\nstock -= 15;   // stock vaut 25\n```",
+   "indice": "Quelle valeur `total` a-t-il au départ ? Dans quel cas faut-il la modifier, et de combien ?",
+   "decomposition": "- `double total = montant;` : par défaut, pas de frais.\n- `if (montant < 50)` : « inférieur à 50 » exclut 50.\n- `total += 2.5;` : exécuté seulement quand la condition est vraie.",
+   "erreur": "- Mettre un `;` après la parenthèse : `if (montant < 50); { total += 2.5; }` ajoute les frais à tous les montants. → Le test « 50 € tout juste » échoue : attendu : 50.0, obtenu : 52.5",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape3",
+   "signature": "public double etape3(double montant)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape3(double montant) {\n        // Votre code ici\n\n        // Fin de votre code\n        return total;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape3(double montant) {\n        // Votre code ici\n        double total = montant;\n        if (montant < 50) {\n            total += 2.5;\n        }\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape3(double montant) {\n        // Votre code ici\n        double total = montant;\n        if (montant < 50); {\n            total += 2.5;\n        }\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"30 €\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(32.5, app.etape3(30.0), 1e-9);\n        });\n        test(\"50 € tout juste\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(50.0, app.etape3(50.0), 1e-9);\n        });\n        test(\"montant nul\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(2.5, app.etape3(0.0), 1e-9);\n        });\n        test(\"120 €\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(120.0, app.etape3(120.0), 1e-9);\n        });\n        test(\"49,99 €\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(52.49, app.etape3(49.99), 1e-9);\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "30 €",
+    "50 € tout juste",
+    "montant nul",
+    "120 €",
+    "49,99 €"
+   ],
+   "exemples": [
+    {
+     "nom": "30 €",
+     "appel": "etape3(30.0)",
+     "resultat": "32.5"
+    },
+    {
+     "nom": "50 € tout juste",
+     "appel": "etape3(50.0)",
+     "resultat": "50.0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N2",
+   "code_notion": "N2",
+   "titre": "if avec else",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "Le mot-clé `else` ajoute un second bloc, exécuté quand la condition est fausse : exactement un des deux blocs s'exécute. On l'utilise quand chaque cas demande ses propres instructions (là où l'opérateur ternaire ne fait que choisir une valeur).",
+   "syntaxe": "if (condition) {\n    // si la condition est vraie\n} else {\n    // si elle est fausse\n}",
+   "exemple": "public class IfElseDemo {\n    public static void main(String[] args) {\n        int solde = 80;\n        int retrait = 100;\n        if (retrait <= solde) {\n            solde -= retrait;\n            System.out.println(\"billets délivrés\");\n        } else {\n            System.out.println(\"solde insuffisant\");\n        }\n        System.out.println(\"solde : \" + solde);\n    }\n}",
+   "exemple_classe": "IfElseDemo",
+   "retenir": "- Une variable déclarée avant le `if` et affectée dans les deux blocs a toujours une valeur après.\n- Une variable déclarée à l'intérieur d'un bloc n'existe plus après son accolade fermante.",
+   "piege": "déclarer la variable dans les blocs puis l'utiliser après : `if (ok) { String message = \"oui\"; } else { String message = \"non\"; } System.out.println(message);` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeBloc {\n    public static void main(String[] args) {\n        boolean ok = true;\n        if (ok) {\n            String message = \"oui\";\n        } else {\n            String message = \"non\";\n        }\n        System.out.println(message);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex04",
+   "num": 4,
+   "titre": "La prime d'ancienneté",
+   "palier": "p2",
+   "notions": "N2",
+   "consigne": "Crée une variable `prime` : si l'ancienneté est d'au moins 5 ans, la prime vaut 10 % du salaire ; sinon, elle vaut 150 €. Utilise `if` et `else`.",
+   "rappel": "",
+   "indice": "Où déclarer `prime` pour qu'elle existe encore à la ligne du `return` ? Que vaut-elle dans chacun des deux cas ?",
+   "decomposition": "- `double prime;` : déclarée avant le `if`, sans valeur ; chaque branche lui en donne une.\n- `if (anciennete >= 5)` : « au moins 5 ans » inclut 5.\n- `prime = salaire * 0.1;` : 10 % du salaire.\n- `else { prime = 150; }` : la prime fixe.",
+   "erreur": "- Déclarer `prime` dans chaque bloc : `if (anciennete >= 5) { double prime = salaire * 0.1; } else { double prime = 150; }`. Les deux variables disparaissent à leur accolade fermante, et le `return` ne trouve plus rien. → javac refuse : « cannot find symbol »",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape4",
+   "signature": "public double etape4(double salaire, int anciennete)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape4(double salaire, int anciennete) {\n        // Votre code ici\n\n        // Fin de votre code\n        return prime;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape4(double salaire, int anciennete) {\n        // Votre code ici\n        double prime;\n        if (anciennete >= 5) {\n            prime = salaire * 0.1;\n        } else {\n            prime = 150;\n        }\n        // Fin de votre code\n        return prime;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape4(double salaire, int anciennete) {\n        // Votre code ici\n        if (anciennete >= 5) {\n            double prime = salaire * 0.1;\n        } else {\n            double prime = 150;\n        }\n        // Fin de votre code\n        return prime;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"5 ans, 2 000 €\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(200.0, app.etape4(2000.0, 5), 1e-9);\n        });\n        test(\"4 ans, 2 000 €\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(150.0, app.etape4(2000.0, 4), 1e-9);\n        });\n        test(\"12 ans, 3 500 €\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(350.0, app.etape4(3500.0, 12), 1e-9);\n        });\n        test(\"nouvel agent\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(150.0, app.etape4(1000.0, 0), 1e-9);\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "5 ans, 2 000 €",
+    "4 ans, 2 000 €",
+    "12 ans, 3 500 €",
+    "nouvel agent"
+   ],
+   "exemples": [
+    {
+     "nom": "5 ans, 2 000 €",
+     "appel": "etape4(2000.0, 5)",
+     "resultat": "200.0"
+    },
+    {
+     "nom": "4 ans, 2 000 €",
+     "appel": "etape4(2000.0, 4)",
+     "resultat": "150.0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N3",
+   "code_notion": "N3",
+   "titre": "Les conditions imbriquées avec else if",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "Pour choisir entre plus de deux cas, on enchaîne des `else if` : Java teste les conditions dans l'ordre, exécute le bloc de la première condition vraie, et ignore toutes les suivantes ; le `else` final traite tous les autres cas. L'ordre des conditions compte donc.",
+   "syntaxe": "if (condition1) {\n    // cas 1\n} else if (condition2) {\n    // cas 2 (condition1 était fausse)\n} else {\n    // tous les autres cas\n}",
+   "exemple": "public class ElseIfDemo {\n    public static void main(String[] args) {\n        int vent = 75;\n        String alerte;\n        if (vent >= 100) {\n            alerte = \"rouge\";\n        } else if (vent >= 70) {\n            alerte = \"orange\";\n        } else if (vent >= 50) {\n            alerte = \"jaune\";\n        } else {\n            alerte = \"aucune\";\n        }\n        System.out.println(alerte);\n    }\n}",
+   "exemple_classe": "ElseIfDemo",
+   "retenir": "- Avec 75, la condition `vent >= 50` est vraie aussi, mais elle n'est jamais testée : la première condition vraie gagne.\n- Si on testait `vent >= 50` en premier, tous les vents forts seraient « jaune » : on teste du plus restrictif au plus large.",
+   "piege": "oublier le `else` final : si aucune condition n'est vraie, la variable n'a pas de valeur, et `System.out.println(alerte);` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeElse {\n    public static void main(String[] args) {\n        int vent = 10;\n        String alerte;\n        if (vent >= 100) {\n            alerte = \"rouge\";\n        } else if (vent >= 50) {\n            alerte = \"jaune\";\n        }\n        System.out.println(alerte);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex05",
+   "num": 5,
+   "titre": "La saison d'un mois",
+   "palier": "p2",
+   "notions": "N3",
+   "consigne": "Crée une variable `saison` : `\"hiver\"` pour décembre, janvier et février (12, 1 et 2), `\"printemps\"` de mars à mai, `\"été\"` de juin à août, `\"automne\"` de septembre à novembre, et `\"inconnu\"` pour tout autre nombre.",
+   "rappel": "",
+   "indice": "Combien de cas y a-t-il en tout ? Pour l'hiver, les trois mois ne se suivent pas dans les nombres : comment les relier ?",
+   "decomposition": "- `mois == 12 || mois == 1 || mois == 2` : l'hiver, trois valeurs reliées par `||`.\n- `mois >= 3 && mois <= 5` : un intervalle, bornes comprises (de même pour l'été et l'automne).\n- `else { saison = \"inconnu\"; }` : 0, 13, -5 et tous les autres nombres.",
+   "erreur": "- Oublier le `else` final : pour 13, aucune branche ne donne de valeur à `saison`. → javac refuse : « variable saison might not have been initialized »",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape5",
+   "signature": "public String etape5(int mois)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape5(int mois) {\n        // Votre code ici\n\n        // Fin de votre code\n        return saison;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape5(int mois) {\n        // Votre code ici\n        String saison;\n        if (mois == 12 || mois == 1 || mois == 2) {\n            saison = \"hiver\";\n        } else if (mois >= 3 && mois <= 5) {\n            saison = \"printemps\";\n        } else if (mois >= 6 && mois <= 8) {\n            saison = \"été\";\n        } else if (mois >= 9 && mois <= 11) {\n            saison = \"automne\";\n        } else {\n            saison = \"inconnu\";\n        }\n        // Fin de votre code\n        return saison;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape5(int mois) {\n        // Votre code ici\n        String saison;\n        if (mois == 12 || mois == 1 || mois == 2) {\n            saison = \"hiver\";\n        } else if (mois >= 3 && mois <= 5) {\n            saison = \"printemps\";\n        } else if (mois >= 6 && mois <= 8) {\n            saison = \"été\";\n        } else if (mois >= 9 && mois <= 11) {\n            saison = \"automne\";\n        }\n        // Fin de votre code\n        return saison;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"janvier\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"hiver\", app.etape5(1));\n        });\n        test(\"décembre\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"hiver\", app.etape5(12));\n        });\n        test(\"avril\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"printemps\", app.etape5(4));\n        });\n        test(\"août\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"été\", app.etape5(8));\n        });\n        test(\"novembre\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"automne\", app.etape5(11));\n        });\n        test(\"13\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"inconnu\", app.etape5(13));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "janvier",
+    "décembre",
+    "avril",
+    "août",
+    "novembre",
+    "13"
+   ],
+   "exemples": [
+    {
+     "nom": "janvier",
+     "appel": "etape5(1)",
+     "resultat": "\"hiver\""
+    },
+    {
+     "nom": "décembre",
+     "appel": "etape5(12)",
+     "resultat": "\"hiver\""
+    },
+    {
+     "nom": "13",
+     "appel": "etape5(13)",
+     "resultat": "\"inconnu\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N4",
+   "code_notion": "N4",
+   "titre": "La boucle for",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "La boucle `for` répète un bloc un nombre de fois connu. Elle a trois parties, séparées par des `;` : l'expression d'initialisation (on crée la variable de boucle, détruite à la fin de la boucle), le critère de poursuite (testé avant chaque tour : s'il est vrai, on fait un tour de plus) et l'incrément (exécuté à la fin de chaque tour).",
+   "syntaxe": "for (int i = 0; i < n; i++) {\n    // répété n fois, avec i = 0, 1, 2, et ainsi de suite jusqu'à n - 1\n}",
+   "exemple": "public class ForDemo {\n    public static void main(String[] args) {\n        for (int etage = 3; etage >= 1; etage--) {\n            System.out.println(\"étage \" + etage);\n        }\n        int produit = 1;\n        for (int i = 1; i <= 5; i++) {\n            produit *= 2;\n        }\n        System.out.println(\"2 puissance 5 = \" + produit);\n    }\n}",
+   "exemple_classe": "ForDemo",
+   "retenir": "- `i < n` en partant de 0, ou `i <= n` en partant de 1 : dans les deux cas, n tours. Une erreur d'une unité donne un tour de trop ou de moins.\n- La variable de boucle n'existe plus après la boucle.",
+   "piege": "un `;` après la parenthèse du `for` termine la boucle (vide) ; le bloc qui suit n'en fait plus partie, et `i` n'y existe plus : `for (int i = 0; i < 3; i++); { System.out.println(i); }` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeFor {\n    public static void main(String[] args) {\n        for (int i = 0; i < 3; i++); {\n            System.out.println(i);\n        }\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex06",
+   "num": 6,
+   "titre": "Les versements croissants",
+   "palier": "p2",
+   "notions": "N4",
+   "consigne": "Chaque mois, on verse un euro de plus que le mois précédent : 1 € le premier mois, 2 € le deuxième, et ainsi de suite. Crée `total` : la somme versée au bout de `mois` mois, calculée avec une boucle `for`.",
+   "rappel": "",
+   "indice": "Quelle valeur `total` doit-il avoir avant la boucle ? Combien de tours la boucle doit-elle faire, et que faut-il ajouter à chaque tour ?",
+   "decomposition": "- `int total = 0;` : rien n'est versé avant le premier mois.\n- `for (int m = 1; m <= mois; m++)` : m vaut 1, 2, 3, et ainsi de suite jusqu'à `mois` compris.\n- `total += m;` : le versement du mois m s'ajoute au total.",
+   "erreur": "- Écrire `m < mois` : le dernier mois est oublié. → Le test « 1 mois » échoue : attendu : 1, obtenu : 0",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape6",
+   "signature": "public int etape6(int mois)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape6(int mois) {\n        // Votre code ici\n\n        // Fin de votre code\n        return total;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape6(int mois) {\n        // Votre code ici\n        int total = 0;\n        for (int m = 1; m <= mois; m++) {\n            total += m;\n        }\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape6(int mois) {\n        // Votre code ici\n        int total = 0;\n        for (int m = 1; m < mois; m++) {\n            total += m;\n        }\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    /** Le code de la méthode, tel que tu l'as écrit dans AppProgression.java (sans les commentaires). */\n    static String source(String methode) throws Exception { return extraire(fichier(\"AppProgression.java\"), methode); }\n\n    public static void main(String[] args) {\n        debut(args);\n        test(\"1 mois\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(1, app.etape6(1));\n        });\n        test(\"4 mois\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(10, app.etape6(4));\n        });\n        test(\"aucun mois\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0, app.etape6(0));\n        });\n        test(\"un an\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(78, app.etape6(12));\n        });\n        test(\"cent mois, avec une boucle\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(5050, app.etape6(100));\n            assertTrue(source(\"etape6\").matches(\"(?s).*\\\\bfor\\\\b.*\"), \"une boucle for est attendue\");\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "1 mois",
+    "4 mois",
+    "aucun mois",
+    "un an",
+    "cent mois, avec une boucle"
+   ],
+   "exemples": [
+    {
+     "nom": "1 mois",
+     "appel": "etape6(1)",
+     "resultat": "1"
+    },
+    {
+     "nom": "4 mois",
+     "appel": "etape6(4)",
+     "resultat": "10"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N5",
+   "code_notion": "N5",
+   "titre": "Parcourir un tableau",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "Pour traiter chaque élément d'un tableau, on fait varier un indice de 0 à `length - 1` avec une boucle `for` (cours, partie 4.2 « Parcourir un tableau ») : à chaque tour, `t[i]` désigne l'élément courant. Le critère `i < t.length` s'adapte tout seul à la taille du tableau, même vide.",
+   "syntaxe": "for (int i = 0; i < tableau.length; i++) {\n    // tableau[i] : l'élément de ce tour\n}",
+   "exemple": "public class ParcoursDemo {\n    public static void main(String[] args) {\n        String[] villes = {\"Toulouse\", \"Versailles\", \"Lille\"};\n        for (int i = 0; i < villes.length; i++) {\n            System.out.println((i + 1) + \". \" + villes[i]);\n        }\n        int[] stocks = {4, 0, 7};\n        for (int i = 0; i < stocks.length; i++) {\n            stocks[i] = stocks[i] * 2;\n        }\n        System.out.println(stocks[0] + \" \" + stocks[1] + \" \" + stocks[2]);\n    }\n}",
+   "exemple_classe": "ParcoursDemo",
+   "retenir": "- `i < t.length`, jamais `i <= t.length` : la dernière case est à l'indice `length - 1`.\n- Pour un tableau vide, la boucle ne fait aucun tour.\n- On peut lire `t[i]`, mais aussi le modifier.",
+   "piege": "écrire `i <= villes.length` : au dernier tour, `villes[3]` n'existe pas, et l'exécution s'arrête sur ce que montre le bouton « Essayer le piège ».",
+   "piege_code": "public class PiegeParcours {\n    public static void main(String[] args) {\n        String[] villes = {\"Toulouse\", \"Versailles\", \"Lille\"};\n        for (int i = 0; i <= villes.length; i++) {\n            System.out.println(villes[i]);\n        }\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex07",
+   "num": 7,
+   "titre": "Le total du panier",
+   "palier": "p2",
+   "notions": "N5",
+   "consigne": "Crée une variable `total` : la somme de tous les prix du tableau (0 si le tableau est vide).",
+   "rappel": "",
+   "indice": "Quels indices faut-il parcourir pour voir chaque prix une fois ? Que faire de chaque prix ?",
+   "decomposition": "- `double total = 0;` : la somme de départ.\n- `for (int i = 0; i < prix.length; i++)` : i prend chaque indice du tableau.\n- `total += prix[i];` : chaque prix s'ajoute.",
+   "erreur": "- Écrire `i <= prix.length` : un tour de trop. → Le test « trois articles » échoue : Exception ArrayIndexOutOfBoundsException : case de tableau inexistante (les indices vont de 0 à length - 1) — message : « Index 3 out of bounds for length 3 » — dans AppProgression.etape7() (ligne 7)",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape7",
+   "signature": "public double etape7(double[] prix)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape7(double[] prix) {\n        // Votre code ici\n\n        // Fin de votre code\n        return total;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape7(double[] prix) {\n        // Votre code ici\n        double total = 0;\n        for (int i = 0; i < prix.length; i++) {\n            total += prix[i];\n        }\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public double etape7(double[] prix) {\n        // Votre code ici\n        double total = 0;\n        for (int i = 0; i <= prix.length; i++) {\n            total += prix[i];\n        }\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois articles\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(10.0, app.etape7(new double[] {2.5, 3.0, 4.5}), 1e-9);\n        });\n        test(\"panier vide\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0.0, app.etape7(new double[0]), 1e-9);\n        });\n        test(\"un article\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(9.99, app.etape7(new double[] {9.99}), 1e-9);\n        });\n        test(\"quatre articles\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(10.0, app.etape7(new double[] {1.0, 2.0, 3.0, 4.0}), 1e-9);\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois articles",
+    "panier vide",
+    "un article",
+    "quatre articles"
+   ],
+   "exemples": [
+    {
+     "nom": "trois articles",
+     "appel": "etape7(new double[] {2.5, 3.0, 4.5})",
+     "resultat": "10.0"
+    },
+    {
+     "nom": "panier vide",
+     "appel": "etape7(new double[0])",
+     "resultat": "0.0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N6",
+   "code_notion": "N6",
+   "titre": "La boucle while",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "La boucle `while` répète un bloc tant qu'une condition est vraie : on l'utilise quand on ne connaît pas à l'avance le nombre de tours. On ne précise qu'un seul élément, le critère de poursuite, testé avant chaque tour : s'il est faux dès le départ, le bloc n'est jamais exécuté. Le bloc doit modifier une variable de la condition, sinon la condition reste vraie pour toujours : c'est la boucle infinie.",
+   "syntaxe": "while (condition) {\n    // répété tant que la condition est vraie\n}",
+   "exemple": "public class WhileDemo {\n    public static void main(String[] args) {\n        int valeur = 1;\n        while (valeur < 100) {\n            System.out.println(valeur);\n            valeur *= 3;\n        }\n        System.out.println(\"arrêt à \" + valeur);\n    }\n}",
+   "exemple_classe": "WhileDemo",
+   "retenir": "- La condition est testée avant chaque tour, y compris le premier.\n- Une boucle infinie s'arrête avec `Ctrl+C` dans le terminal (cours, page 31) ; dans cette app, « Vérifier » arrête un test au bout de quelques secondes, avec le message « Ton code tourne trop longtemps ».",
+   "piege": "un `;` après la condition : `while (valeur < 100); { valeur *= 3; }` compile, mais la boucle est vide et `valeur` ne change jamais. Le programme ne s'arrête plus, sans rien afficher : dans un terminal, il faut l'interrompre avec `Ctrl+C` ; dans cette app, le garde-fou l'arrête au bout de quelques secondes.",
+   "piege_code": "public class PiegeWhile {\n    public static void main(String[] args) {\n        int valeur = 1;\n        while (valeur < 100); {\n            valeur *= 3;\n        }\n        System.out.println(valeur);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex08",
+   "num": 8,
+   "titre": "Le temps de doubler",
+   "palier": "p2",
+   "notions": "N6",
+   "consigne": "Un placement rapporte `tauxPourcent` % par an, ajoutés au capital chaque année (le taux est positif). Crée `annees` : le nombre d'années nécessaires pour que le capital atteigne au moins le double de sa valeur de départ. Utilise une boucle `while`.",
+   "rappel": "",
+   "indice": "Il faut garder le capital de départ pour la comparaison : quelle variable fait évoluer le montant ? Quelle condition dit « pas encore doublé » ?",
+   "decomposition": "- `double montant = capital;` : le montant qui évolue ; `capital` reste la valeur de départ.\n- `while (montant < 2 * capital)` : on continue tant que le double n'est pas atteint.\n- `montant *= 1 + tauxPourcent / 100;` : une année d'intérêts (10 % donne × 1,1).\n- `annees++;` : on compte l'année.",
+   "erreur": "- Oublier de faire évoluer le montant : la condition reste vraie pour toujours, et chaque test est arrêté au bout de 5 secondes. → Le test « 1 000 € à 10 % » échoue : Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'y a pas de « ; » juste après « while (...) »).",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape8",
+   "signature": "public int etape8(double capital, double tauxPourcent)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape8(double capital, double tauxPourcent) {\n        // Votre code ici\n\n        // Fin de votre code\n        return annees;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape8(double capital, double tauxPourcent) {\n        // Votre code ici\n        int annees = 0;\n        double montant = capital;\n        while (montant < 2 * capital) {\n            montant *= 1 + tauxPourcent / 100;\n            annees++;\n        }\n        // Fin de votre code\n        return annees;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape8(double capital, double tauxPourcent) {\n        // Votre code ici\n        int annees = 0;\n        double montant = capital;\n        while (montant < 2 * capital) {\n            annees++;\n        }\n        // Fin de votre code\n        return annees;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"1 000 € à 10 %\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(8, app.etape8(1000.0, 10.0));\n        });\n        test(\"1 000 € à 100 %\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(1, app.etape8(1000.0, 100.0));\n        });\n        test(\"1 000 € à 50 %\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(2, app.etape8(1000.0, 50.0));\n        });\n        test(\"500 € à 3 %\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(24, app.etape8(500.0, 3.0));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "1 000 € à 10 %",
+    "1 000 € à 100 %",
+    "1 000 € à 50 %",
+    "500 € à 3 %"
+   ],
+   "exemples": [
+    {
+     "nom": "1 000 € à 10 %",
+     "appel": "etape8(1000.0, 10.0)",
+     "resultat": "8"
+    },
+    {
+     "nom": "1 000 € à 100 %",
+     "appel": "etape8(1000.0, 100.0)",
+     "resultat": "1"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N7",
+   "code_notion": "N7",
+   "titre": "La boucle do / while",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "La boucle `do { } while (condition);` teste la condition après le bloc : le bloc est donc exécuté au moins une fois, même si la condition est fausse dès le départ. On l'emploie quand le premier tour doit toujours avoir lieu. Elle se termine par un `;` après la parenthèse.",
+   "syntaxe": "do {\n    // exécuté au moins une fois\n} while (condition);",
+   "exemple": "public class DoWhileDemo {\n    public static void main(String[] args) {\n        int total = 0;\n        int tour = 0;\n        do {\n            tour++;\n            total += tour * 2;\n        } while (total < 10);\n        System.out.println(tour + \" tours, total \" + total);\n        int stock = 0;\n        do {\n            System.out.println(\"inventaire fait, stock \" + stock);\n        } while (stock > 0);\n    }\n}",
+   "exemple_classe": "DoWhileDemo",
+   "retenir": "- Le second `do` s'exécute une fois alors que `stock > 0` est faux dès le départ : avec `while`, il ne se serait pas exécuté.\n- Le cours le note : le `;` après `while (condition)` est obligatoire.",
+   "piege": "oublier le `;` final : `} while (total < 10)` sans point-virgule ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeDo {\n    public static void main(String[] args) {\n        int total = 0;\n        do {\n            total += 4;\n        } while (total < 10)\n        System.out.println(total);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex09",
+   "num": 9,
+   "titre": "Combien de chiffres ?",
+   "palier": "p2",
+   "notions": "N7",
+   "consigne": "Crée `chiffres` : le nombre de chiffres de `nombre` (0 s'écrit avec un chiffre ; le signe moins ne compte pas). Utilise une boucle `do` / `while` : on divise le nombre par 10 jusqu'à ce qu'il vaille 0, en comptant les tours.",
+   "rappel": "",
+   "indice": "Pour 0, combien de tours faut-il faire ? Une boucle `while` ferait-elle ce tour ?",
+   "decomposition": "- `do { } while (nombre != 0);` : au moins un tour, ce qui donne 1 chiffre pour 0.\n- `chiffres++;` : un chiffre de plus à chaque tour.\n- `nombre /= 10;` : on retire le dernier chiffre (472, puis 47, puis 4, puis 0) ; pour -45 : -4, puis 0.",
+   "erreur": "- Utiliser `while (nombre != 0) { }` : pour 0, la boucle ne fait aucun tour. → Le test « 0 » échoue : attendu : 1, obtenu : 0",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape9",
+   "signature": "public int etape9(int nombre)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape9(int nombre) {\n        // Votre code ici\n\n        // Fin de votre code\n        return chiffres;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape9(int nombre) {\n        // Votre code ici\n        int chiffres = 0;\n        do {\n            chiffres++;\n            nombre /= 10;\n        } while (nombre != 0);\n        // Fin de votre code\n        return chiffres;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape9(int nombre) {\n        // Votre code ici\n        int chiffres = 0;\n        while (nombre != 0) {\n            chiffres++;\n            nombre /= 10;\n        }\n        // Fin de votre code\n        return chiffres;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    /** Le code de la méthode, tel que tu l'as écrit dans AppProgression.java (sans les commentaires). */\n    static String source(String methode) throws Exception { return extraire(fichier(\"AppProgression.java\"), methode); }\n\n    public static void main(String[] args) {\n        debut(args);\n        test(\"472\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(3, app.etape9(472));\n        });\n        test(\"0\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(1, app.etape9(0));\n        });\n        test(\"7\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(1, app.etape9(7));\n        });\n        test(\"1 000 000\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(7, app.etape9(1000000));\n        });\n        test(\"-45, avec une boucle do\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(2, app.etape9(-45));\n            assertTrue(source(\"etape9\").matches(\"(?s).*\\\\bdo\\\\b.*\"), \"une boucle do est attendue\");\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "472",
+    "0",
+    "7",
+    "1 000 000",
+    "-45, avec une boucle do"
+   ],
+   "exemples": [
+    {
+     "nom": "472",
+     "appel": "etape9(472)",
+     "resultat": "3"
+    },
+    {
+     "nom": "0",
+     "appel": "etape9(0)",
+     "resultat": "1"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex10",
+   "num": 10,
+   "titre": "Les jours de pluie",
+   "palier": "p2",
+   "notions": "N5, N1",
+   "consigne": "Le tableau `millimetres` contient la pluie tombée chaque jour, en millimètres. Crée `joursDePluie` : le nombre de jours où il a plu (plus de 0 mm).",
+   "rappel": "",
+   "indice": "Un compteur commence à quelle valeur ? À chaque jour parcouru, dans quel cas faut-il l'augmenter ?",
+   "decomposition": "- `int joursDePluie = 0;` : le compteur.\n- La boucle parcourt chaque jour.\n- `if (millimetres[i] > 0)` : le jour compte seulement s'il a plu.\n- `joursDePluie++;` : on ajoute 1.",
+   "erreur": "- Écrire `>= 0` : les jours secs sont comptés aussi. → Le test « une semaine » échoue : attendu : 3, obtenu : 5",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape10",
+   "signature": "public int etape10(int[] millimetres)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape10(int[] millimetres) {\n        // Votre code ici\n\n        // Fin de votre code\n        return joursDePluie;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape10(int[] millimetres) {\n        // Votre code ici\n        int joursDePluie = 0;\n        for (int i = 0; i < millimetres.length; i++) {\n            if (millimetres[i] > 0) {\n                joursDePluie++;\n            }\n        }\n        // Fin de votre code\n        return joursDePluie;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape10(int[] millimetres) {\n        // Votre code ici\n        int joursDePluie = 0;\n        for (int i = 0; i < millimetres.length; i++) {\n            if (millimetres[i] >= 0) {\n                joursDePluie++;\n            }\n        }\n        // Fin de votre code\n        return joursDePluie;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"une semaine\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(3, app.etape10(new int[] {0, 3, 0, 12, 1}));\n        });\n        test(\"aucun relevé\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0, app.etape10(new int[0]));\n        });\n        test(\"temps sec\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0, app.etape10(new int[] {0, 0}));\n        });\n        test(\"un jour de pluie\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(1, app.etape10(new int[] {5}));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "une semaine",
+    "aucun relevé",
+    "temps sec",
+    "un jour de pluie"
+   ],
+   "exemples": [
+    {
+     "nom": "une semaine",
+     "appel": "etape10(new int[] {0, 3, 0, 12, 1})",
+     "resultat": "3"
+    },
+    {
+     "nom": "aucun relevé",
+     "appel": "etape10(new int[0])",
+     "resultat": "0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex11",
+   "num": 11,
+   "titre": "Le meilleur score",
+   "palier": "p2",
+   "notions": "N5, N1",
+   "consigne": "Le tableau `scores` contient au moins un score, qui peut être négatif. Crée `meilleur` : le plus grand score.",
+   "rappel": "",
+   "indice": "Avec quelle valeur faut-il commencer pour être sûr qu'elle existe dans le tableau, même si tous les scores sont négatifs ?",
+   "decomposition": "- `int meilleur = scores[0];` : le premier score est le meilleur, jusqu'à preuve du contraire.\n- La boucle commence à 1 : le premier score est déjà pris.\n- `if (scores[i] > meilleur)` : un score plus grand remplace le meilleur.",
+   "erreur": "- Commencer à 0 : `int meilleur = 0;` ; si tous les scores sont négatifs, 0 reste le « meilleur », alors qu'il n'est pas dans le tableau. → Le test « que des négatifs » échoue : attendu : -2, obtenu : 0",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape11",
+   "signature": "public int etape11(int[] scores)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape11(int[] scores) {\n        // Votre code ici\n\n        // Fin de votre code\n        return meilleur;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape11(int[] scores) {\n        // Votre code ici\n        int meilleur = scores[0];\n        for (int i = 1; i < scores.length; i++) {\n            if (scores[i] > meilleur) {\n                meilleur = scores[i];\n            }\n        }\n        // Fin de votre code\n        return meilleur;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape11(int[] scores) {\n        // Votre code ici\n        int meilleur = 0;\n        for (int i = 0; i < scores.length; i++) {\n            if (scores[i] > meilleur) {\n                meilleur = scores[i];\n            }\n        }\n        // Fin de votre code\n        return meilleur;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois scores\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(45, app.etape11(new int[] {12, 45, 7}));\n        });\n        test(\"que des négatifs\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(-2, app.etape11(new int[] {-5, -2, -9}));\n        });\n        test(\"un seul score\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(3, app.etape11(new int[] {3}));\n        });\n        test(\"égalité en tête\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(8, app.etape11(new int[] {8, 8, 1}));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois scores",
+    "que des négatifs",
+    "un seul score",
+    "égalité en tête"
+   ],
+   "exemples": [
+    {
+     "nom": "trois scores",
+     "appel": "etape11(new int[] {12, 45, 7})",
+     "resultat": "45"
+    },
+    {
+     "nom": "que des négatifs",
+     "appel": "etape11(new int[] {-5, -2, -9})",
+     "resultat": "-2"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex12",
+   "num": 12,
+   "titre": "Cinq boucles à prévoir",
+   "palier": "p2",
+   "notions": "N4, N6, N7",
+   "consigne": "Lis ce programme sans le lancer, et écris les cinq lignes qu'il va afficher. Puis appuie sur « Vérifier » : l'app lance le programme et compare ligne par ligne.",
+   "rappel": "",
+   "indice": "Pour chaque boucle : la condition est-elle testée avant ou après le premier tour ? Pour la dernière, quelle valeur `n` a-t-il quand la condition devient fausse ?",
+   "decomposition": "- La boucle `for` fait 4 tours (i = 1 à 4) et additionne 1 + 2 + 3 + 4.\n- Le `while` teste `10 < 10`, faux : aucun tour, `j` reste 10.\n- Le `do` / `while` fait un tour avant de tester : `k` passe à 11, puis `11 < 10` est faux.\n- Deux boucles imbriquées : pour chacun des 3 tours de `a`, la boucle de `b` fait 2 tours.\n- `n` passe par 3, puis 6 (encore inférieur à 7), puis 9 : la boucle s'arrête après avoir dépassé 7, pas avant.",
+   "erreur": "- Prédire 6 pour la dernière ligne : la condition `n < 7` est vraie pour 6, donc un tour de plus a lieu. La sortie réelle est `9`.",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "prediction",
+   "programme": "public class Ex12Prediction {\n    public static void main(String[] args) {\n        int total = 0;\n        for (int i = 1; i <= 4; i++) {\n            total += i;\n        }\n        System.out.println(total);\n        int j = 10;\n        while (j < 10) {\n            j++;\n        }\n        System.out.println(j);\n        int k = 10;\n        do {\n            k++;\n        } while (k < 10);\n        System.out.println(k);\n        int tours = 0;\n        for (int a = 0; a < 3; a++) {\n            for (int b = 0; b < 2; b++) {\n                tours++;\n            }\n        }\n        System.out.println(tours);\n        int n = 0;\n        while (n < 7) {\n            n += 3;\n        }\n        System.out.println(n);\n    }\n}\n",
+   "programme_classe": "Ex12Prediction",
+   "solution_commentee": "int total = 0;\nfor (int i = 1; i <= 4; i++) {\n    total += i;                 // 1 + 2 + 3 + 4\n}\nSystem.out.println(total);      // 10\nint j = 10;\nwhile (j < 10) {                // 10 < 10 est faux : aucun tour\n    j++;\n}\nSystem.out.println(j);          // 10\nint k = 10;\ndo {\n    k++;                        // un tour quand même : k vaut 11\n} while (k < 10);\nSystem.out.println(k);          // 11\nint tours = 0;\nfor (int a = 0; a < 3; a++) {\n    for (int b = 0; b < 2; b++) {\n        tours++;                // 3 tours × 2 tours\n    }\n}\nSystem.out.println(tours);      // 6\nint n = 0;\nwhile (n < 7) {\n    n += 3;                     // n vaut 3, puis 6, puis 9\n}\nSystem.out.println(n);          // 9",
+   "sortie_attendue": "10\n10\n11\n6\n9\n"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex13",
+   "num": 13,
+   "titre": "La suite de Syracuse",
+   "palier": "p2",
+   "notions": "N6, N2",
+   "consigne": "On part d'un entier `n` d'au moins 1. Tant que `n` est différent de 1 : s'il est pair, on le divise par 2 ; sinon, on le remplace par 3 × n + 1. Crée `etapes` : le nombre de remplacements nécessaires pour arriver à 1.",
+   "rappel": "Le reste de la division (série 1, Notion N6) s'écrit `a % b` ; un nombre est pair quand son reste par 2 vaut 0. Exemple d'une autre forme :\n\n```java\nint minutesRestantes = 135 % 60;   // 15\n```",
+   "indice": "Quelle boucle convient quand on ne sait pas combien de tours il y aura ? À chaque tour, quelles sont les deux possibilités, et qu'est-ce qu'on compte ?",
+   "decomposition": "- `while (n != 1)` : on ne sait pas d'avance combien de tours il faudra.\n- `if (n % 2 == 0) { } else { }` : deux traitements différents selon la parité.\n- `etapes++;` : un remplacement de plus, dans les deux cas.\n- Pour 6 : 3, 10, 5, 16, 8, 4, 2, 1, soit 8 étapes.",
+   "erreur": "- Oublier de compter : `etapes++;` absent, le résultat vaut toujours 0. → Le test « 2 » échoue : attendu : 1, obtenu : 0",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape13",
+   "signature": "public int etape13(int n)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape13(int n) {\n        // Votre code ici\n\n        // Fin de votre code\n        return etapes;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape13(int n) {\n        // Votre code ici\n        int etapes = 0;\n        while (n != 1) {\n            if (n % 2 == 0) {\n                n = n / 2;\n            } else {\n                n = 3 * n + 1;\n            }\n            etapes++;\n        }\n        // Fin de votre code\n        return etapes;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape13(int n) {\n        // Votre code ici\n        int etapes = 0;\n        while (n != 1) {\n            if (n % 2 == 0) {\n                n = n / 2;\n            } else {\n                n = 3 * n + 1;\n            }\n        }\n        // Fin de votre code\n        return etapes;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"1\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0, app.etape13(1));\n        });\n        test(\"2\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(1, app.etape13(2));\n        });\n        test(\"6\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(8, app.etape13(6));\n        });\n        test(\"7\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(16, app.etape13(7));\n        });\n        test(\"27\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(111, app.etape13(27));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "1",
+    "2",
+    "6",
+    "7",
+    "27"
+   ],
+   "exemples": [
+    {
+     "nom": "1",
+     "appel": "etape13(1)",
+     "resultat": "0"
+    },
+    {
+     "nom": "2",
+     "appel": "etape13(2)",
+     "resultat": "1"
+    },
+    {
+     "nom": "6",
+     "appel": "etape13(6)",
+     "resultat": "8"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex14",
+   "num": 14,
+   "titre": "Les points de fidélité",
+   "palier": "p2",
+   "notions": "N5, N2",
+   "consigne": "Chaque achat de 50 € ou plus rapporte 5 points, chaque achat plus petit rapporte 1 point. Crée `points` : le total des points pour les achats du tableau.",
+   "rappel": "",
+   "indice": "Pour chaque achat, il y a deux cas : lesquels, et combien de points chacun ?",
+   "decomposition": "- La boucle parcourt chaque achat.\n- `if (achats[i] >= 50)` : « 50 € ou plus » inclut 50.\n- `points += 5;` ou `points += 1;` : exactement une des deux branches s'exécute.",
+   "erreur": "- Écrire `> 50` : un achat de 50 € exactement ne rapporte qu'un point. → Le test « trois achats » échoue : attendu : 11, obtenu : 7",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape14",
+   "signature": "public int etape14(double[] achats)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape14(double[] achats) {\n        // Votre code ici\n\n        // Fin de votre code\n        return points;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape14(double[] achats) {\n        // Votre code ici\n        int points = 0;\n        for (int i = 0; i < achats.length; i++) {\n            if (achats[i] >= 50) {\n                points += 5;\n            } else {\n                points += 1;\n            }\n        }\n        // Fin de votre code\n        return points;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape14(double[] achats) {\n        // Votre code ici\n        int points = 0;\n        for (int i = 0; i < achats.length; i++) {\n            if (achats[i] > 50) {\n                points += 5;\n            } else {\n                points += 1;\n            }\n        }\n        // Fin de votre code\n        return points;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois achats\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(11, app.etape14(new double[] {12.0, 50.0, 80.5}));\n        });\n        test(\"aucun achat\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0, app.etape14(new double[0]));\n        });\n        test(\"un petit achat\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(1, app.etape14(new double[] {49.99}));\n        });\n        test(\"deux gros achats\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(10, app.etape14(new double[] {100.0, 100.0}));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois achats",
+    "aucun achat",
+    "un petit achat",
+    "deux gros achats"
+   ],
+   "exemples": [
+    {
+     "nom": "trois achats",
+     "appel": "etape14(new double[] {12.0, 50.0, 80.5})",
+     "resultat": "11"
+    },
+    {
+     "nom": "aucun achat",
+     "appel": "etape14(new double[0])",
+     "resultat": "0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex15",
+   "num": 15,
+   "titre": "Les places de la salle",
+   "palier": "p3",
+   "notions": "N3",
+   "consigne": "Le code 0 désigne une salle de cours (30 places), 1 un amphithéâtre (120 places), 2 une salle informatique (30 places) et 3 un box (8 places). Crée `places` à partir de `codeSalle`. Tu as droit à deux `if` au maximum (`else if` compris) : il n'y a que trois nombres de places différents.",
+   "rappel": "",
+   "indice": "Deux codes donnent le même nombre de places : lesquels ? Lequel des trois cas peut aller dans le `else` final ?",
+   "decomposition": "- Les codes 0 et 2 donnent 30 places : c'est le cas « par défaut », traité par le `else`.\n- `if (codeSalle == 1)` et `else if (codeSalle == 3)` : les deux cas particuliers.\n- Le dernier test compte les `if` dans le code de l'étape.",
+   "erreur": "- Écrire un `if` par code : quatre conditions, alors que deux suffisent. → Le test « box, et deux if au maximum » échoue : trop de if : 4 — la condition vérifiée est fausse",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape15",
+   "signature": "public int etape15(int codeSalle)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape15(int codeSalle) {\n        // Votre code ici\n\n        // Fin de votre code\n        return places;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape15(int codeSalle) {\n        // Votre code ici\n        int places;\n        if (codeSalle == 1) {\n            places = 120;\n        } else if (codeSalle == 3) {\n            places = 8;\n        } else {\n            places = 30;\n        }\n        // Fin de votre code\n        return places;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape15(int codeSalle) {\n        // Votre code ici\n        int places = 0;\n        if (codeSalle == 0) {\n            places = 30;\n        }\n        if (codeSalle == 1) {\n            places = 120;\n        }\n        if (codeSalle == 2) {\n            places = 30;\n        }\n        if (codeSalle == 3) {\n            places = 8;\n        }\n        // Fin de votre code\n        return places;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    /** Le code de la méthode, tel que tu l'as écrit dans AppNiveauCours.java (sans les commentaires). */\n    static String source(String methode) throws Exception { return extraire(fichier(\"AppNiveauCours.java\"), methode); }\n\n    public static void main(String[] args) {\n        debut(args);\n        test(\"salle de cours\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(30, app.etape15(0));\n        });\n        test(\"amphithéâtre\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(120, app.etape15(1));\n        });\n        test(\"salle informatique\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(30, app.etape15(2));\n        });\n        test(\"box, et deux if au maximum\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(8, app.etape15(3));\n            String code = source(\"etape15\");\n            int nombreDeIf = code.split(\"\\\\bif\\\\b\", -1).length - 1;\n            assertTrue(nombreDeIf <= 2, \"trop de if : \" + nombreDeIf);\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "salle de cours",
+    "amphithéâtre",
+    "salle informatique",
+    "box, et deux if au maximum"
+   ],
+   "exemples": [
+    {
+     "nom": "salle de cours",
+     "appel": "etape15(0)",
+     "resultat": "30"
+    },
+    {
+     "nom": "amphithéâtre",
+     "appel": "etape15(1)",
+     "resultat": "120"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex16",
+   "num": 16,
+   "titre": "La cuve qui se remplit",
+   "palier": "p3",
+   "notions": "N4, N1",
+   "consigne": "Une pompe ajoute 150 litres par minute dans une cuve vide de 1 000 litres ; une fois pleine, la cuve déborde et reste à 1 000. Crée `litres` : la quantité dans la cuve au bout de `minutes` minutes, en utilisant obligatoirement une boucle (une minute par tour).",
+   "rappel": "",
+   "indice": "À chaque minute, de combien la quantité augmente-t-elle ? Que faut-il vérifier juste après ?",
+   "decomposition": "- La boucle fait un tour par minute.\n- `litres += 150;` : la pompe ajoute 150 litres.\n- `if (litres > 1000) { litres = 1000; }` : on ramène à la capacité si on la dépasse.",
+   "erreur": "- Oublier la limite : au bout de 7 minutes, la cuve contiendrait 1 050 litres. → Le test « 7 minutes : la cuve déborde » échoue : attendu : 1000, obtenu : 1050",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape16",
+   "signature": "public int etape16(int minutes)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape16(int minutes) {\n        // Votre code ici\n\n        // Fin de votre code\n        return litres;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape16(int minutes) {\n        // Votre code ici\n        int litres = 0;\n        for (int m = 1; m <= minutes; m++) {\n            litres += 150;\n            if (litres > 1000) {\n                litres = 1000;\n            }\n        }\n        // Fin de votre code\n        return litres;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape16(int minutes) {\n        // Votre code ici\n        int litres = 0;\n        for (int m = 1; m <= minutes; m++) {\n            litres += 150;\n        }\n        // Fin de votre code\n        return litres;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    /** Le code de la méthode, tel que tu l'as écrit dans AppNiveauCours.java (sans les commentaires). */\n    static String source(String methode) throws Exception { return extraire(fichier(\"AppNiveauCours.java\"), methode); }\n\n    public static void main(String[] args) {\n        debut(args);\n        test(\"au départ\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape16(0));\n        });\n        test(\"3 minutes\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(450, app.etape16(3));\n        });\n        test(\"6 minutes\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(900, app.etape16(6));\n        });\n        test(\"7 minutes : la cuve déborde\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1000, app.etape16(7));\n        });\n        test(\"100 minutes, avec une boucle\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1000, app.etape16(100));\n            String code = source(\"etape16\");\n            assertTrue(code.matches(\"(?s).*\\\\b(for|while)\\\\b.*\"), \"une boucle est attendue\");\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "au départ",
+    "3 minutes",
+    "6 minutes",
+    "7 minutes : la cuve déborde",
+    "100 minutes, avec une boucle"
+   ],
+   "exemples": [
+    {
+     "nom": "au départ",
+     "appel": "etape16(0)",
+     "resultat": "0"
+    },
+    {
+     "nom": "3 minutes",
+     "appel": "etape16(3)",
+     "resultat": "450"
+    },
+    {
+     "nom": "7 minutes : la cuve déborde",
+     "appel": "etape16(7)",
+     "resultat": "1000"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex17",
+   "num": 17,
+   "titre": "La table de multiplication",
+   "palier": "p3",
+   "notions": "N4, N5",
+   "consigne": "Crée un tableau `table` de 10 cases contenant la table de `n` : n × 1, n × 2, et ainsi de suite jusqu'à n × 10.",
+   "rappel": "",
+   "indice": "La case d'indice 0 doit contenir n × 1 : quel multiplicateur pour la case d'indice i ?",
+   "decomposition": "- `new int[10]` : 10 cases, à 0 au départ.\n- La boucle parcourt les indices 0 à 9.\n- `n * (i + 1)` : l'indice commence à 0, le multiplicateur à 1.",
+   "erreur": "- Écrire `n * i` : la table commence à n × 0. → Le test « table de 3 » échoue : case 0 : attendu 3, obtenu 0 — attendu : {3, 6, 9, 12, 15, 18, 21, 24, 27, 30}, obtenu : {0, 3, 6, 9, 12, 15, 18, 21, 24, 27}",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape17",
+   "signature": "public int[] etape17(int n)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape17(int n) {\n        // Votre code ici\n\n        // Fin de votre code\n        return table;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape17(int n) {\n        // Votre code ici\n        int[] table = new int[10];\n        for (int i = 0; i < table.length; i++) {\n            table[i] = n * (i + 1);\n        }\n        // Fin de votre code\n        return table;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape17(int n) {\n        // Votre code ici\n        int[] table = new int[10];\n        for (int i = 0; i < table.length; i++) {\n            table[i] = n * i;\n        }\n        // Fin de votre code\n        return table;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"table de 3\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {3, 6, 9, 12, 15, 18, 21, 24, 27, 30}, app.etape17(3));\n        });\n        test(\"table de 0\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, app.etape17(0));\n        });\n        test(\"table de -2\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {-2, -4, -6, -8, -10, -12, -14, -16, -18, -20}, app.etape17(-2));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "table de 3",
+    "table de 0",
+    "table de -2"
+   ],
+   "exemples": [
+    {
+     "nom": "table de 3",
+     "appel": "etape17(3)",
+     "resultat": "{3, 6, 9, 12, 15, 18, 21, 24, 27, 30}"
+    },
+    {
+     "nom": "table de 0",
+     "appel": "etape17(0)",
+     "resultat": "{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex18",
+   "num": 18,
+   "titre": "Combien de nombres pairs ?",
+   "palier": "p3",
+   "notions": "N4, N1",
+   "consigne": "Crée `pairs` : le nombre d'entiers pairs entre `debut` et `fin`, bornes comprises (0 si `debut` est plus grand que `fin`).",
+   "rappel": "",
+   "indice": "La boucle peut-elle commencer directement à `debut` ? Que se passe-t-il quand `debut` est plus grand que `fin` ?",
+   "decomposition": "- `for (int x = debut; x <= fin; x++)` : chaque entier de l'intervalle ; si `debut > fin`, aucun tour.\n- `x % 2 == 0` : pair, y compris pour les négatifs (-4 % 2 vaut 0).\n- `pairs++;` : on compte.",
+   "erreur": "- Écrire `x < fin` : la borne de fin est oubliée. → Le test « de 1 à 10 » échoue : attendu : 5, obtenu : 4",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape18",
+   "signature": "public int etape18(int debut, int fin)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape18(int debut, int fin) {\n        // Votre code ici\n\n        // Fin de votre code\n        return pairs;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape18(int debut, int fin) {\n        // Votre code ici\n        int pairs = 0;\n        for (int x = debut; x <= fin; x++) {\n            if (x % 2 == 0) {\n                pairs++;\n            }\n        }\n        // Fin de votre code\n        return pairs;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape18(int debut, int fin) {\n        // Votre code ici\n        int pairs = 0;\n        for (int x = debut; x < fin; x++) {\n            if (x % 2 == 0) {\n                pairs++;\n            }\n        }\n        // Fin de votre code\n        return pairs;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"de 1 à 10\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(5, app.etape18(1, 10));\n        });\n        test(\"de 2 à 2\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1, app.etape18(2, 2));\n        });\n        test(\"de 3 à 3\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape18(3, 3));\n        });\n        test(\"de -4 à 4\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(5, app.etape18(-4, 4));\n        });\n        test(\"de 10 à 1\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape18(10, 1));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "de 1 à 10",
+    "de 2 à 2",
+    "de 3 à 3",
+    "de -4 à 4",
+    "de 10 à 1"
+   ],
+   "exemples": [
+    {
+     "nom": "de 1 à 10",
+     "appel": "etape18(1, 10)",
+     "resultat": "5"
+    },
+    {
+     "nom": "de 2 à 2",
+     "appel": "etape18(2, 2)",
+     "resultat": "1"
+    },
+    {
+     "nom": "de -4 à 4",
+     "appel": "etape18(-4, 4)",
+     "resultat": "5"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex19",
+   "num": 19,
+   "titre": "La moyenne des notes au-dessus de 10",
+   "palier": "p3",
+   "notions": "N5, N1",
+   "consigne": "Crée `moyenne` : la moyenne des seules notes supérieures ou égales à 10, avec les décimales ; si aucune note ne l'est, la moyenne vaut 0.",
+   "rappel": "Le transtypage (série 1, Notion N4) : `(double) valeur` convertit une valeur en `double` ; appliqué à un des deux entiers d'une division, il la rend réelle. Exemple d'une autre forme :\n\n```java\nint pieces = 7;\nint personnes = 2;\ndouble parPersonne = pieces / (double) personnes;   // 3.5\n```",
+   "indice": "Il faut deux informations sur les notes retenues : lesquelles ? Que se passe-t-il si on divise par 0 ?",
+   "decomposition": "- `somme` et `nombre` : la somme et le nombre des notes retenues.\n- `if (notes[i] >= 10)` : seules ces notes comptent.\n- `nombre == 0 ? 0 : (double) somme / nombre` : pas de division par zéro, et une division réelle grâce au cast.",
+   "erreur": "- Diviser sans vérifier : `(double) somme / nombre` donne `NaN` (« pas un nombre ») quand aucune note n'est retenue, car 0.0 / 0 n'a pas de valeur. → Le test « aucune note au-dessus » échoue : attendu : 0.0, obtenu : NaN",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape19",
+   "signature": "public double etape19(int[] notes)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public double etape19(int[] notes) {\n        // Votre code ici\n\n        // Fin de votre code\n        return moyenne;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public double etape19(int[] notes) {\n        // Votre code ici\n        int somme = 0;\n        int nombre = 0;\n        for (int i = 0; i < notes.length; i++) {\n            if (notes[i] >= 10) {\n                somme += notes[i];\n                nombre++;\n            }\n        }\n        double moyenne = nombre == 0 ? 0 : (double) somme / nombre;\n        // Fin de votre code\n        return moyenne;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public double etape19(int[] notes) {\n        // Votre code ici\n        int somme = 0;\n        int nombre = 0;\n        for (int i = 0; i < notes.length; i++) {\n            if (notes[i] >= 10) {\n                somme += notes[i];\n                nombre++;\n            }\n        }\n        double moyenne = (double) somme / nombre;\n        // Fin de votre code\n        return moyenne;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"quatre notes\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(13.5, app.etape19(new int[] {8, 12, 15, 9}), 1e-9);\n        });\n        test(\"aucune note au-dessus\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0.0, app.etape19(new int[] {5, 6}), 1e-9);\n        });\n        test(\"aucune note\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0.0, app.etape19(new int[0]), 1e-9);\n        });\n        test(\"un seul 10\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(10.0, app.etape19(new int[] {10}), 1e-9);\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "quatre notes",
+    "aucune note au-dessus",
+    "aucune note",
+    "un seul 10"
+   ],
+   "exemples": [
+    {
+     "nom": "quatre notes",
+     "appel": "etape19(new int[] {8, 12, 15, 9})",
+     "resultat": "13.5"
+    },
+    {
+     "nom": "aucune note au-dessus",
+     "appel": "etape19(new int[] {5, 6})",
+     "resultat": "0.0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex20",
+   "num": 20,
+   "titre": "Le tableau à l'envers",
+   "palier": "p3",
+   "notions": "N5, N4",
+   "consigne": "Crée un nouveau tableau `inverse`, de même taille que `t`, qui contient les éléments de `t` dans l'ordre inverse (le tableau `t` ne doit pas être modifié).",
+   "rappel": "",
+   "indice": "Pour i = 0, quel élément de `t` faut-il prendre ? Et pour i = 1 ? Écris l'indice à partir de `t.length` et de `i`.",
+   "decomposition": "- `new int[t.length]` : un nouveau tableau, de même taille.\n- `t[t.length - 1 - i]` : pour i = 0, le dernier élément ; pour i = 1, l'avant-dernier.\n- `t` n'est que lu : il n'est pas modifié.",
+   "erreur": "- Écrire `t[t.length - i]` : pour i = 0, l'indice vaut `t.length`, qui n'existe pas. → Le test « trois éléments » échoue : Exception ArrayIndexOutOfBoundsException : case de tableau inexistante (les indices vont de 0 à length - 1) — message : « Index 3 out of bounds for length 3 » — dans AppNiveauCours.etape20() (ligne 7)",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape20",
+   "signature": "public int[] etape20(int[] t)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape20(int[] t) {\n        // Votre code ici\n\n        // Fin de votre code\n        return inverse;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape20(int[] t) {\n        // Votre code ici\n        int[] inverse = new int[t.length];\n        for (int i = 0; i < t.length; i++) {\n            inverse[i] = t[t.length - 1 - i];\n        }\n        // Fin de votre code\n        return inverse;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape20(int[] t) {\n        // Votre code ici\n        int[] inverse = new int[t.length];\n        for (int i = 0; i < t.length; i++) {\n            inverse[i] = t[t.length - i];\n        }\n        // Fin de votre code\n        return inverse;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois éléments\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {3, 2, 1}, app.etape20(new int[] {1, 2, 3}));\n        });\n        test(\"tableau vide\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[0], app.etape20(new int[0]));\n        });\n        test(\"un élément\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {5}, app.etape20(new int[] {5}));\n        });\n        test(\"le tableau d'origine n'est pas modifié\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            int[] t = {4, 5, 6, 7};\n            assertArrayEquals(new int[] {7, 6, 5, 4}, app.etape20(t));\n            assertArrayEquals(new int[] {4, 5, 6, 7}, t);\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois éléments",
+    "tableau vide",
+    "un élément",
+    "le tableau d'origine n'est pas modifié"
+   ],
+   "exemples": [
+    {
+     "nom": "trois éléments",
+     "appel": "etape20(new int[] {1, 2, 3})",
+     "resultat": "{3, 2, 1}"
+    },
+    {
+     "nom": "tableau vide",
+     "appel": "etape20(new int[0])",
+     "resultat": "new int[0]"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex21",
+   "num": 21,
+   "titre": "La factorielle",
+   "palier": "p3",
+   "notions": "N4",
+   "consigne": "La factorielle de n (n ≥ 0) est le produit 1 × 2 × 3, et ainsi de suite jusqu'à n, et la factorielle de 0 vaut 1. Crée `factorielle`, de type `long` (elle grandit très vite).",
+   "rappel": "",
+   "indice": "Pour un produit, quelle valeur de départ ne change pas le résultat ? Quelles valeurs de i faut-il multiplier ?",
+   "decomposition": "- `long factorielle = 1;` : 1 est neutre pour la multiplication (0 donnerait toujours 0).\n- `for (int i = 2; i <= n; i++)` : multiplier par 1 ne sert à rien, on commence à 2 ; pour 0 et 1, aucun tour.\n- `factorielle *= i;` : le produit grandit à chaque tour ; 20! dépasse la capacité d'un `int`.",
+   "erreur": "- Partir de 0 : `long factorielle = 0;` donne 0 pour tout n. → Le test « 0 » échoue : attendu : 1L, obtenu : 0L",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape21",
+   "signature": "public long etape21(int n)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public long etape21(int n) {\n        // Votre code ici\n\n        // Fin de votre code\n        return factorielle;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public long etape21(int n) {\n        // Votre code ici\n        long factorielle = 1;\n        for (int i = 2; i <= n; i++) {\n            factorielle *= i;\n        }\n        // Fin de votre code\n        return factorielle;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public long etape21(int n) {\n        // Votre code ici\n        long factorielle = 0;\n        for (int i = 2; i <= n; i++) {\n            factorielle *= i;\n        }\n        // Fin de votre code\n        return factorielle;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"0\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1L, app.etape21(0));\n        });\n        test(\"5\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(120L, app.etape21(5));\n        });\n        test(\"1\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1L, app.etape21(1));\n        });\n        test(\"20\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(2432902008176640000L, app.etape21(20));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "0",
+    "5",
+    "1",
+    "20"
+   ],
+   "exemples": [
+    {
+     "nom": "0",
+     "appel": "etape21(0)",
+     "resultat": "1L"
+    },
+    {
+     "nom": "5",
+     "appel": "etape21(5)",
+     "resultat": "120L"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex22",
+   "num": 22,
+   "titre": "Le plus grand diviseur commun",
+   "palier": "p3",
+   "notions": "N6",
+   "consigne": "L'algorithme d'Euclide calcule le plus grand diviseur commun de deux entiers positifs : tant que `b` n'est pas nul, on remplace `a` par `b` et `b` par le reste de la division de `a` par `b`. Quand `b` vaut 0, `a` est le résultat. Crée `pgcd`.",
+   "rappel": "",
+   "indice": "Pour remplacer `a` par `b` et `b` par le reste « en même temps », que faut-il calculer et mettre de côté avant de modifier `a` ?",
+   "decomposition": "- `while (b != 0)` : on ne sait pas d'avance combien de tours il faut.\n- `int reste = a % b;` : le reste est calculé avant de modifier `a`.\n- `a = b;` puis `b = reste;` : le décalage.\n- Pour 12 et 18 : (12, 18), (18, 12), (12, 6), (6, 0), donc 6.",
+   "erreur": "- Modifier `a` avant de calculer le reste : `a = b; b = a % b;` calcule le reste de `b` par lui-même, qui vaut toujours 0. → Le test « 12 et 18 » échoue : attendu : 6, obtenu : 18",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape22",
+   "signature": "public int etape22(int a, int b)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape22(int a, int b) {\n        // Votre code ici\n\n        // Fin de votre code\n        return pgcd;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape22(int a, int b) {\n        // Votre code ici\n        while (b != 0) {\n            int reste = a % b;\n            a = b;\n            b = reste;\n        }\n        int pgcd = a;\n        // Fin de votre code\n        return pgcd;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape22(int a, int b) {\n        // Votre code ici\n        while (b != 0) {\n            a = b;\n            b = a % b;\n        }\n        int pgcd = a;\n        // Fin de votre code\n        return pgcd;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"12 et 18\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(6, app.etape22(12, 18));\n        });\n        test(\"17 et 5\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1, app.etape22(17, 5));\n        });\n        test(\"100 et 75\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(25, app.etape22(100, 75));\n        });\n        test(\"7 et 0\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(7, app.etape22(7, 0));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "12 et 18",
+    "17 et 5",
+    "100 et 75",
+    "7 et 0"
+   ],
+   "exemples": [
+    {
+     "nom": "12 et 18",
+     "appel": "etape22(12, 18)",
+     "resultat": "6"
+    },
+    {
+     "nom": "17 et 5",
+     "appel": "etape22(17, 5)",
+     "resultat": "1"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex23",
+   "num": 23,
+   "titre": "Un nombre premier ?",
+   "palier": "p3",
+   "notions": "N4, N1",
+   "consigne": "Un nombre premier est un entier d'au moins 2, divisible seulement par 1 et par lui-même. Crée `premier`, qui dit si `n` l'est. Il suffit de tester les diviseurs d de 2 tant que d × d ≤ n.",
+   "rappel": "",
+   "indice": "Que vaut `premier` avant de tester un seul diviseur ? Que doit-il se passer dès qu'un diviseur est trouvé ?",
+   "decomposition": "- `boolean premier = n >= 2;` : 0 et 1 ne sont pas premiers ; les autres le sont jusqu'à preuve du contraire.\n- `d * d <= n` : si n a un diviseur, il en a un qui ne dépasse pas sa racine carrée.\n- `if (n % d == 0) { premier = false; }` : un diviseur trouvé suffit.",
+   "erreur": "- Tester `d < n` mais partir de `premier = true` : 1 serait déclaré premier. → Le test « 1 » échoue : attendu : false, obtenu : true",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape23",
+   "signature": "public boolean etape23(int n)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape23(int n) {\n        // Votre code ici\n\n        // Fin de votre code\n        return premier;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape23(int n) {\n        // Votre code ici\n        boolean premier = n >= 2;\n        for (int d = 2; d * d <= n; d++) {\n            if (n % d == 0) {\n                premier = false;\n            }\n        }\n        // Fin de votre code\n        return premier;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape23(int n) {\n        // Votre code ici\n        boolean premier = true;\n        for (int d = 2; d < n; d++) {\n            if (n % d == 0) {\n                premier = false;\n            }\n        }\n        // Fin de votre code\n        return premier;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"2\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(true, app.etape23(2));\n        });\n        test(\"9\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape23(9));\n        });\n        test(\"97\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(true, app.etape23(97));\n        });\n        test(\"1\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape23(1));\n        });\n        test(\"0\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape23(0));\n        });\n        test(\"91 = 7 × 13\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape23(91));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "2",
+    "9",
+    "97",
+    "1",
+    "0",
+    "91 = 7 × 13"
+   ],
+   "exemples": [
+    {
+     "nom": "2",
+     "appel": "etape23(2)",
+     "resultat": "true"
+    },
+    {
+     "nom": "9",
+     "appel": "etape23(9)",
+     "resultat": "false"
+    },
+    {
+     "nom": "97",
+     "appel": "etape23(97)",
+     "resultat": "true"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex24",
+   "num": 24,
+   "titre": "Six lignes et une indentation trompeuse",
+   "palier": "p3",
+   "notions": "N1, N3, N6",
+   "consigne": "Lis ce programme sans le lancer, et écris les lignes qu'il va afficher. Attention : l'indentation de certaines lignes est trompeuse. Puis appuie sur « Vérifier » : l'app lance le programme et compare ligne par ligne.",
+   "rappel": "",
+   "indice": "Sans accolades, combien d'instructions dépendent d'un `if` ? Pour le `else if`, la première condition est-elle déjà vraie ? Pour `x`, le second `if` voit-il l'ancienne ou la nouvelle valeur ?",
+   "decomposition": "- Sans accolades, seule la première instruction appartient au `if` : `félicitations` s'affiche dans tous les cas, quelle que soit l'indentation.\n- `note >= 12` est vrai pour 15 : le `else if (note >= 14)` n'est jamais testé, et « bien » ne s'affiche pas. L'ordre des conditions est mauvais.\n- `x` passe à 10, puis le second `if` teste la nouvelle valeur : 10 > 8, donc 2.\n- La boucle s'arrête quand `i` vaut 3, et `i` existe encore après la boucle (déclarée avant).\n- Avec 8, « admis » ne s'affiche pas, mais « félicitations » oui.",
+   "erreur": "- Se fier à l'indentation : prédire que « félicitations » ne s'affiche pas pour une note de 8. Java ne lit pas l'indentation ; la sortie réelle se termine par `félicitations`.",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "prediction",
+   "programme": "public class Ex24Prediction {\n    public static void main(String[] args) {\n        int note = 15;\n        if (note >= 10)\n            System.out.println(\"admis\");\n            System.out.println(\"félicitations\");\n        if (note >= 12) {\n            System.out.println(\"assez bien\");\n        } else if (note >= 14) {\n            System.out.println(\"bien\");\n        }\n        int x = 5;\n        if (x > 3) {\n            x = x * 2;\n        }\n        if (x > 8) {\n            x = x - 8;\n        }\n        System.out.println(x);\n        int i = 0;\n        while (i < 3) {\n            i++;\n        }\n        System.out.println(i);\n        note = 8;\n        if (note >= 10)\n            System.out.println(\"admis\");\n            System.out.println(\"félicitations\");\n    }\n}\n",
+   "programme_classe": "Ex24Prediction",
+   "solution_commentee": "int note = 15;\nif (note >= 10)\n    System.out.println(\"admis\");          // affiché : 15 >= 10\nSystem.out.println(\"félicitations\");      // affiché : hors du if, malgré l'indentation\nif (note >= 12) {\n    System.out.println(\"assez bien\");     // affiché\n} else if (note >= 14) {\n    System.out.println(\"bien\");           // jamais atteint : la première condition était vraie\n}\nint x = 5;\nif (x > 3) {\n    x = x * 2;                            // x vaut 10\n}\nif (x > 8) {\n    x = x - 8;                            // 10 > 8 : x vaut 2\n}\nSystem.out.println(x);                    // 2\nint i = 0;\nwhile (i < 3) {\n    i++;\n}\nSystem.out.println(i);                    // 3\nnote = 8;\nif (note >= 10)\n    System.out.println(\"admis\");          // pas affiché : 8 < 10\nSystem.out.println(\"félicitations\");      // affiché : hors du if",
+   "sortie_attendue": "admis\nfélicitations\nassez bien\n2\n3\nfélicitations\n"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex25",
+   "num": 25,
+   "titre": "La facture d'eau par tranches",
+   "palier": "p3",
+   "notions": "N2",
+   "consigne": "L'eau coûte 3 € le mètre cube pour les 30 premiers mètres cubes, puis 4 € le mètre cube au-delà. Crée `montant` : le prix de `m3` mètres cubes.",
+   "rappel": "",
+   "indice": "Au-delà de 30 m³, combien coûtent les 30 premiers ? Combien de mètres cubes sont facturés au second tarif ?",
+   "decomposition": "- Jusqu'à 30 m³ : tout au premier tarif.\n- Au-delà : les 30 premiers à 3 € (90 €), plus `m3 - 30` mètres cubes à 4 €.\n- Pour 45 m³ : 90 + 15 × 4 = 150 €.",
+   "erreur": "- Facturer tous les mètres cubes au second tarif dès qu'on dépasse 30 : `m3 * 4.0`. → Le test « 45 m³ » échoue : attendu : 150.0, obtenu : 180.0",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape25",
+   "signature": "public double etape25(int m3)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public double etape25(int m3) {\n        // Votre code ici\n\n        // Fin de votre code\n        return montant;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public double etape25(int m3) {\n        // Votre code ici\n        double montant;\n        if (m3 <= 30) {\n            montant = m3 * 3.0;\n        } else {\n            montant = 30 * 3.0 + (m3 - 30) * 4.0;\n        }\n        // Fin de votre code\n        return montant;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public double etape25(int m3) {\n        // Votre code ici\n        double montant;\n        if (m3 <= 30) {\n            montant = m3 * 3.0;\n        } else {\n            montant = m3 * 4.0;\n        }\n        // Fin de votre code\n        return montant;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"20 m³\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(60.0, app.etape25(20), 1e-9);\n        });\n        test(\"30 m³\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(90.0, app.etape25(30), 1e-9);\n        });\n        test(\"45 m³\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(150.0, app.etape25(45), 1e-9);\n        });\n        test(\"rien consommé\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0.0, app.etape25(0), 1e-9);\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "20 m³",
+    "30 m³",
+    "45 m³",
+    "rien consommé"
+   ],
+   "exemples": [
+    {
+     "nom": "20 m³",
+     "appel": "etape25(20)",
+     "resultat": "60.0"
+    },
+    {
+     "nom": "30 m³",
+     "appel": "etape25(30)",
+     "resultat": "90.0"
+    },
+    {
+     "nom": "45 m³",
+     "appel": "etape25(45)",
+     "resultat": "150.0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex26",
+   "num": 26,
+   "titre": "Le taux marginal",
+   "palier": "p3",
+   "notions": "N3",
+   "consigne": "Dans cet exercice, le barème est simplifié : 0 % jusqu'à 10 000 €, 11 % jusqu'à 25 000 €, 30 % jusqu'à 75 000 €, 41 % jusqu'à 160 000 €, et 45 % au-delà (chaque seuil appartient à la tranche qui se termine par lui). Crée `taux` : le taux, en pourcentage, de la tranche où se trouve le revenu.",
+   "rappel": "",
+   "indice": "Dans quel ordre tester les seuils, pour que chaque condition n'ait qu'une comparaison ?",
+   "decomposition": "- Les seuils sont testés du plus petit au plus grand, avec `<=`.\n- Chaque `else if` n'est atteint que si les conditions précédentes sont fausses : `revenu <= 25000` signifie déjà « entre 10 001 et 25 000 ».\n- Le `else` final prend tout ce qui dépasse 160 000 €.",
+   "erreur": "- Tester les seuils du plus grand au plus petit avec `<=` : `revenu <= 160000` est vrai dès le départ pour 9 000 €. → Le test « 9 000 € » échoue : attendu : 0, obtenu : 41",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape26",
+   "signature": "public int etape26(int revenu)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape26(int revenu) {\n        // Votre code ici\n\n        // Fin de votre code\n        return taux;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape26(int revenu) {\n        // Votre code ici\n        int taux;\n        if (revenu <= 10000) {\n            taux = 0;\n        } else if (revenu <= 25000) {\n            taux = 11;\n        } else if (revenu <= 75000) {\n            taux = 30;\n        } else if (revenu <= 160000) {\n            taux = 41;\n        } else {\n            taux = 45;\n        }\n        // Fin de votre code\n        return taux;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape26(int revenu) {\n        // Votre code ici\n        int taux;\n        if (revenu <= 160000) {\n            taux = 41;\n        } else if (revenu <= 75000) {\n            taux = 30;\n        } else if (revenu <= 25000) {\n            taux = 11;\n        } else if (revenu <= 10000) {\n            taux = 0;\n        } else {\n            taux = 45;\n        }\n        // Fin de votre code\n        return taux;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"9 000 €\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape26(9000));\n        });\n        test(\"10 000 €\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape26(10000));\n        });\n        test(\"10 001 €\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(11, app.etape26(10001));\n        });\n        test(\"50 000 €\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(30, app.etape26(50000));\n        });\n        test(\"160 000 €\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(41, app.etape26(160000));\n        });\n        test(\"200 000 €\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(45, app.etape26(200000));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "9 000 €",
+    "10 000 €",
+    "10 001 €",
+    "50 000 €",
+    "160 000 €",
+    "200 000 €"
+   ],
+   "exemples": [
+    {
+     "nom": "9 000 €",
+     "appel": "etape26(9000)",
+     "resultat": "0"
+    },
+    {
+     "nom": "10 000 €",
+     "appel": "etape26(10000)",
+     "resultat": "0"
+    },
+    {
+     "nom": "50 000 €",
+     "appel": "etape26(50000)",
+     "resultat": "30"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex27",
+   "num": 27,
+   "titre": "Le compte à rebours",
+   "palier": "p3",
+   "notions": "N6, N5",
+   "consigne": "Crée un tableau `rebours` qui contient `depart`, `depart - 1`, et ainsi de suite jusqu'à 0 compris (`depart` vaut au moins 0).",
+   "rappel": "",
+   "indice": "De 3 à 0 compris, combien y a-t-il de nombres ? Quelle valeur mettre dans la case d'indice i ?",
+   "decomposition": "- `new int[depart + 1]` : de `depart` à 0 compris, il y a `depart + 1` nombres.\n- `rebours[i] = depart - i;` : la case 0 reçoit `depart`, la suivante `depart - 1`.\n- Une boucle `for` conviendrait aussi ; ici, `while` avec un indice géré à la main.",
+   "erreur": "- Créer un tableau de `depart` cases : 0 n'a plus de place. → Le test « depuis 3 » échoue : le tableau devait avoir 4 case(s), il en a 3 — attendu : {3, 2, 1, 0}, obtenu : {3, 2, 1}",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape27",
+   "signature": "public int[] etape27(int depart)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape27(int depart) {\n        // Votre code ici\n\n        // Fin de votre code\n        return rebours;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape27(int depart) {\n        // Votre code ici\n        int[] rebours = new int[depart + 1];\n        int i = 0;\n        while (i < rebours.length) {\n            rebours[i] = depart - i;\n            i++;\n        }\n        // Fin de votre code\n        return rebours;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int[] etape27(int depart) {\n        // Votre code ici\n        int[] rebours = new int[depart];\n        int i = 0;\n        while (i < rebours.length) {\n            rebours[i] = depart - i;\n            i++;\n        }\n        // Fin de votre code\n        return rebours;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"depuis 3\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {3, 2, 1, 0}, app.etape27(3));\n        });\n        test(\"depuis 0\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {0}, app.etape27(0));\n        });\n        test(\"depuis 1\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {1, 0}, app.etape27(1));\n        });\n        test(\"depuis 10\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertArrayEquals(new int[] {10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0}, app.etape27(10));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "depuis 3",
+    "depuis 0",
+    "depuis 1",
+    "depuis 10"
+   ],
+   "exemples": [
+    {
+     "nom": "depuis 3",
+     "appel": "etape27(3)",
+     "resultat": "{3, 2, 1, 0}"
+    },
+    {
+     "nom": "depuis 0",
+     "appel": "etape27(0)",
+     "resultat": "{0}"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex28",
+   "num": 28,
+   "titre": "La plus longue période sèche",
+   "palier": "p3",
+   "notions": "N5, N2",
+   "consigne": "Le tableau `pluie` contient la pluie de chaque jour, en millimètres. Crée `record` : le plus grand nombre de jours secs (0 mm) consécutifs.",
+   "rappel": "",
+   "indice": "Il faut deux compteurs : lesquels ? Que devient la série en cours quand il pleut ?",
+   "decomposition": "- `enCours` : la longueur de la série de jours secs en cours.\n- Jour sec : la série s'allonge, et on met le record à jour si besoin.\n- Jour de pluie : la série retombe à 0.",
+   "erreur": "- Ne pas remettre la série à zéro quand il pleut : on compte tous les jours secs, consécutifs ou non. → Le test « deux périodes » échoue : attendu : 3, obtenu : 5",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape28",
+   "signature": "public int etape28(int[] pluie)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape28(int[] pluie) {\n        // Votre code ici\n\n        // Fin de votre code\n        return record;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape28(int[] pluie) {\n        // Votre code ici\n        int record = 0;\n        int enCours = 0;\n        for (int i = 0; i < pluie.length; i++) {\n            if (pluie[i] == 0) {\n                enCours++;\n                if (enCours > record) {\n                    record = enCours;\n                }\n            } else {\n                enCours = 0;\n            }\n        }\n        // Fin de votre code\n        return record;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape28(int[] pluie) {\n        // Votre code ici\n        int record = 0;\n        int enCours = 0;\n        for (int i = 0; i < pluie.length; i++) {\n            if (pluie[i] == 0) {\n                enCours++;\n                if (enCours > record) {\n                    record = enCours;\n                }\n            }\n        }\n        // Fin de votre code\n        return record;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"deux périodes\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(3, app.etape28(new int[] {0, 0, 3, 0, 0, 0, 1}));\n        });\n        test(\"aucun jour\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape28(new int[0]));\n        });\n        test(\"que de la pluie\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape28(new int[] {1, 2}));\n        });\n        test(\"un jour sec\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1, app.etape28(new int[] {0}));\n        });\n        test(\"période finale\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(3, app.etape28(new int[] {4, 0, 0, 0}));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "deux périodes",
+    "aucun jour",
+    "que de la pluie",
+    "un jour sec",
+    "période finale"
+   ],
+   "exemples": [
+    {
+     "nom": "deux périodes",
+     "appel": "etape28(new int[] {0, 0, 3, 0, 0, 0, 1})",
+     "resultat": "3"
+    },
+    {
+     "nom": "aucun jour",
+     "appel": "etape28(new int[0])",
+     "resultat": "0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-H1",
+   "code_notion": "H1",
+   "titre": "Refuser une valeur invalide avec une exception",
+   "palier": "p4",
+   "hors_cours": true,
+   "idee": "Quand une méthode reçoit une valeur impossible (un âge négatif, un taux de 300 %), mieux vaut s'arrêter tout de suite que calculer un résultat faux. On lève une exception : `throw new IllegalArgumentException(\"message\");`. La méthode s'arrête à cette ligne, et l'appelant reçoit l'exception ; si personne ne la traite, le programme s'arrête en affichant le message. `IllegalArgumentException` veut dire « argument illégal ». Les exceptions seront détaillées plus tard dans la formation.",
+   "syntaxe": "if (valeurInvalide) {\n    throw new IllegalArgumentException(\"ce qui ne va pas : \" + valeur);\n}",
+   "exemple": "public class ExceptionDemo {\n    public static void main(String[] args) {\n        int personnes = 0;\n        int parts = 12;\n        System.out.println(\"calcul des parts\");\n        if (personnes <= 0) {\n            throw new IllegalArgumentException(\"nombre de personnes invalide : \" + personnes);\n        }\n        System.out.println(parts / personnes);\n    }\n}",
+   "exemple_classe": "ExceptionDemo",
+   "retenir": "- Après `throw`, la méthode s'arrête : la dernière ligne de l'exemple n'est jamais exécutée.\n- Un bon message dit ce qui ne va pas, avec la valeur reçue : c'est lui qu'on lit dans les journaux d'erreurs en production.\n- Dans un test, `assertThrows(IllegalArgumentException.class, () -> appel)` vérifie que l'exception est bien levée.",
+   "piege": "écrire une instruction juste après un `throw`, dans le même bloc : elle ne pourra jamais s'exécuter, et le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeThrow {\n    public static void main(String[] args) {\n        int personnes = 0;\n        if (personnes <= 0) {\n            throw new IllegalArgumentException(\"invalide\");\n            System.out.println(\"jamais affiché\");\n        }\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex29",
+   "num": 29,
+   "titre": "Un âge impossible",
+   "palier": "p4",
+   "notions": "H1",
+   "consigne": "Crée `categorie` : `\"mineur\"` en dessous de 18 ans, `\"majeur\"` sinon. Mais si l'âge est négatif ou supérieur à 130, lève d'abord une `IllegalArgumentException` avec le message `\"âge invalide : \"` suivi de l'âge (par exemple `âge invalide : -3`).",
+   "rappel": "",
+   "indice": "Que faut-il vérifier en premier, avant tout calcul ? Comment construire le message avec la valeur reçue ?",
+   "decomposition": "- `if (age < 0 || age > 130)` : les deux façons d'être invalide.\n- `throw new IllegalArgumentException(\"âge invalide : \" + age);` : la méthode s'arrête ici, avec le message.\n- Le reste n'est exécuté que pour un âge valide.",
+   "erreur": "- Renvoyer un texte au lieu de lever l'exception : `categorie = \"invalide\";` ; l'appelant reçoit une valeur normale et ne voit pas l'erreur. → Le test « âge négatif » échoue : exception attendue : IllegalArgumentException, mais aucune exception n'a été levée",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape29",
+   "signature": "public String etape29(int age)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape29(int age) {\n        // Votre code ici\n\n        // Fin de votre code\n        return categorie;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape29(int age) {\n        // Votre code ici\n        if (age < 0 || age > 130) {\n            throw new IllegalArgumentException(\"âge invalide : \" + age);\n        }\n        String categorie = age < 18 ? \"mineur\" : \"majeur\";\n        // Fin de votre code\n        return categorie;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape29(int age) {\n        // Votre code ici\n        String categorie;\n        if (age < 0 || age > 130) {\n            categorie = \"invalide\";\n        } else {\n            categorie = age < 18 ? \"mineur\" : \"majeur\";\n        }\n        // Fin de votre code\n        return categorie;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"17 ans\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"mineur\", app.etape29(17));\n        });\n        test(\"18 ans\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"majeur\", app.etape29(18));\n        });\n        test(\"âge négatif\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> { app.etape29(-3); });\n        });\n        test(\"131 ans\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> { app.etape29(131); });\n        });\n        test(\"le message donne l'âge reçu\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> app.etape29(-3));\n            assertEquals(\"âge invalide : -3\", e.getMessage());\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "17 ans",
+    "18 ans",
+    "âge négatif",
+    "131 ans",
+    "le message donne l'âge reçu"
+   ],
+   "exemples": [
+    {
+     "nom": "17 ans",
+     "appel": "etape29(17)",
+     "resultat": "\"mineur\""
+    },
+    {
+     "nom": "18 ans",
+     "appel": "etape29(18)",
+     "resultat": "\"majeur\""
+    },
+    {
+     "nom": "âge négatif",
+     "appel": "etape29(-3)",
+     "resultat": "IllegalArgumentException"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex30",
+   "num": 30,
+   "titre": "Une remise qui a du sens",
+   "palier": "p4",
+   "notions": "H1",
+   "consigne": "Crée `prixRemise` : le prix diminué de `remisePourcent` %. Si la remise est négative ou supérieure à 100, lève une `IllegalArgumentException` avec le message `\"remise invalide : \"` suivi de la remise.",
+   "rappel": "",
+   "indice": "Quelles sont les deux bornes autorisées ? Le calcul peut-il se faire avec le prix (un `double`) en premier, pour éviter une division entière ?",
+   "decomposition": "- La vérification vient avant le calcul.\n- `prix * (100 - remisePourcent) / 100` : `prix` est un `double`, donc tout le calcul est réel.\n- 100 % est autorisé (article offert) ; 101 % ne l'est pas.",
+   "erreur": "- Oublier de vérifier : une remise de 150 % donne un prix négatif, sans aucune erreur. → Le test « remise de 150 % » échoue : exception attendue : IllegalArgumentException, mais aucune exception n'a été levée",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape30",
+   "signature": "public double etape30(double prix, int remisePourcent)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape30(double prix, int remisePourcent) {\n        // Votre code ici\n\n        // Fin de votre code\n        return prixRemise;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape30(double prix, int remisePourcent) {\n        // Votre code ici\n        if (remisePourcent < 0 || remisePourcent > 100) {\n            throw new IllegalArgumentException(\"remise invalide : \" + remisePourcent);\n        }\n        double prixRemise = prix * (100 - remisePourcent) / 100;\n        // Fin de votre code\n        return prixRemise;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape30(double prix, int remisePourcent) {\n        // Votre code ici\n        double prixRemise = prix * (100 - remisePourcent) / 100;\n        // Fin de votre code\n        return prixRemise;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"20 % de 50 €\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(40.0, app.etape30(50.0, 20), 1e-9);\n        });\n        test(\"remise totale\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(0.0, app.etape30(50.0, 100), 1e-9);\n        });\n        test(\"aucune remise\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(19.9, app.etape30(19.9, 0), 1e-9);\n        });\n        test(\"remise de 150 %\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> { app.etape30(50.0, 150); });\n        });\n        test(\"le message donne la remise reçue\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> app.etape30(50.0, -5));\n            assertEquals(\"remise invalide : -5\", e.getMessage());\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "20 % de 50 €",
+    "remise totale",
+    "aucune remise",
+    "remise de 150 %",
+    "le message donne la remise reçue"
+   ],
+   "exemples": [
+    {
+     "nom": "20 % de 50 €",
+     "appel": "etape30(50.0, 20)",
+     "resultat": "40.0"
+    },
+    {
+     "nom": "remise totale",
+     "appel": "etape30(50.0, 100)",
+     "resultat": "0.0"
+    },
+    {
+     "nom": "remise de 150 %",
+     "appel": "etape30(50.0, 150)",
+     "resultat": "IllegalArgumentException"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex31",
+   "num": 31,
+   "titre": "Des relevés cohérents",
+   "palier": "p4",
+   "notions": "H1, N5",
+   "consigne": "Le tableau `index` contient des relevés de compteur, dans l'ordre (au moins un). Un compteur ne recule jamais : si un relevé est plus petit que le précédent, lève une `IllegalArgumentException` avec le message `\"relevé incohérent à la position \"` suivi de sa position (son indice). Sinon, crée `consommation` : le dernier relevé moins le premier.",
+   "rappel": "",
+   "indice": "Chaque relevé (sauf le premier) se compare à celui d'avant : à quel indice commencer, et quelle case comparer ?",
+   "decomposition": "- La boucle commence à 1 : le premier relevé n'a pas de précédent.\n- `index[i] < index[i - 1]` : le relevé recule par rapport au précédent ; deux relevés égaux sont permis.\n- Si la boucle se termine sans exception, tous les relevés sont cohérents, et on calcule la consommation.",
+   "erreur": "- Commencer la boucle à 0 : `index[i - 1]` vaut alors `index[-1]`. → Le test « relevés croissants » échoue : Exception ArrayIndexOutOfBoundsException : case de tableau inexistante (les indices vont de 0 à length - 1) — message : « Index -1 out of bounds for length 4 » — dans AppDepassement.etape31() (ligne 6)",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape31",
+   "signature": "public int etape31(int[] index)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape31(int[] index) {\n        // Votre code ici\n\n        // Fin de votre code\n        return consommation;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape31(int[] index) {\n        // Votre code ici\n        for (int i = 1; i < index.length; i++) {\n            if (index[i] < index[i - 1]) {\n                throw new IllegalArgumentException(\"relevé incohérent à la position \" + i);\n            }\n        }\n        int consommation = index[index.length - 1] - index[0];\n        // Fin de votre code\n        return consommation;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape31(int[] index) {\n        // Votre code ici\n        for (int i = 0; i < index.length; i++) {\n            if (index[i] < index[i - 1]) {\n                throw new IllegalArgumentException(\"relevé incohérent à la position \" + i);\n            }\n        }\n        int consommation = index[index.length - 1] - index[0];\n        // Fin de votre code\n        return consommation;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"relevés croissants\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(50, app.etape31(new int[] {100, 120, 120, 150}));\n        });\n        test(\"un seul relevé\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(0, app.etape31(new int[] {80}));\n        });\n        test(\"le compteur recule\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> { app.etape31(new int[] {100, 90, 120}); });\n        });\n        test(\"le message donne la position\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> app.etape31(new int[] {5, 6, 7, 3}));\n            assertEquals(\"relevé incohérent à la position 3\", e.getMessage());\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "relevés croissants",
+    "un seul relevé",
+    "le compteur recule",
+    "le message donne la position"
+   ],
+   "exemples": [
+    {
+     "nom": "relevés croissants",
+     "appel": "etape31(new int[] {100, 120, 120, 150})",
+     "resultat": "50"
+    },
+    {
+     "nom": "un seul relevé",
+     "appel": "etape31(new int[] {80})",
+     "resultat": "0"
+    },
+    {
+     "nom": "le compteur recule",
+     "appel": "etape31(new int[] {100, 90, 120})",
+     "resultat": "IllegalArgumentException"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-H2",
+   "code_notion": "H2",
+   "titre": "Le switch à flèches",
+   "palier": "p5",
+   "hors_cours": true,
+   "idee": "Le `switch` choisit un cas selon la valeur exacte d'une variable (un entier, un caractère ou une chaîne) : `case valeur -> résultat;` donne le résultat pour cette valeur, plusieurs valeurs peuvent partager un cas (`case 6, 7 ->`), et `default ->` traite toutes les autres. Placé à droite d'un `=`, ce `switch` « à flèches » produit directement une valeur : c'est l'« extension de l'expression switch » citée dans l'historique du cours (Java 12, définitive en Java 14).",
+   "syntaxe": "String nom = switch (code) {\n    case 1 -> \"un\";\n    case 2, 3 -> \"deux ou trois\";\n    default -> \"autre\";\n};",
+   "exemple": "public class SwitchDemo {\n    public static void main(String[] args) {\n        int jour = 6;\n        String type = switch (jour) {\n            case 1, 2, 3, 4, 5 -> \"semaine\";\n            case 6, 7 -> \"week-end\";\n            default -> \"jour inconnu\";\n        };\n        System.out.println(type);\n        char note = 'B';\n        int points = switch (note) {\n            case 'A' -> 4;\n            case 'B' -> 3;\n            default -> 0;\n        };\n        System.out.println(points);\n    }\n}",
+   "exemple_classe": "SwitchDemo",
+   "retenir": "- Un `switch` qui produit une valeur se termine par `};` (comme toute instruction d'affectation).\n- `default -> throw new IllegalArgumentException(\"code inconnu\");` est permis : le cas impossible lève une exception.\n- L'ancien `switch` à deux-points (`case 1:`) continue dans le `case` suivant s'il n'y a pas de `break` ; le `switch` à flèches ne le fait jamais.",
+   "piege": "oublier `default` alors que toutes les valeurs ne sont pas couvertes : le `switch` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeSwitch {\n    public static void main(String[] args) {\n        int jour = 6;\n        String type = switch (jour) {\n            case 1, 2, 3, 4, 5 -> \"semaine\";\n            case 6, 7 -> \"week-end\";\n        };\n        System.out.println(type);\n    }\n}",
+   "java_requis": 14,
+   "java_raison": "Le switch à flèches (case 1 -> …)"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex32",
+   "num": 32,
+   "titre": "Le nombre de jours du mois",
+   "palier": "p5",
+   "notions": "H2, H1",
+   "consigne": "Crée `jours` avec un `switch` à flèches : 31 pour les mois 1, 3, 5, 7, 8, 10 et 12 ; 30 pour 4, 6, 9 et 11 ; pour février (2), 29 si l'année est bissextile, 28 sinon. Pour tout autre numéro, le `default` lève une `IllegalArgumentException` avec le message `\"mois invalide : \"` suivi du numéro.",
+   "rappel": "",
+   "indice": "Combien de cas faut-il, en regroupant les mois qui ont le même nombre de jours ? Qu'écrire après la flèche du `default` ?",
+   "decomposition": "- `case 1, 3, 5, 7, 8, 10, 12 -> 31;` : sept mois dans un seul cas.\n- `case 2 -> bissextile ? 29 : 28;` : un ternaire dans un cas.\n- `default -> throw new IllegalArgumentException(\"mois invalide : \" + mois);` : un mois impossible arrête la méthode.\n- `};` : le `switch` donne sa valeur à `jours`.",
+   "erreur": "- Oublier le `default` :",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "java_requis": 14,
+   "java_raison": "Le switch à flèches (case 1 -> …)",
+   "app": "AppDepassement",
+   "methode": "etape32",
+   "signature": "public int etape32(int mois, boolean bissextile)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape32(int mois, boolean bissextile) {\n        // Votre code ici\n\n        // Fin de votre code\n        return jours;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape32(int mois, boolean bissextile) {\n        // Votre code ici\n        int jours = switch (mois) {\n            case 1, 3, 5, 7, 8, 10, 12 -> 31;\n            case 4, 6, 9, 11 -> 30;\n            case 2 -> bissextile ? 29 : 28;\n            default -> throw new IllegalArgumentException(\"mois invalide : \" + mois);\n        };\n        // Fin de votre code\n        return jours;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape32(int mois, boolean bissextile) {\n        // Votre code ici\n        int jours = switch (mois) {\n            case 1, 3, 5, 7, 8, 10, 12 -> 31;\n            case 4, 6, 9, 11 -> 30;\n            case 2 -> bissextile ? 29 : 28;\n        };\n        // Fin de votre code\n        return jours;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    /** Le code de la méthode, tel que tu l'as écrit dans AppDepassement.java (sans les commentaires). */\n    static String source(String methode) throws Exception { return extraire(fichier(\"AppDepassement.java\"), methode); }\n\n    public static void main(String[] args) {\n        debut(args);\n        test(\"janvier\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(31, app.etape32(1, false));\n        });\n        test(\"avril\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(30, app.etape32(4, false));\n        });\n        test(\"février\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(28, app.etape32(2, false));\n        });\n        test(\"février bissextile\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(29, app.etape32(2, true));\n        });\n        test(\"mois 13\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> { app.etape32(13, false); });\n        });\n        test(\"décembre, avec un switch\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(31, app.etape32(12, true));\n            assertTrue(source(\"etape32\").contains(\"switch\"), \"un switch est attendu\");\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "janvier",
+    "avril",
+    "février",
+    "février bissextile",
+    "mois 13",
+    "décembre, avec un switch"
+   ],
+   "exemples": [
+    {
+     "nom": "janvier",
+     "appel": "etape32(1, false)",
+     "resultat": "31"
+    },
+    {
+     "nom": "avril",
+     "appel": "etape32(4, false)",
+     "resultat": "30"
+    },
+    {
+     "nom": "février",
+     "appel": "etape32(2, false)",
+     "resultat": "28"
+    },
+    {
+     "nom": "mois 13",
+     "appel": "etape32(13, false)",
+     "resultat": "IllegalArgumentException"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex33",
+   "num": 33,
+   "titre": "Le taux de TVA d'un produit",
+   "palier": "p5",
+   "notions": "H2, H1",
+   "consigne": "Chaque produit porte un code de taux de TVA : `'N'` taux normal (20 %), `'I'` taux intermédiaire (10 %), `'R'` taux réduit (5,5 %), `'P'` taux particulier (2,1 %). Crée `taux` avec un `switch` à flèches ; pour un autre code, lève une `IllegalArgumentException` avec le message `\"code de TVA inconnu : \"` suivi du code.",
+   "rappel": "",
+   "indice": "Un `char` s'écrit entre apostrophes : comment s'écrit le `case` du code N ?",
+   "decomposition": "- `switch (code)` sur un `char` : chaque `case` compare à un caractère entre apostrophes.\n- `case 'R' -> 5.5;` : le résultat est un `double`.\n- `\"code de TVA inconnu : \" + code` : le caractère s'ajoute au texte (`X`).",
+   "erreur": "- Écrire `case \"N\"` avec des guillemets : c'est une chaîne, pas un caractère.",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "java_requis": 14,
+   "java_raison": "Le switch à flèches (case 1 -> …)",
+   "app": "AppDepassement",
+   "methode": "etape33",
+   "signature": "public double etape33(char code)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape33(char code) {\n        // Votre code ici\n\n        // Fin de votre code\n        return taux;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape33(char code) {\n        // Votre code ici\n        double taux = switch (code) {\n            case 'N' -> 20.0;\n            case 'I' -> 10.0;\n            case 'R' -> 5.5;\n            case 'P' -> 2.1;\n            default -> throw new IllegalArgumentException(\"code de TVA inconnu : \" + code);\n        };\n        // Fin de votre code\n        return taux;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape33(char code) {\n        // Votre code ici\n        double taux = switch (code) {\n            case \"N\" -> 20.0;\n            case 'I' -> 10.0;\n            case 'R' -> 5.5;\n            case 'P' -> 2.1;\n            default -> throw new IllegalArgumentException(\"code de TVA inconnu : \" + code);\n        };\n        // Fin de votre code\n        return taux;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"taux normal\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(20.0, app.etape33('N'), 1e-9);\n        });\n        test(\"taux réduit\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(5.5, app.etape33('R'), 1e-9);\n        });\n        test(\"taux intermédiaire\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(10.0, app.etape33('I'), 1e-9);\n        });\n        test(\"taux particulier\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(2.1, app.etape33('P'), 1e-9);\n        });\n        test(\"code inconnu, avec son message\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> app.etape33('X'));\n            assertEquals(\"code de TVA inconnu : X\", e.getMessage());\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "taux normal",
+    "taux réduit",
+    "taux intermédiaire",
+    "taux particulier",
+    "code inconnu, avec son message"
+   ],
+   "exemples": [
+    {
+     "nom": "taux normal",
+     "appel": "etape33('N')",
+     "resultat": "20.0"
+    },
+    {
+     "nom": "taux réduit",
+     "appel": "etape33('R')",
+     "resultat": "5.5"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex34",
+   "num": 34,
+   "titre": "Les frais d'envoi par zone",
+   "palier": "p5",
+   "notions": "H2, H1",
+   "consigne": "Les frais d'envoi dépendent de la zone : 4,90 € en zone 1, 9,90 € en zone 2, 19,90 € en zones 3 et 4 ; une autre zone lève une `IllegalArgumentException` (message `\"zone inconnue : \"` suivi de la zone). Au-delà de 5 kg, on ajoute 1 € par kilo entamé au-dessus de 5 kg. Crée `frais`.",
+   "rappel": "",
+   "indice": "Fais-le en deux temps : d'abord le tarif de la zone, puis le supplément. Pour 1,5 kg de dépassement, combien de kilos sont entamés, et comment l'obtenir à partir de `(int) 1.5` ?",
+   "decomposition": "- Le `switch` donne le tarif de base, ou lève l'exception.\n- `poidsKg - 5` : le dépassement (1.5 pour 6,5 kg).\n- `(int) depassement` tronque (1) ; s'il reste une partie décimale, le kilo est entamé : on ajoute 1 (2).\n- `frais += kilosEntames;` : 1 € par kilo entamé.",
+   "erreur": "- Tronquer le dépassement sans compter le kilo entamé : 5,5 kg ne paierait aucun supplément.",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "java_requis": 14,
+   "java_raison": "Le switch à flèches (case 1 -> …)",
+   "app": "AppDepassement",
+   "methode": "etape34",
+   "signature": "public double etape34(int zone, double poidsKg)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape34(int zone, double poidsKg) {\n        // Votre code ici\n\n        // Fin de votre code\n        return frais;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape34(int zone, double poidsKg) {\n        // Votre code ici\n        double frais = switch (zone) {\n            case 1 -> 4.9;\n            case 2 -> 9.9;\n            case 3, 4 -> 19.9;\n            default -> throw new IllegalArgumentException(\"zone inconnue : \" + zone);\n        };\n        if (poidsKg > 5) {\n            double depassement = poidsKg - 5;\n            int kilosEntames = (int) depassement;\n            if (kilosEntames < depassement) {\n                kilosEntames++;\n            }\n            frais += kilosEntames;\n        }\n        // Fin de votre code\n        return frais;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape34(int zone, double poidsKg) {\n        // Votre code ici\n        double frais = switch (zone) {\n            case 1 -> 4.9;\n            case 2 -> 9.9;\n            case 3, 4 -> 19.9;\n            default -> throw new IllegalArgumentException(\"zone inconnue : \" + zone);\n        };\n        if (poidsKg > 5) {\n            frais += (int) (poidsKg - 5);\n        }\n        // Fin de votre code\n        return frais;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"zone 1, 2 kg\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(4.9, app.etape34(1, 2.0), 1e-9);\n        });\n        test(\"zone 3, 7 kg\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(21.9, app.etape34(3, 7.0), 1e-9);\n        });\n        test(\"zone 4, 5,5 kg : un kilo entamé\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(20.9, app.etape34(4, 5.5), 1e-9);\n        });\n        test(\"zone 2, 5 kg tout juste\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(9.9, app.etape34(2, 5.0), 1e-9);\n        });\n        test(\"zone 9\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> { app.etape34(9, 1.0); });\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "zone 1, 2 kg",
+    "zone 3, 7 kg",
+    "zone 4, 5,5 kg : un kilo entamé",
+    "zone 2, 5 kg tout juste",
+    "zone 9"
+   ],
+   "exemples": [
+    {
+     "nom": "zone 1, 2 kg",
+     "appel": "etape34(1, 2.0)",
+     "resultat": "4.9"
+    },
+    {
+     "nom": "zone 3, 7 kg",
+     "appel": "etape34(3, 7.0)",
+     "resultat": "21.9"
+    },
+    {
+     "nom": "zone 9",
+     "appel": "etape34(9, 1.0)",
+     "resultat": "IllegalArgumentException"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-H3",
+   "code_notion": "H3",
+   "titre": "Interrompre une boucle avec break et continue",
+   "palier": "p6",
+   "hors_cours": true,
+   "idee": "`break` sort immédiatement de la boucle, même si sa condition est encore vraie : on l'utilise pour arrêter une recherche dès que le résultat est trouvé. `continue` abandonne le tour en cours et passe directement au suivant : on l'utilise pour ignorer une valeur. Le cours le note : pour interrompre un parcours, on utilise la boucle `for` classique.",
+   "syntaxe": "for (int i = 0; i < t.length; i++) {\n    if (conditionPourIgnorer) {\n        continue;   // tour suivant\n    }\n    if (conditionPourArreter) {\n        break;      // fin de la boucle\n    }\n}",
+   "exemple": "public class BreakDemo {\n    public static void main(String[] args) {\n        int[] codes = {7, 3, 0, 9, 4};\n        int position = -1;\n        for (int i = 0; i < codes.length; i++) {\n            if (codes[i] == 0) {\n                position = i;\n                break;\n            }\n        }\n        System.out.println(\"premier zéro en position \" + position);\n        int somme = 0;\n        for (int i = 0; i < codes.length; i++) {\n            if (codes[i] == 9) {\n                continue;\n            }\n            somme += codes[i];\n        }\n        System.out.println(\"somme sans les 9 : \" + somme);\n    }\n}",
+   "exemple_classe": "BreakDemo",
+   "retenir": "- `break` sort de la boucle la plus proche seulement.\n- Dans un `for`, `continue` exécute quand même l'incrément (`i++`) avant le tour suivant.",
+   "piege": "`break` en dehors d'une boucle (ou d'un `switch`) ne compile pas : le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeBreak {\n    public static void main(String[] args) {\n        int code = 0;\n        if (code == 0) {\n            break;\n        }\n        System.out.println(code);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex35",
+   "num": 35,
+   "titre": "Le mois du dépassement",
+   "palier": "p6",
+   "notions": "H3, N5",
+   "consigne": "Le tableau `depenses` contient les dépenses de chaque mois. Crée `mois` : le numéro (1 pour le premier mois) du premier mois où le cumul des dépenses dépasse strictement le budget, ou 0 si cela n'arrive jamais. Arrête la boucle dès que tu as trouvé.",
+   "rappel": "",
+   "indice": "Que faut-il mettre à jour à chaque mois avant de comparer ? Quand on a trouvé, pourquoi continuer la boucle serait-il une erreur ?",
+   "decomposition": "- `cumul += depenses[i];` : le total depuis le premier mois.\n- `if (cumul > budget)` : strictement, donc 500 sur 500 ne dépasse pas.\n- `mois = i + 1;` : l'indice commence à 0, le numéro de mois à 1.\n- `break;` : sans lui, la boucle continuerait et `mois` prendrait le numéro du dernier mois en dépassement.",
+   "erreur": "- Oublier le `break` : le dernier mois en dépassement écrase le premier. → Le test « dépassement au 3e mois » échoue : attendu : 3, obtenu : 4",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape35",
+   "signature": "public int etape35(int[] depenses, int budget)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape35(int[] depenses, int budget) {\n        // Votre code ici\n\n        // Fin de votre code\n        return mois;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape35(int[] depenses, int budget) {\n        // Votre code ici\n        int mois = 0;\n        int cumul = 0;\n        for (int i = 0; i < depenses.length; i++) {\n            cumul += depenses[i];\n            if (cumul > budget) {\n                mois = i + 1;\n                break;\n            }\n        }\n        // Fin de votre code\n        return mois;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape35(int[] depenses, int budget) {\n        // Votre code ici\n        int mois = 0;\n        int cumul = 0;\n        for (int i = 0; i < depenses.length; i++) {\n            cumul += depenses[i];\n            if (cumul > budget) {\n                mois = i + 1;\n            }\n        }\n        // Fin de votre code\n        return mois;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"dépassement au 3e mois\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(3, app.etape35(new int[] {100, 200, 300, 400}, 500));\n        });\n        test(\"jamais dépassé\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(0, app.etape35(new int[] {100}, 500));\n        });\n        test(\"dès le 1er mois\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(1, app.etape35(new int[] {600}, 500));\n        });\n        test(\"atteindre n'est pas dépasser\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(3, app.etape35(new int[] {100, 400, 1}, 500));\n        });\n        test(\"aucune dépense\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(0, app.etape35(new int[0], 0));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "dépassement au 3e mois",
+    "jamais dépassé",
+    "dès le 1er mois",
+    "atteindre n'est pas dépasser",
+    "aucune dépense"
+   ],
+   "exemples": [
+    {
+     "nom": "dépassement au 3e mois",
+     "appel": "etape35(new int[] {100, 200, 300, 400}, 500)",
+     "resultat": "3"
+    },
+    {
+     "nom": "jamais dépassé",
+     "appel": "etape35(new int[] {100}, 500)",
+     "resultat": "0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex36",
+   "num": 36,
+   "titre": "Ignorer les relevés manquants",
+   "palier": "p6",
+   "notions": "H3, N5",
+   "consigne": "Une station météo enregistre une température par heure ; une panne est notée -999. Crée `moyenne` : la moyenne des températures valides, en ignorant les -999 avec `continue` (0 s'il n'y a aucune valeur valide).",
+   "rappel": "",
+   "indice": "Que doit-il se passer pour une valeur -999 : l'additionner, la compter, ou passer directement au tour suivant ?",
+   "decomposition": "- `if (temperatures[i] == -999) { continue; }` : la panne est ignorée, ni additionnée ni comptée.\n- Les lignes suivantes ne traitent que les valeurs valides.\n- La division est protégée contre le cas « aucune valeur valide ».",
+   "erreur": "- Compter les pannes dans le nombre de valeurs : `nombre++;` placé avant le `continue`. → Le test « une panne » échoue : attendu : 13.0, obtenu : 8.666666666666666",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape36",
+   "signature": "public double etape36(int[] temperatures)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape36(int[] temperatures) {\n        // Votre code ici\n\n        // Fin de votre code\n        return moyenne;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape36(int[] temperatures) {\n        // Votre code ici\n        int somme = 0;\n        int nombre = 0;\n        for (int i = 0; i < temperatures.length; i++) {\n            if (temperatures[i] == -999) {\n                continue;\n            }\n            somme += temperatures[i];\n            nombre++;\n        }\n        double moyenne = nombre == 0 ? 0 : (double) somme / nombre;\n        // Fin de votre code\n        return moyenne;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public double etape36(int[] temperatures) {\n        // Votre code ici\n        int somme = 0;\n        int nombre = 0;\n        for (int i = 0; i < temperatures.length; i++) {\n            nombre++;\n            if (temperatures[i] == -999) {\n                continue;\n            }\n            somme += temperatures[i];\n        }\n        double moyenne = nombre == 0 ? 0 : (double) somme / nombre;\n        // Fin de votre code\n        return moyenne;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    /** Le code de la méthode, tel que tu l'as écrit dans AppDepassement.java (sans les commentaires). */\n    static String source(String methode) throws Exception { return extraire(fichier(\"AppDepassement.java\"), methode); }\n\n    public static void main(String[] args) {\n        debut(args);\n        test(\"une panne\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(13.0, app.etape36(new int[] {12, -999, 14}), 1e-9);\n        });\n        test(\"que des pannes\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(0.0, app.etape36(new int[] {-999, -999}), 1e-9);\n        });\n        test(\"aucun relevé\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(0.0, app.etape36(new int[0]), 1e-9);\n        });\n        test(\"températures négatives, avec continue\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(-2.5, app.etape36(new int[] {-3, -2, -999}), 1e-9);\n            assertTrue(source(\"etape36\").contains(\"continue\"), \"continue est attendu\");\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "une panne",
+    "que des pannes",
+    "aucun relevé",
+    "températures négatives, avec continue"
+   ],
+   "exemples": [
+    {
+     "nom": "une panne",
+     "appel": "etape36(new int[] {12, -999, 14})",
+     "resultat": "13.0"
+    },
+    {
+     "nom": "que des pannes",
+     "appel": "etape36(new int[] {-999, -999})",
+     "resultat": "0.0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex37",
+   "num": 37,
+   "titre": "La clé d'un numéro SIREN",
+   "palier": "p6",
+   "notions": "N6, N2",
+   "consigne": "Un numéro SIREN (9 chiffres) est valide si sa formule de Luhn est juste : en partant du chiffre des unités, on double un chiffre sur deux (le 2e, le 4e, et ainsi de suite) en retirant 9 si le double dépasse 9, puis on additionne tous les chiffres obtenus ; le total doit être un multiple de 10. Crée `valide`.",
+   "rappel": "",
+   "indice": "Comment obtenir le chiffre des unités, puis retirer ce chiffre du nombre ? Comment savoir si le chiffre en cours est de rang pair ou impair ?",
+   "decomposition": "- `reste % 10` : le chiffre des unités ; `reste /= 10` le retire.\n- `rang` : 0 pour les unités, 1 pour les dizaines ; les rangs impairs sont doublés.\n- `if (chiffre > 9) { chiffre -= 9; }` : 7 × 2 = 14 devient 5 (la somme 1 + 4).\n- `somme % 10 == 0` : la clé est juste.",
+   "erreur": "- Doubler les chiffres de rang pair (en commençant par les unités) : le contrôle échoue sur des numéros valides. → Le test « 732 829 320 » échoue : attendu : true, obtenu : false",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape37",
+   "signature": "public boolean etape37(int siren)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape37(int siren) {\n        // Votre code ici\n\n        // Fin de votre code\n        return valide;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape37(int siren) {\n        // Votre code ici\n        int somme = 0;\n        int rang = 0;\n        int reste = siren;\n        while (reste > 0) {\n            int chiffre = reste % 10;\n            if (rang % 2 == 1) {\n                chiffre *= 2;\n                if (chiffre > 9) {\n                    chiffre -= 9;\n                }\n            }\n            somme += chiffre;\n            reste /= 10;\n            rang++;\n        }\n        boolean valide = somme % 10 == 0;\n        // Fin de votre code\n        return valide;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape37(int siren) {\n        // Votre code ici\n        int somme = 0;\n        int rang = 0;\n        int reste = siren;\n        while (reste > 0) {\n            int chiffre = reste % 10;\n            if (rang % 2 == 0) {\n                chiffre *= 2;\n                if (chiffre > 9) {\n                    chiffre -= 9;\n                }\n            }\n            somme += chiffre;\n            reste /= 10;\n            rang++;\n        }\n        boolean valide = somme % 10 == 0;\n        // Fin de votre code\n        return valide;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"732 829 320\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape37(732829320));\n        });\n        test(\"123 456 789\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(false, app.etape37(123456789));\n        });\n        test(\"443 061 841\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape37(443061841));\n        });\n        test(\"552 100 554\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape37(552100554));\n        });\n        test(\"110 000 000\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(false, app.etape37(110000000));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "732 829 320",
+    "123 456 789",
+    "443 061 841",
+    "552 100 554",
+    "110 000 000"
+   ],
+   "exemples": [
+    {
+     "nom": "732 829 320",
+     "appel": "etape37(732829320)",
+     "resultat": "true"
+    },
+    {
+     "nom": "123 456 789",
+     "appel": "etape37(123456789)",
+     "resultat": "false"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex38",
+   "num": 38,
+   "titre": "Les jours ouvrés du mois",
+   "palier": "p6",
+   "notions": "N4, N1",
+   "consigne": "Les jours de la semaine sont numérotés de 0 (lundi) à 6 (dimanche). Un mois commence le jour `premierJour` et compte `nombreDeJours` jours. Crée `ouvres` : le nombre de jours du lundi au vendredi dans ce mois (sans tenir compte des jours fériés).",
+   "rappel": "",
+   "indice": "Pour le j-ième jour du mois (j = 0 pour le 1er), comment calculer son numéro dans la semaine ? Quels numéros sont des jours ouvrés ?",
+   "decomposition": "- La boucle fait un tour par jour du mois.\n- `(premierJour + j) % 7` : le jour de la semaine, qui recommence à 0 après 6.\n- `<= 4` : du lundi (0) au vendredi (4).",
+   "erreur": "- Oublier le `% 7` : à partir du 8e jour, le numéro dépasse 6, et plus aucun jour n'est compté. → Le test « 30 jours, commence un lundi » échoue : attendu : 22, obtenu : 5",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape38",
+   "signature": "public int etape38(int premierJour, int nombreDeJours)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape38(int premierJour, int nombreDeJours) {\n        // Votre code ici\n\n        // Fin de votre code\n        return ouvres;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape38(int premierJour, int nombreDeJours) {\n        // Votre code ici\n        int ouvres = 0;\n        for (int j = 0; j < nombreDeJours; j++) {\n            int jourDeSemaine = (premierJour + j) % 7;\n            if (jourDeSemaine <= 4) {\n                ouvres++;\n            }\n        }\n        // Fin de votre code\n        return ouvres;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape38(int premierJour, int nombreDeJours) {\n        // Votre code ici\n        int ouvres = 0;\n        for (int j = 0; j < nombreDeJours; j++) {\n            int jourDeSemaine = premierJour + j;\n            if (jourDeSemaine <= 4) {\n                ouvres++;\n            }\n        }\n        // Fin de votre code\n        return ouvres;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"30 jours, commence un lundi\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(22, app.etape38(0, 30));\n        });\n        test(\"31 jours, commence un samedi\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(21, app.etape38(5, 31));\n        });\n        test(\"28 jours, commence un dimanche\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(20, app.etape38(6, 28));\n        });\n        test(\"31 jours, commence un vendredi\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(21, app.etape38(4, 31));\n        });\n        test(\"29 jours, commence un mercredi\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(21, app.etape38(2, 29));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "30 jours, commence un lundi",
+    "31 jours, commence un samedi",
+    "28 jours, commence un dimanche",
+    "31 jours, commence un vendredi",
+    "29 jours, commence un mercredi"
+   ],
+   "exemples": [
+    {
+     "nom": "30 jours, commence un lundi",
+     "appel": "etape38(0, 30)",
+     "resultat": "22"
+    },
+    {
+     "nom": "31 jours, commence un samedi",
+     "appel": "etape38(5, 31)",
+     "resultat": "21"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex39",
+   "num": 39,
+   "titre": "Mini-projet : l'impôt par tranches",
+   "palier": "p6",
+   "notions": "N5, N4, N1",
+   "consigne": "Avec le barème simplifié de l'exercice 26 (0 % jusqu'à 10 000 €, 11 % jusqu'à 25 000 €, 30 % jusqu'à 75 000 €, 41 % jusqu'à 160 000 €, 45 % au-delà), chaque taux ne s'applique qu'à la part du revenu comprise dans sa tranche. Les seuils et les taux sont déjà dans deux tableaux. Crée `impot` (en euros entiers) avec une boucle sur les tranches.",
+   "rappel": "La classe `Math` (série 1, Notion H1) : `Math.min(a, b)` renvoie le plus petit des deux nombres, `Math.max(a, b)` le plus grand. Exemple d'une autre forme :\n\n```java\nint places = Math.min(demandes, 50);   // jamais plus de 50\n```",
+   "indice": "Pour la tranche t, quelles sont ses bornes basse et haute ? Quelle part du revenu tombe dedans (rien si le revenu est en dessous de la borne basse) ?",
+   "decomposition": "- `bas = seuils[t]` et `haut = seuils[t + 1]` ; la dernière tranche n'a pas de borne haute : on prend le revenu.\n- `if (revenu > bas)` : la tranche n'est concernée que si le revenu la dépasse.\n- `Math.min(revenu, haut) - bas` : la part du revenu dans la tranche (Math.min : série 1, H1).\n- Pour 50 000 € : 15 000 × 11 % + 25 000 × 30 % = 1 650 + 7 500 = 9 150 €.",
+   "erreur": "- Appliquer le taux de la tranche du revenu à tout le revenu : 50 000 € donnerait 30 % de 50 000 = 15 000 €. → Le test « 20 000 € » échoue : attendu : 1100L, obtenu : 2200L",
+   "plus_loin": "",
+   "exactitude": "Le vrai barème de l'impôt sur le revenu a d'autres seuils, mis à jour chaque année, et il s'applique au revenu imposable divisé par le nombre de parts du foyer. Le principe des tranches, lui, est bien celui-ci.",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape39",
+   "signature": "public long etape39(long revenu)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public long etape39(long revenu) {\n        long[] seuils = {0, 10000, 25000, 75000, 160000};\n        int[] taux = {0, 11, 30, 41, 45};\n        // Votre code ici\n\n        // Fin de votre code\n        return impot;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public long etape39(long revenu) {\n        long[] seuils = {0, 10000, 25000, 75000, 160000};\n        int[] taux = {0, 11, 30, 41, 45};\n        // Votre code ici\n        long impot = 0;\n        for (int t = 0; t < seuils.length; t++) {\n            long bas = seuils[t];\n            long haut = t + 1 < seuils.length ? seuils[t + 1] : revenu;\n            if (revenu > bas) {\n                long part = Math.min(revenu, haut) - bas;\n                impot += part * taux[t] / 100;\n            }\n        }\n        // Fin de votre code\n        return impot;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public long etape39(long revenu) {\n        long[] seuils = {0, 10000, 25000, 75000, 160000};\n        int[] taux = {0, 11, 30, 41, 45};\n        // Votre code ici\n        long impot = 0;\n        for (int t = 0; t < seuils.length; t++) {\n            if (revenu > seuils[t]) {\n                impot = revenu * taux[t] / 100;\n            }\n        }\n        // Fin de votre code\n        return impot;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"8 000 €\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(0L, app.etape39(8000));\n        });\n        test(\"20 000 €\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(1100L, app.etape39(20000));\n        });\n        test(\"50 000 €\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(9150L, app.etape39(50000));\n        });\n        test(\"100 000 €\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(26900L, app.etape39(100000));\n        });\n        test(\"200 000 €\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(69500L, app.etape39(200000));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "8 000 €",
+    "20 000 €",
+    "50 000 €",
+    "100 000 €",
+    "200 000 €"
+   ],
+   "exemples": [
+    {
+     "nom": "8 000 €",
+     "appel": "etape39(8000)",
+     "resultat": "0L"
+    },
+    {
+     "nom": "20 000 €",
+     "appel": "etape39(20000)",
+     "resultat": "1100L"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex40",
+   "num": 40,
+   "titre": "Mini-projet : la durée d'un prêt",
+   "palier": "p6",
+   "notions": "H1, N6, N2",
+   "consigne": "Un prêt de `capitalCentimes` est remboursé par mensualités fixes. Chaque mois, les intérêts (capital restant × taux pour mille / 1000, arrondi au centime le plus proche) s'ajoutent, puis la mensualité est retirée. Crée `mois` : le nombre de mensualités nécessaires pour que le capital restant soit nul ou négatif. Si la mensualité ne couvre pas les intérêts du premier mois, le prêt ne finirait jamais : lève alors une `IllegalArgumentException` (message `\"mensualité trop faible\"`) avant la boucle.",
+   "rappel": "",
+   "indice": "Calcule d'abord les intérêts du premier mois pour décider s'il faut lever l'exception. Ensuite, quelle boucle convient quand on ne sait pas combien de mois il faudra ?",
+   "decomposition": "- Les intérêts du premier mois sont les plus élevés (le capital ne fait que baisser ensuite) : si la mensualité ne les dépasse pas, le capital ne baisse jamais. C'est la boucle infinie qu'on évite.\n- `+ 500` puis `/ 1000` : l'arrondi au plus proche avec des entiers (série 1, exercice 20).\n- `while (restant > 0)` : un tour par mois.\n- Tout est en centimes, dans des `long` : aucun arrondi caché.",
+   "erreur": "- Vérifier avec `<` au lieu de `<=` : une mensualité égale aux intérêts laisse le capital inchangé chaque mois, et la boucle ne s'arrête plus (le test est arrêté au bout de 5 secondes). → Le test « mensualité égale aux intérêts » échoue : Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'y a pas de « ; » juste après « while (...) »).",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape40",
+   "signature": "public int etape40(long capitalCentimes, long mensualiteCentimes, int tauxMensuelPourMille)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape40(long capitalCentimes, long mensualiteCentimes, int tauxMensuelPourMille) {\n        // Votre code ici\n\n        // Fin de votre code\n        return mois;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape40(long capitalCentimes, long mensualiteCentimes, int tauxMensuelPourMille) {\n        // Votre code ici\n        long interetsPremierMois = (capitalCentimes * tauxMensuelPourMille + 500) / 1000;\n        if (mensualiteCentimes <= interetsPremierMois) {\n            throw new IllegalArgumentException(\"mensualité trop faible\");\n        }\n        int mois = 0;\n        long restant = capitalCentimes;\n        while (restant > 0) {\n            long interets = (restant * tauxMensuelPourMille + 500) / 1000;\n            restant = restant + interets - mensualiteCentimes;\n            mois++;\n        }\n        // Fin de votre code\n        return mois;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape40(long capitalCentimes, long mensualiteCentimes, int tauxMensuelPourMille) {\n        // Votre code ici\n        long interetsPremierMois = (capitalCentimes * tauxMensuelPourMille + 500) / 1000;\n        if (mensualiteCentimes < interetsPremierMois) {\n            throw new IllegalArgumentException(\"mensualité trop faible\");\n        }\n        int mois = 0;\n        long restant = capitalCentimes;\n        while (restant > 0) {\n            long interets = (restant * tauxMensuelPourMille + 500) / 1000;\n            restant = restant + interets - mensualiteCentimes;\n            mois++;\n        }\n        // Fin de votre code\n        return mois;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"1 000 €, 100 € par mois, 5 pour mille\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(11, app.etape40(100000, 10000, 5));\n        });\n        test(\"sans intérêts\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(10, app.etape40(1000000, 100000, 0));\n        });\n        test(\"1 000 €, 500 € par mois, 10 pour mille\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(3, app.etape40(100000, 50000, 10));\n        });\n        test(\"une seule mensualité suffit\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(1, app.etape40(50000, 60000, 5));\n        });\n        test(\"mensualité égale aux intérêts\", () -> {\n            AppDepassement app = new AppDepassement();\n            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> { app.etape40(1000000, 5000, 5); });\n        });\n        test(\"10 000 €, 300 € par mois, 8 pour mille\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(39, app.etape40(1000000, 30000, 8));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "1 000 €, 100 € par mois, 5 pour mille",
+    "sans intérêts",
+    "1 000 €, 500 € par mois, 10 pour mille",
+    "une seule mensualité suffit",
+    "mensualité égale aux intérêts",
+    "10 000 €, 300 € par mois, 8 pour mille"
+   ],
+   "exemples": [
+    {
+     "nom": "1 000 €, 100 € par mois, 5 pour mille",
+     "appel": "etape40(100000, 10000, 5)",
+     "resultat": "11"
+    },
+    {
+     "nom": "sans intérêts",
+     "appel": "etape40(1000000, 100000, 0)",
+     "resultat": "10"
+    },
+    {
+     "nom": "mensualité égale aux intérêts",
+     "appel": "etape40(1000000, 5000, 5)",
+     "resultat": "IllegalArgumentException"
+    }
+   ],
+   "montre": []
+  }
+ ],
+ "paliers": [
+  {
+   "id": "p1",
+   "num": 1,
+   "titre": "Rappels",
+   "intro": "On se remet en route avec deux notions de la série 1, utiles dans tous les exercices de celle-ci : l'opérateur ternaire et les tableaux. Chaque étape est une méthode de la classe `AppRappels`."
+  },
+  {
+   "id": "p2",
+   "num": 2,
+   "titre": "Progression",
+   "intro": "Chaque structure de contrôle du chapitre 5 est présentée par un bloc Notion, puis pratiquée seule, de façon très guidée ; les exercices 10 à 14 en combinent deux. Les étapes sont dans `AppProgression.java`."
+  },
+  {
+   "id": "p3",
+   "num": 3,
+   "titre": "Niveau cours",
+   "intro": "Le niveau des TP du cours (comme les étapes 5, 8 et 9 du TP « App » sur les variables et les boucles) : des étapes courtes, qui mélangent conditions, boucles et tableaux. Les étapes sont dans `AppNiveauCours.java`."
+  },
+  {
+   "id": "p4",
+   "num": 5,
+   "titre": "Dépassement · A. Refuser les valeurs invalides",
+   "intro": "Au-delà du cours, ce qui sert en vrai : une méthode qui reçoit une valeur absurde doit s'arrêter avec un message clair, au lieu de calculer un résultat faux. Les étapes du palier 5 sont dans `AppDepassement.java`."
+  },
+  {
+   "id": "p5",
+   "num": 5,
+   "titre": "Dépassement · B. Choisir selon une valeur",
+   "intro": "Quand le choix dépend de la valeur exacte d'une variable (un mois, un code), le `switch` à flèches remplace une longue suite de `else if`."
+  },
+  {
+   "id": "p6",
+   "num": 5,
+   "titre": "Dépassement · C. Interrompre une boucle, et deux mini-projets",
+   "intro": "Arrêter une boucle dès qu'on a trouvé, ignorer une valeur manquante, puis deux calculs réels : la clé de contrôle d'un numéro SIREN et l'impôt par tranches."
+  }
+ ],
+ "titre": "Les structures de contrôle",
+ "memo": "if (c) { } else if (c2) { } else { }   → exécute le premier bloc dont la condition est vraie\nfor (int i = 0; i < n; i++) { }        → répète n fois (i de 0 à n - 1)\nfor (int i = 0; i < t.length; i++)     → parcourt un tableau : t[i] à chaque tour\nwhile (c) { }                          → répète tant que c est vrai (peut faire 0 tour)\ndo { } while (c);                      → au moins un tour, puis tant que c est vrai\ntotal += t[i];   compteur++;           → accumuler, compter dans une boucle\nthrow new IllegalArgumentException(m); → refuser une valeur invalide (hors cours)\nswitch (x) { case 1, 2 -> v; default -> w; }  → choisir selon une valeur exacte (hors cours)\nbreak;   continue;                     → sortir de la boucle ; passer au tour suivant",
+ "je_sais": "- [ ] Exécuter un bloc seulement si une condition est vraie, avec ou sans `else`\n- [ ] Enchaîner des `else if` dans le bon ordre, avec un `else` final\n- [ ] Écrire une boucle `for` qui fait exactement le bon nombre de tours\n- [ ] Parcourir un tableau pour additionner, compter ou chercher un maximum\n- [ ] Choisir entre `for`, `while` et `do` / `while` selon le nombre de tours connu ou non\n- [ ] Repérer et corriger une boucle infinie\n- [ ] Refuser une valeur invalide avec `IllegalArgumentException` et un message clair\n- [ ] Remplacer une longue suite de `else if` par un `switch` à flèches\n- [ ] Calculer un impôt par tranches et vérifier une clé de contrôle",
+ "notions_couvertes": "(cours, chapitre 5, dans l'ordre du cours, plus la fin de la partie 4.2 « Parcourir un tableau », qui renvoie à ce chapitre) l'instruction `if` · `if` avec `else` · les conditions imbriquées `else if` · la boucle `for` · parcourir un tableau avec `for` · la boucle `while` et la boucle infinie · la boucle `do` / `while`. En rappel (palier 1) : l'opérateur ternaire et les tableaux (série 1).",
+ "hors_cours": "refuser une valeur invalide avec une exception (`IllegalArgumentException`) · le `switch` à flèches (cité dans l'historique du cours, Java 12, sans être détaillé) · `break` et `continue`."
+}

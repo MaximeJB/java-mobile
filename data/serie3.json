@@ -1,0 +1,2542 @@
+{
+ "items": [
+  {
+   "kind": "exercice",
+   "id": "ex01",
+   "num": 1,
+   "titre": "Le niveau de la batterie",
+   "palier": "p1",
+   "notions": "rappel",
+   "consigne": "Crée une variable `niveau` : `\"faible\"` en dessous de 20 %, `\"moyen\"` de 20 à 79 %, `\"plein\"` à partir de 80 %.",
+   "rappel": "Les conditions enchaînées (série 2, Notion N3) : Java teste les conditions dans l'ordre et exécute le bloc de la première vraie ; le `else` final prend tous les autres cas. Exemple d'une autre forme :\n\n```java\nint frais;\nif (distance > 100) {\n    frais = 30;\n} else if (distance > 20) {\n    frais = 10;\n} else {\n    frais = 0;\n}\n```",
+   "indice": "Dans quel ordre tester les seuils pour n'avoir qu'une comparaison par condition ?",
+   "decomposition": "- `if (pourcentage < 20)` : le cas le plus bas d'abord.\n- `else if (pourcentage < 80)` : n'est testé que si le pourcentage vaut au moins 20.\n- `else` : 80 et plus.",
+   "erreur": "- Écrire `pourcentage <= 80` pour « moyen » : 80 % serait « moyen ». → Le test « 80 % » échoue : attendu : \"plein\", obtenu : \"moyen\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppRappels",
+   "methode": "etape1",
+   "signature": "public String etape1(int pourcentage)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public String etape1(int pourcentage) {\n        // Votre code ici\n\n        // Fin de votre code\n        return niveau;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public String etape1(int pourcentage) {\n        // Votre code ici\n        String niveau;\n        if (pourcentage < 20) {\n            niveau = \"faible\";\n        } else if (pourcentage < 80) {\n            niveau = \"moyen\";\n        } else {\n            niveau = \"plein\";\n        }\n        // Fin de votre code\n        return niveau;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public String etape1(int pourcentage) {\n        // Votre code ici\n        String niveau;\n        if (pourcentage < 20) {\n            niveau = \"faible\";\n        } else if (pourcentage <= 80) {\n            niveau = \"moyen\";\n        } else {\n            niveau = \"plein\";\n        }\n        // Fin de votre code\n        return niveau;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"5 %\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(\"faible\", app.etape1(5));\n        });\n        test(\"20 %\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(\"moyen\", app.etape1(20));\n        });\n        test(\"79 %\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(\"moyen\", app.etape1(79));\n        });\n        test(\"80 %\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(\"plein\", app.etape1(80));\n        });\n        test(\"0 %\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(\"faible\", app.etape1(0));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "5 %",
+    "20 %",
+    "79 %",
+    "80 %",
+    "0 %"
+   ],
+   "exemples": [
+    {
+     "nom": "5 %",
+     "appel": "etape1(5)",
+     "resultat": "\"faible\""
+    },
+    {
+     "nom": "20 %",
+     "appel": "etape1(20)",
+     "resultat": "\"moyen\""
+    },
+    {
+     "nom": "80 %",
+     "appel": "etape1(80)",
+     "resultat": "\"plein\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex02",
+   "num": 2,
+   "titre": "La somme des montants pairs",
+   "palier": "p1",
+   "notions": "rappel",
+   "consigne": "Crée `somme` : la somme des seuls montants pairs du tableau (0 si aucun).",
+   "rappel": "Parcourir un tableau (série 2, Notion N5) : `for (int i = 0; i < t.length; i++)`, et `t[i]` est l'élément de chaque tour ; `somme += x;` ajoute `x` à la somme (série 1, Notion N7). Exemple d'une autre forme :\n\n```java\nfor (int i = 0; i < noms.length; i++) {\n    System.out.println(i + \" : \" + noms[i]);\n}\n```",
+   "indice": "Quelle valeur de départ pour la somme ? Pour chaque montant, quelle condition décide s'il faut l'ajouter ?",
+   "decomposition": "- `int somme = 0;` : la somme de départ.\n- `montants[i] % 2 == 0` : pair, y compris pour les négatifs.\n- `somme += montants[i];` : seulement dans le `if`.",
+   "erreur": "- Tester `montants[i] % 2 == 1` pour exclure les impairs : -3 % 2 vaut -1, donc -3 serait ajouté. → Le test « montants négatifs » échoue : attendu : 4, obtenu : 1",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppRappels",
+   "methode": "etape2",
+   "signature": "public int etape2(int[] montants)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public int etape2(int[] montants) {\n        // Votre code ici\n\n        // Fin de votre code\n        return somme;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public int etape2(int[] montants) {\n        // Votre code ici\n        int somme = 0;\n        for (int i = 0; i < montants.length; i++) {\n            if (montants[i] % 2 == 0) {\n                somme += montants[i];\n            }\n        }\n        // Fin de votre code\n        return somme;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppRappels.java",
+     "code": "public class AppRappels {\n\n    public int etape2(int[] montants) {\n        // Votre code ici\n        int somme = 0;\n        for (int i = 0; i < montants.length; i++) {\n            if (montants[i] % 2 == 1) {\n                continue;\n            }\n            somme += montants[i];\n        }\n        // Fin de votre code\n        return somme;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"quatre montants\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(14, app.etape2(new int[] {4, 7, 10, 3}));\n        });\n        test(\"aucun montant\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(0, app.etape2(new int[0]));\n        });\n        test(\"que des impairs\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(0, app.etape2(new int[] {1, 3}));\n        });\n        test(\"montants négatifs\", () -> {\n            AppRappels app = new AppRappels();\n            assertEquals(4, app.etape2(new int[] {-2, -3, 6}));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "quatre montants",
+    "aucun montant",
+    "que des impairs",
+    "montants négatifs"
+   ],
+   "exemples": [
+    {
+     "nom": "quatre montants",
+     "appel": "etape2(new int[] {4, 7, 10, 3})",
+     "resultat": "14"
+    },
+    {
+     "nom": "aucun montant",
+     "appel": "etape2(new int[0])",
+     "resultat": "0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N1",
+   "code_notion": "N1",
+   "titre": "Construire une chaîne de caractères",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "En Java, une chaîne de caractères est un objet de la classe `String`. Le plus souvent, on l'écrit littéralement entre guillemets doubles ; on peut aussi l'instancier avec l'opérateur `new` (`new String(\"texte\")`), ou la déclarer avec `var`. Depuis Java 15, un text block, ouvert et fermé par trois guillemets `\"\"\"`, écrit une chaîne sur plusieurs lignes : chaque passage à la ligne du code devient un saut de ligne dans la chaîne.",
+   "syntaxe": "String nom = \"Dupont\";\nString copie = new String(nom);\nvar ville = \"Toulouse\";\nString bloc = \"\"\"\n    première ligne\n    deuxième ligne\n    \"\"\";",
+   "exemple": "public class ChaineDemo {\n    public static void main(String[] args) {\n        String vide = new String();\n        var service = \"SIP\";\n        String menu = \"\"\"\n            1. Déclarer\n            2. Payer\n            \"\"\";\n        System.out.println(\"[\" + vide + \"]\");\n        System.out.println(service);\n        System.out.print(menu);\n        System.out.println(\"fin\");\n    }\n}",
+   "exemple_classe": "ChaineDemo",
+   "retenir": "- Guillemets doubles pour une chaîne (`\"A\"`), apostrophes pour un seul caractère `char` (`'A'`) : le cours insiste sur ce point.\n- Dans un text block, l'indentation commune à toutes les lignes est retirée, et la chaîne se termine par un saut de ligne si les `\"\"\"` de fin sont seuls sur leur ligne.\n- Le cours dit « Depuis Java 17 » pour les text blocks ; en réalité ils sont définitifs depuis Java 15, comme l'indique son propre tableau des versions.",
+   "piege": "confondre apostrophes et guillemets : `String code = 'SIP';` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeGuillemets {\n    public static void main(String[] args) {\n        String code = 'SIP';\n        System.out.println(code);\n    }\n}",
+   "java_requis": 15,
+   "java_raison": "Les blocs de texte (entre trois guillemets \"\"\")"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex03",
+   "num": 3,
+   "titre": "Le bandeau d'accueil",
+   "palier": "p2",
+   "notions": "N1",
+   "consigne": "Crée une chaîne `bandeau` sur trois lignes, avec un text block : la ligne `=========`, la ligne `Accueil`, puis à nouveau `=========` (9 signes =), chaque ligne terminée par un saut de ligne, sans espace au début.",
+   "rappel": "",
+   "indice": "Comment ouvre-t-on un text block, et où placer les `\"\"\"` de fin pour que la dernière ligne se termine par un saut de ligne ?",
+   "decomposition": "- `\"\"\"` puis un passage à la ligne : ouvre le text block.\n- Les trois lignes sont indentées comme le code ; cette indentation commune est retirée.\n- Les `\"\"\"` de fin seuls sur leur ligne : la chaîne se termine par `\\n`.",
+   "erreur": "- Mettre les `\"\"\"` de fin juste après `=========` : la dernière ligne n'a plus de saut de ligne.",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "java_requis": 15,
+   "java_raison": "Les blocs de texte (entre trois guillemets \"\"\")",
+   "app": "AppProgression",
+   "methode": "etape3",
+   "signature": "public String etape3()",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape3() {\n        // Votre code ici\n\n        // Fin de votre code\n        return bandeau;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape3() {\n        // Votre code ici\n        String bandeau = \"\"\"\n            =========\n            Accueil\n            =========\n            \"\"\";\n        // Fin de votre code\n        return bandeau;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape3() {\n        // Votre code ici\n        String bandeau = \"\"\"\n            =========\n            Accueil\n            =========\"\"\";\n        // Fin de votre code\n        return bandeau;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    /** Le code de la méthode, tel que tu l'as écrit dans AppProgression.java (sans les commentaires). */\n    static String source(String methode) throws Exception { return extraire(fichier(\"AppProgression.java\"), methode); }\n\n    public static void main(String[] args) {\n        debut(args);\n        test(\"contenu exact\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"=========\\nAccueil\\n=========\\n\", app.etape3());\n        });\n        test(\"trois sauts de ligne\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(4, app.etape3().split(\"\\n\", -1).length);\n        });\n        test(\"écrit avec un text block\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"=========\\nAccueil\\n=========\\n\", app.etape3());\n            assertTrue(source(\"etape3\").contains(\"\\\"\\\"\\\"\"), \"un text block est attendu\");\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "contenu exact",
+    "trois sauts de ligne",
+    "écrit avec un text block"
+   ],
+   "exemples": [],
+   "montre": [
+    "etape3()  →  \"=========\\nAccueil\\n=========\\n\""
+   ]
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N2",
+   "code_notion": "N2",
+   "titre": "Appeler une méthode : length()",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "Une `String` est un objet : elle porte des méthodes, qu'on appelle avec un point, `nomVariable.nomMethode()`. Une méthode peut recevoir des paramètres entre les parenthèses et renvoie une valeur. `length()` renvoie le nombre de caractères de la chaîne (les espaces comptent).",
+   "syntaxe": "int taille = chaine.length();",
+   "exemple": "public class LongueurDemo {\n    public static void main(String[] args) {\n        String ville = \"Toulouse\";\n        String vide = \"\";\n        String phrase = \"Bonjour à tous\";\n        System.out.println(ville.length());\n        System.out.println(vide.length());\n        System.out.println(phrase.length());\n        System.out.println(\"abc\".length() + 1);\n    }\n}",
+   "exemple_classe": "LongueurDemo",
+   "retenir": "- Les parenthèses sont obligatoires : `length()` est une méthode.\n- Le cours dit que `length()` renvoie la longueur « d'une chaîne de caractères passée en paramètre » ; en réalité elle ne prend aucun paramètre : elle s'applique à la chaîne placée avant le point.\n- Trois écritures à ne pas confondre : `tableau.length` (tableau, sans parenthèses), `chaine.length()` (String), et plus tard `liste.size()`.",
+   "piege": "oublier les parenthèses : `int taille = ville.length;` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
+   "piege_code": "public class PiegeLength {\n    public static void main(String[] args) {\n        String ville = \"Toulouse\";\n        int taille = ville.length;\n        System.out.println(taille);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex04",
+   "num": 4,
+   "titre": "Un identifiant trop long ?",
+   "palier": "p2",
+   "notions": "N2",
+   "consigne": "Un identifiant de connexion ne doit pas dépasser 8 caractères. Crée `accepte`, vrai si `identifiant` a 8 caractères ou moins.",
+   "rappel": "",
+   "indice": "Quelle méthode donne le nombre de caractères ? Faut-il `<` ou `<=` pour accepter 8 caractères ?",
+   "decomposition": "- `identifiant.length()` : le nombre de caractères.\n- `<= 8` : 8 caractères est encore accepté.",
+   "erreur": "- Écrire `< 8` : un identifiant de 8 caractères serait refusé. → Le test « 8 caractères tout juste » échoue : attendu : true, obtenu : false",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape4",
+   "signature": "public boolean etape4(String identifiant)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape4(String identifiant) {\n        // Votre code ici\n\n        // Fin de votre code\n        return accepte;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape4(String identifiant) {\n        // Votre code ici\n        boolean accepte = identifiant.length() <= 8;\n        // Fin de votre code\n        return accepte;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape4(String identifiant) {\n        // Votre code ici\n        boolean accepte = identifiant.length() < 8;\n        // Fin de votre code\n        return accepte;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"jdupont\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(true, app.etape4(\"jdupont\"));\n        });\n        test(\"jean.dupont\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(false, app.etape4(\"jean.dupont\"));\n        });\n        test(\"8 caractères tout juste\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(true, app.etape4(\"abcdefgh\"));\n        });\n        test(\"identifiant vide\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(true, app.etape4(\"\"));\n        });\n        test(\"9 caractères\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(false, app.etape4(\"abcdefghi\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "jdupont",
+    "jean.dupont",
+    "8 caractères tout juste",
+    "identifiant vide",
+    "9 caractères"
+   ],
+   "exemples": [
+    {
+     "nom": "jdupont",
+     "appel": "etape4(\"jdupont\")",
+     "resultat": "true"
+    },
+    {
+     "nom": "jean.dupont",
+     "appel": "etape4(\"jean.dupont\")",
+     "resultat": "false"
+    },
+    {
+     "nom": "8 caractères tout juste",
+     "appel": "etape4(\"abcdefgh\")",
+     "resultat": "true"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N3",
+   "code_notion": "N3",
+   "titre": "Comparer le contenu de deux chaînes",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "Pour savoir si deux chaînes ont le même contenu, on utilise `equals` : `a.equals(b)` renvoie un booléen. Il ne faut jamais utiliser `==` ou `!=` entre deux objets : ces opérateurs comparent les références (les emplacements en mémoire), pas les contenus. `equalsIgnoreCase` compare sans tenir compte des majuscules, et `compareTo` donne l'ordre alphabétique : un nombre négatif si `a` vient avant `b`, 0 si les contenus sont égaux, positif sinon.",
+   "syntaxe": "boolean memeTexte = a.equals(b);\nboolean memeTexteSansCasse = a.equalsIgnoreCase(b);\nint ordre = a.compareTo(b);   // < 0, 0 ou > 0",
+   "exemple": "public class EqualsDemo {\n    public static void main(String[] args) {\n        String saisie = new String(\"IMPOTS\");\n        String attendu = \"IMPOTS\";\n        System.out.println(saisie == attendu);\n        System.out.println(saisie.equals(attendu));\n        System.out.println(\"impots\".equalsIgnoreCase(attendu));\n        System.out.println(\"Brest\".compareTo(\"Caen\") < 0);\n        System.out.println(\"Caen\".compareTo(\"Caen\"));\n    }\n}",
+   "exemple_classe": "EqualsDemo",
+   "retenir": "- `==` peut sembler marcher entre deux littéraux identiques (Java réutilise le même objet), puis échouer dès qu'une chaîne est construite ou saisie : n'utilise que `equals`.\n- `compareTo` compare les codes des caractères : les majuscules passent avant les minuscules (`\"Zoé\".compareTo(\"anne\")` est négatif).",
+   "piege": "comparer avec `==` une chaîne construite par le programme : `(\"IMP\" + suffixe) == \"IMPOTS\"` affiche ce que montre le bouton « Essayer le piège », même quand le contenu est identique.",
+   "piege_code": "public class PiegeEgalite {\n    public static void main(String[] args) {\n        String suffixe = \"OTS\";\n        String construite = \"IMP\" + suffixe;\n        System.out.println(construite == \"IMPOTS\");\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex05",
+   "num": 5,
+   "titre": "Le mot de passe saisi",
+   "palier": "p2",
+   "notions": "N3",
+   "consigne": "Crée `correct`, vrai si le mot de passe `saisi` a exactement le même contenu que `attendu` (majuscules comprises).",
+   "rappel": "",
+   "indice": "Quelle méthode compare le contenu de deux chaînes, en tenant compte des majuscules ?",
+   "decomposition": "- `saisi.equals(attendu)` : compare les contenus, caractère par caractère.\n- Les tests utilisent `new String(\"Toulouse31\")` : comme une vraie saisie, la chaîne est un objet distinct du littéral.",
+   "erreur": "- Comparer avec `==` : les deux objets sont différents, même si leur contenu est identique. → Le test « identiques » échoue : attendu : true, obtenu : false",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape5",
+   "signature": "public boolean etape5(String saisi, String attendu)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape5(String saisi, String attendu) {\n        // Votre code ici\n\n        // Fin de votre code\n        return correct;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape5(String saisi, String attendu) {\n        // Votre code ici\n        boolean correct = saisi.equals(attendu);\n        // Fin de votre code\n        return correct;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape5(String saisi, String attendu) {\n        // Votre code ici\n        boolean correct = saisi == attendu;\n        // Fin de votre code\n        return correct;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"identiques\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(true, app.etape5(new String(\"Toulouse31\"), \"Toulouse31\"));\n        });\n        test(\"une majuscule de différence\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(false, app.etape5(\"toulouse31\", \"Toulouse31\"));\n        });\n        test(\"deux chaînes vides\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(true, app.etape5(new String(\"\"), \"\"));\n        });\n        test(\"un caractère de plus\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(false, app.etape5(\"Toulouse31!\", \"Toulouse31\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "identiques",
+    "une majuscule de différence",
+    "deux chaînes vides",
+    "un caractère de plus"
+   ],
+   "exemples": [
+    {
+     "nom": "identiques",
+     "appel": "etape5(new String(\"Toulouse31\"), \"Toulouse31\")",
+     "resultat": "true"
+    },
+    {
+     "nom": "une majuscule de différence",
+     "appel": "etape5(\"toulouse31\", \"Toulouse31\")",
+     "resultat": "false"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N4",
+   "code_notion": "N4",
+   "titre": "Lire un caractère : charAt",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "`charAt(i)` renvoie le caractère (un `char`) situé à la position `i`. Comme dans un tableau, la première position est 0 et la dernière `length() - 1`. Avec une boucle `for` de 0 à `length() - 1`, on parcourt une chaîne caractère par caractère.",
+   "syntaxe": "char c = chaine.charAt(i);\nfor (int i = 0; i < chaine.length(); i++) {\n    // chaine.charAt(i) : le caractère de ce tour\n}",
+   "exemple": "public class CharAtDemo {\n    public static void main(String[] args) {\n        String code = \"B12\";\n        System.out.println(code.charAt(0));\n        System.out.println(code.charAt(code.length() - 1));\n        int chiffres = 0;\n        for (int i = 0; i < code.length(); i++) {\n            char c = code.charAt(i);\n            if (c >= '0' && c <= '9') {\n                chiffres++;\n            }\n        }\n        System.out.println(chiffres + \" chiffres\");\n    }\n}",
+   "exemple_classe": "CharAtDemo",
+   "retenir": "- `charAt` renvoie un `char` (entre apostrophes), pas une `String` : on le compare avec `==` (`c == 'A'`), ce qui est correct pour un type primitif.\n- `c >= '0' && c <= '9'` teste si un caractère est un chiffre (les codes des chiffres se suivent).",
+   "piege": "lire une position qui n'existe pas : `\"B12\".charAt(3)` s'arrête sur ce que montre le bouton « Essayer le piège ».",
+   "piege_code": "public class PiegeCharAt {\n    public static void main(String[] args) {\n        String code = \"B12\";\n        System.out.println(code.charAt(3));\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex06",
+   "num": 6,
+   "titre": "L'initiale",
+   "palier": "p2",
+   "notions": "N4",
+   "consigne": "Crée `initiale` : le premier caractère du prénom. Si le prénom est vide, Java lève de lui-même une `StringIndexOutOfBoundsException` : c'est le comportement attendu (un test le vérifie).",
+   "rappel": "",
+   "indice": "Quelle méthode lit un caractère à une position donnée ? Quelle est la position du premier ?",
+   "decomposition": "- `prenom.charAt(0)` : le caractère en position 0.\n- `char initiale` : `charAt` renvoie un `char`, pas une `String`.",
+   "erreur": "- Ranger le résultat dans une `String` : `String initiale = prenom.charAt(0);` → javac refuse : « incompatible types: char cannot be converted to String »",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape6",
+   "signature": "public char etape6(String prenom)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public char etape6(String prenom) {\n        // Votre code ici\n\n        // Fin de votre code\n        return initiale;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public char etape6(String prenom) {\n        // Votre code ici\n        char initiale = prenom.charAt(0);\n        // Fin de votre code\n        return initiale;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public char etape6(String prenom) {\n        // Votre code ici\n        String initiale = prenom.charAt(0);\n        // Fin de votre code\n        return initiale;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"Maxime\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals('M', app.etape6(\"Maxime\"));\n        });\n        test(\"élodie\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals('é', app.etape6(\"élodie\"));\n        });\n        test(\"un seul caractère\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals('A', app.etape6(\"A\"));\n        });\n        test(\"prénom vide\", () -> {\n            AppProgression app = new AppProgression();\n            StringIndexOutOfBoundsException e = assertThrows(StringIndexOutOfBoundsException.class, () -> { app.etape6(\"\"); });\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "Maxime",
+    "élodie",
+    "un seul caractère",
+    "prénom vide"
+   ],
+   "exemples": [
+    {
+     "nom": "Maxime",
+     "appel": "etape6(\"Maxime\")",
+     "resultat": "'M'"
+    },
+    {
+     "nom": "élodie",
+     "appel": "etape6(\"élodie\")",
+     "resultat": "'é'"
+    },
+    {
+     "nom": "prénom vide",
+     "appel": "etape6(\"\")",
+     "resultat": "StringIndexOutOfBoundsException"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N5",
+   "code_notion": "N5",
+   "titre": "Chercher dans une chaîne",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "`indexOf` renvoie la position de la première occurrence d'un caractère ou d'un morceau de texte, et `lastIndexOf` celle de la dernière ; les deux renvoient -1 si rien n'est trouvé. `startsWith` et `endsWith` disent (par un booléen) si la chaîne commence ou se termine par un texte donné.",
+   "syntaxe": "int premiere = chaine.indexOf(\"texte\");      // ou indexOf('c')\nint derniere = chaine.lastIndexOf('c');\nboolean debut = chaine.startsWith(\"texte\");\nboolean fin = chaine.endsWith(\"texte\");",
+   "exemple": "public class ChercherDemo {\n    public static void main(String[] args) {\n        String fichier = \"avis-imposition-2026.pdf\";\n        System.out.println(fichier.indexOf('-'));\n        System.out.println(fichier.lastIndexOf('-'));\n        System.out.println(fichier.indexOf(\"2026\"));\n        System.out.println(fichier.indexOf('#'));\n        System.out.println(fichier.startsWith(\"avis\"));\n        System.out.println(fichier.endsWith(\".PDF\"));\n    }\n}",
+   "exemple_classe": "ChercherDemo",
+   "retenir": "- -1 veut dire « absent » : teste toujours ce cas avant d'utiliser la position.\n- `startsWith` et `endsWith` tiennent compte des majuscules : `\".PDF\"` n'est pas `\".pdf\"`.",
+   "piege": "oublier le cas « absent » : `fichier.substring(fichier.indexOf('#'))` part de la position -1 et s'arrête sur ce que montre le bouton « Essayer le piège ».",
+   "piege_code": "public class PiegeIndexOf {\n    public static void main(String[] args) {\n        String fichier = \"avis.pdf\";\n        System.out.println(fichier.substring(fichier.indexOf('#')));\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex07",
+   "num": 7,
+   "titre": "La position de l'arobase",
+   "palier": "p2",
+   "notions": "N5",
+   "consigne": "Crée `position` : la position du caractère `@` dans l'adresse de messagerie, ou -1 s'il n'y en a pas.",
+   "rappel": "",
+   "indice": "Quelle méthode renvoie la position d'un caractère, et -1 s'il est absent ?",
+   "decomposition": "- `adresse.indexOf('@')` : la position de la première arobase, en comptant à partir de 0.\n- Rien d'autre à écrire : -1 est déjà renvoyé quand l'arobase est absente.",
+   "erreur": "- Chercher la chaîne `\"@ \"` avec un espace en trop : elle n'est jamais trouvée. → Le test « adresse complète » échoue : attendu : 11, obtenu : -1",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape7",
+   "signature": "public int etape7(String adresse)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape7(String adresse) {\n        // Votre code ici\n\n        // Fin de votre code\n        return position;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape7(String adresse) {\n        // Votre code ici\n        int position = adresse.indexOf('@');\n        // Fin de votre code\n        return position;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape7(String adresse) {\n        // Votre code ici\n        int position = adresse.indexOf(\"@ \");\n        // Fin de votre code\n        return position;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"adresse complète\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(11, app.etape7(\"jean.dupont@exemple.fr\"));\n        });\n        test(\"sans arobase\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(-1, app.etape7(\"jean.dupont\"));\n        });\n        test(\"arobase au début\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0, app.etape7(\"@exemple.fr\"));\n        });\n        test(\"chaîne vide\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(-1, app.etape7(\"\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "adresse complète",
+    "sans arobase",
+    "arobase au début",
+    "chaîne vide"
+   ],
+   "exemples": [
+    {
+     "nom": "adresse complète",
+     "appel": "etape7(\"jean.dupont@exemple.fr\")",
+     "resultat": "11"
+    },
+    {
+     "nom": "sans arobase",
+     "appel": "etape7(\"jean.dupont\")",
+     "resultat": "-1"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N6",
+   "code_notion": "N6",
+   "titre": "Extraire un morceau : substring",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "`substring(debut, fin)` renvoie le morceau de la chaîne qui va de la position `debut` (incluse) à la position `fin` (exclue) : sa longueur vaut `fin - debut`. Avec un seul paramètre, `substring(debut)` va jusqu'à la fin de la chaîne.",
+   "syntaxe": "String morceau = chaine.substring(debut, fin);   // fin exclue\nString suite = chaine.substring(debut);          // jusqu'au bout",
+   "exemple": "public class SubstringDemo {\n    public static void main(String[] args) {\n        String date = \"2026-11-19\";\n        System.out.println(date.substring(0, 4));\n        System.out.println(date.substring(5, 7));\n        System.out.println(date.substring(8));\n        System.out.println(date.substring(4, 4).length());\n    }\n}",
+   "exemple_classe": "SubstringDemo",
+   "retenir": "- La position de fin est exclue : `substring(0, 4)` donne les caractères 0, 1, 2 et 3.\n- `substring(i, i)` donne une chaîne vide, sans erreur.",
+   "piege": "dépasser la fin : `\"2026-11-19\".substring(5, 11)` (la chaîne a 10 caractères) s'arrête sur ce que montre le bouton « Essayer le piège ».",
+   "piege_code": "public class PiegeSubstring {\n    public static void main(String[] args) {\n        String date = \"2026-11-19\";\n        System.out.println(date.substring(5, 11));\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex08",
+   "num": 8,
+   "titre": "Le département d'un code postal",
+   "palier": "p2",
+   "notions": "N6",
+   "consigne": "Un code postal métropolitain a 5 chiffres, dont les deux premiers désignent le département. Crée `departement` : les deux premiers caractères du code postal.",
+   "rappel": "",
+   "indice": "Quelle est la position du premier caractère ? Quelle position de fin faut-il donner, sachant qu'elle est exclue ?",
+   "decomposition": "- `substring(0, 2)` : les caractères en positions 0 et 1 ; la position 2 est exclue.\n- Le résultat reste une `String` : `\"01\"` garde son zéro, ce qu'un `int` ne ferait pas.",
+   "erreur": "- Écrire `substring(1, 2)` : on oublie que les positions commencent à 0. → Le test « Toulouse » échoue : attendu : \"31\", obtenu : \"1\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape8",
+   "signature": "public String etape8(String codePostal)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape8(String codePostal) {\n        // Votre code ici\n\n        // Fin de votre code\n        return departement;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape8(String codePostal) {\n        // Votre code ici\n        String departement = codePostal.substring(0, 2);\n        // Fin de votre code\n        return departement;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape8(String codePostal) {\n        // Votre code ici\n        String departement = codePostal.substring(1, 2);\n        // Fin de votre code\n        return departement;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"Toulouse\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"31\", app.etape8(\"31000\"));\n        });\n        test(\"Paris 8e\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"75\", app.etape8(\"75008\"));\n        });\n        test(\"Ain\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"01\", app.etape8(\"01000\"));\n        });\n        test(\"Versailles\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"78\", app.etape8(\"78000\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "Toulouse",
+    "Paris 8e",
+    "Ain",
+    "Versailles"
+   ],
+   "exemples": [
+    {
+     "nom": "Toulouse",
+     "appel": "etape8(\"31000\")",
+     "resultat": "\"31\""
+    },
+    {
+     "nom": "Paris 8e",
+     "appel": "etape8(\"75008\")",
+     "resultat": "\"75\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N7",
+   "code_notion": "N7",
+   "titre": "Transformer une chaîne",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "Plusieurs méthodes renvoient une version transformée de la chaîne : `toUpperCase()` (en majuscules), `toLowerCase()` (en minuscules), `trim()` (sans les espaces du début et de la fin) et `replace(ancien, nouveau)` (toutes les occurrences remplacées). On peut les enchaîner : chaque méthode s'applique au résultat de la précédente.",
+   "syntaxe": "String propre = saisie.trim().toUpperCase();\nString corrigee = texte.replace('.', '/');      // ou replace(\"ancien\", \"nouveau\")",
+   "exemple": "public class TransformerDemo {\n    public static void main(String[] args) {\n        String saisie = \"  Rue de la Paix  \";\n        System.out.println(\"[\" + saisie.trim() + \"]\");\n        System.out.println(saisie.trim().toUpperCase());\n        System.out.println(saisie.toLowerCase().trim());\n        System.out.println(\"19.11.2026\".replace('.', '/'));\n        System.out.println(\"a-b-c\".replace(\"-\", \"\"));\n    }\n}",
+   "exemple_classe": "TransformerDemo",
+   "retenir": "- `trim()` n'enlève que les espaces du début et de la fin, jamais ceux du milieu.\n- `replace` remplace toutes les occurrences, pas seulement la première.\n- `toUpperCase()` sait gérer les accents : `\"é\"` devient `\"É\"`.",
+   "piege": "appeler la méthode sans garder son résultat : `saisie.toUpperCase();` seul ne change pas `saisie`. Le programme affiche ensuite ce que montre le bouton « Essayer le piège » (voir la Notion N8).",
+   "piege_code": "public class PiegeTransformer {\n    public static void main(String[] args) {\n        String saisie = \"dupont\";\n        saisie.toUpperCase();\n        System.out.println(saisie);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex09",
+   "num": 9,
+   "titre": "Le nom en majuscules",
+   "palier": "p2",
+   "notions": "N7",
+   "consigne": "Un nom saisi peut contenir des espaces au début ou à la fin. Crée `nomPropre` : le nom sans ces espaces, en majuscules.",
+   "rappel": "",
+   "indice": "Quelles deux méthodes faut-il appliquer, et peut-on les enchaîner avec deux points ?",
+   "decomposition": "- `nom.trim()` : une nouvelle chaîne, sans les espaces du début et de la fin.\n- `.toUpperCase()` : appliquée au résultat de `trim()`.\n- L'espace du milieu de « le goff » reste : `trim` ne touche qu'aux bords.",
+   "erreur": "- Oublier `trim()` : les espaces restent autour du nom. → Le test « espaces autour » échoue : attendu : \"DUPONT\", obtenu : \"  DUPONT \"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape9",
+   "signature": "public String etape9(String nom)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape9(String nom) {\n        // Votre code ici\n\n        // Fin de votre code\n        return nomPropre;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape9(String nom) {\n        // Votre code ici\n        String nomPropre = nom.trim().toUpperCase();\n        // Fin de votre code\n        return nomPropre;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape9(String nom) {\n        // Votre code ici\n        String nomPropre = nom.toUpperCase();\n        // Fin de votre code\n        return nomPropre;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"espaces autour\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"DUPONT\", app.etape9(\"  dupont \"));\n        });\n        test(\"déjà propre\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"MARTIN\", app.etape9(\"Martin\"));\n        });\n        test(\"avec accent\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"ÉLISE\", app.etape9(\"élise\"));\n        });\n        test(\"chaîne vide\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"\", app.etape9(\"\"));\n        });\n        test(\"espaces au milieu gardés\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"LE GOFF\", app.etape9(\" le goff \"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "espaces autour",
+    "déjà propre",
+    "avec accent",
+    "chaîne vide",
+    "espaces au milieu gardés"
+   ],
+   "exemples": [
+    {
+     "nom": "espaces autour",
+     "appel": "etape9(\"  dupont \")",
+     "resultat": "\"DUPONT\""
+    },
+    {
+     "nom": "déjà propre",
+     "appel": "etape9(\"Martin\")",
+     "resultat": "\"MARTIN\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N8",
+   "code_notion": "N8",
+   "titre": "L'immutabilité des String",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "Une `String` est immuable : une fois créée, son contenu ne peut plus être modifié. Les méthodes qui semblent la modifier (`toUpperCase`, `replace`, `trim`) laissent la chaîne d'origine intacte et renvoient une nouvelle chaîne. Une variable `String`, elle, peut changer : on lui fait désigner une autre chaîne.",
+   "syntaxe": "chaine = chaine.toUpperCase();   // la variable désigne la nouvelle chaîne",
+   "exemple": "public class ImmuableDemo {\n    public static void main(String[] args) {\n        String ville = \"brest\";\n        String copie = ville;\n        ville.toUpperCase();\n        System.out.println(ville);\n        ville = ville.toUpperCase();\n        System.out.println(ville);\n        System.out.println(copie);\n    }\n}",
+   "exemple_classe": "ImmuableDemo",
+   "retenir": "- `ville.toUpperCase();` seul calcule une nouvelle chaîne, puis la jette : il faut l'affecter.\n- `copie` désigne toujours l'ancienne chaîne « brest » : réaffecter `ville` ne change pas ce que désigne `copie` (comme dans l'exemple des chats du cours).",
+   "piege": "croire que `replace` modifie la chaîne : après `code.replace('-', '/');` sans affectation, `code` affiche toujours ce que montre le bouton « Essayer le piège ».",
+   "piege_code": "public class PiegeImmuable {\n    public static void main(String[] args) {\n        String code = \"12-11-2026\";\n        code.replace('-', '/');\n        System.out.println(code);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex10",
+   "num": 10,
+   "titre": "Ce que devient une chaîne",
+   "palier": "p2",
+   "notions": "N8",
+   "consigne": "Lis ce programme sans le lancer, et écris les cinq lignes qu'il va afficher. Puis appuie sur « Vérifier » : l'app lance le programme et compare ligne par ligne.",
+   "rappel": "",
+   "indice": "Pour chaque appel de méthode, son résultat est-il rangé dans une variable ? Et `sauvegarde` désigne-t-elle la chaîne d'avant ou d'après ?",
+   "decomposition": "- `service.toUpperCase();` seul ne change rien : `service` affiche toujours `sip`.\n- Après `service = service.toUpperCase();`, la variable désigne une nouvelle chaîne, `SIP`.\n- `sauvegarde` désigne toujours la chaîne d'origine : `sip`.\n- `code.trim();` seul ne change rien : les espaces restent.\n- La dernière affectation enchaîne `trim()` et `replace` : `A1`.",
+   "erreur": "- Prédire `SIP` pour la troisième ligne : `sauvegarde` a reçu une référence vers la chaîne « sip », et cette chaîne n'a jamais changé. La sortie réelle est `sip`.",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "prediction",
+   "programme": "public class Ex10Prediction {\n    public static void main(String[] args) {\n        String service = \"sip\";\n        String sauvegarde = service;\n        service.toUpperCase();\n        System.out.println(service);\n        service = service.toUpperCase();\n        System.out.println(service);\n        System.out.println(sauvegarde);\n        String code = \"  A-1  \";\n        code.trim();\n        System.out.println(\"[\" + code + \"]\");\n        code = code.trim().replace(\"-\", \"\");\n        System.out.println(\"[\" + code + \"]\");\n    }\n}\n",
+   "programme_classe": "Ex10Prediction",
+   "solution_commentee": "String service = \"sip\";\nString sauvegarde = service;\nservice.toUpperCase();                    // résultat jeté\nSystem.out.println(service);              // sip\nservice = service.toUpperCase();          // service désigne une nouvelle chaîne\nSystem.out.println(service);              // SIP\nSystem.out.println(sauvegarde);           // sip : désigne toujours l'ancienne chaîne\nString code = \"  A-1  \";\ncode.trim();                              // résultat jeté\nSystem.out.println(\"[\" + code + \"]\");     // [  A-1  ]\ncode = code.trim().replace(\"-\", \"\");\nSystem.out.println(\"[\" + code + \"]\");     // [A1]",
+   "sortie_attendue": "sip\nSIP\nsip\n[  A-1  ]\n[A1]\n"
+  },
+  {
+   "kind": "notion",
+   "id": "notion-N9",
+   "code_notion": "N9",
+   "titre": "Concaténer des chaînes",
+   "palier": "p2",
+   "hors_cours": false,
+   "idee": "L'opérateur `+` concatène : il colle deux chaînes bout à bout et renvoie une nouvelle chaîne. Dès qu'un des deux opérandes est une `String`, l'autre est converti en texte : `\"Total : \" + 42` donne `\"Total : 42\"`. Java calcule de gauche à droite : tant qu'aucune chaîne n'est apparue, `+` additionne des nombres.",
+   "syntaxe": "String texte = \"début\" + variable + \"fin\";\ntexte += \" suite\";        // ajoute à la fin",
+   "exemple": "public class ConcatDemo {\n    public static void main(String[] args) {\n        String prenom = \"Léa\";\n        int age = 30;\n        String phrase = prenom + \" a \" + age + \" ans\";\n        System.out.println(phrase);\n        System.out.println(1 + 2 + \" euros\");\n        System.out.println(\"euros : \" + (1 + 2));\n        String liste = \"A\";\n        liste += \",B\";\n        System.out.println(liste);\n    }\n}",
+   "exemple_classe": "ConcatDemo",
+   "retenir": "- `1 + 2 + \" euros\"` donne `3 euros` : les deux nombres sont additionnés avant de rencontrer la chaîne.\n- Des parenthèses forcent le calcul : `\"euros : \" + (1 + 2)` donne `euros : 3`.\n- La méthode `concat` du tableau du cours fait la même chose que `+` entre deux chaînes : `\"a\".concat(\"b\")` donne `\"ab\"`.",
+   "piege": "additionner après une chaîne : `\"Total : \" + 2 + 3` affiche ce que montre le bouton « Essayer le piège », et non `Total : 5`.",
+   "piege_code": "public class PiegeConcat {\n    public static void main(String[] args) {\n        System.out.println(\"Total : \" + 2 + 3);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex11",
+   "num": 11,
+   "titre": "Le libellé de virement",
+   "palier": "p2",
+   "notions": "N9",
+   "consigne": "Crée `libelle` : le texte `VIR`, un espace, le montant, un espace, `EUR`, un espace, puis la référence. Par exemple, 150 et `FACT-2026-001` donnent `VIR 150 EUR FACT-2026-001`.",
+   "rappel": "",
+   "indice": "Quels morceaux de texte fixes faut-il coller entre les valeurs, avec quels espaces ?",
+   "decomposition": "- `\"VIR \"` : le texte fixe, avec son espace.\n- `+ montant` : l'entier est converti en texte, car l'autre opérande est une chaîne.\n- `+ \" EUR \" + reference` : la suite, espaces compris.",
+   "erreur": "- Oublier les espaces dans les morceaux fixes : `\"VIR\" + montant + \"EUR\" + reference` colle tout. → Le test « facture » échoue : attendu : \"VIR 150 EUR FACT-2026-001\", obtenu : \"VIR150EURFACT-2026-001\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape11",
+   "signature": "public String etape11(int montant, String reference)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape11(int montant, String reference) {\n        // Votre code ici\n\n        // Fin de votre code\n        return libelle;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape11(int montant, String reference) {\n        // Votre code ici\n        String libelle = \"VIR \" + montant + \" EUR \" + reference;\n        // Fin de votre code\n        return libelle;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape11(int montant, String reference) {\n        // Votre code ici\n        String libelle = \"VIR\" + montant + \"EUR\" + reference;\n        // Fin de votre code\n        return libelle;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"facture\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"VIR 150 EUR FACT-2026-001\", app.etape11(150, \"FACT-2026-001\"));\n        });\n        test(\"montant nul\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"VIR 0 EUR TEST\", app.etape11(0, \"TEST\"));\n        });\n        test(\"référence vide\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"VIR 42 EUR \", app.etape11(42, \"\"));\n        });\n        test(\"montant négatif\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"VIR -30 EUR AVOIR\", app.etape11(-30, \"AVOIR\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "facture",
+    "montant nul",
+    "référence vide",
+    "montant négatif"
+   ],
+   "exemples": [
+    {
+     "nom": "facture",
+     "appel": "etape11(150, \"FACT-2026-001\")",
+     "resultat": "\"VIR 150 EUR FACT-2026-001\""
+    },
+    {
+     "nom": "montant nul",
+     "appel": "etape11(0, \"TEST\")",
+     "resultat": "\"VIR 0 EUR TEST\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex12",
+   "num": 12,
+   "titre": "Compter les voyelles",
+   "palier": "p2",
+   "notions": "N4, N5",
+   "consigne": "Crée `voyelles` : le nombre de voyelles (`a`, `e`, `i`, `o`, `u`, `y`, en minuscules et sans accent) dans `mot`.",
+   "rappel": "",
+   "indice": "Comment parcourir le mot caractère par caractère ? Un `char` se compare-t-il avec `==` ou avec `equals` ?",
+   "decomposition": "- La boucle va de 0 à `mot.length() - 1`.\n- `char c = mot.charAt(i);` : le caractère du tour.\n- `c == 'a' || c == 'e'` : un `char` est un type primitif, `==` convient.",
+   "erreur": "- Écrire `i <= mot.length()` : un tour de trop. → Le test « toulouse » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Index 8 out of bounds for length 8 » — dans AppProgression.etape12() (ligne 7)",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape12",
+   "signature": "public int etape12(String mot)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape12(String mot) {\n        // Votre code ici\n\n        // Fin de votre code\n        return voyelles;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape12(String mot) {\n        // Votre code ici\n        int voyelles = 0;\n        for (int i = 0; i < mot.length(); i++) {\n            char c = mot.charAt(i);\n            if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y') {\n                voyelles++;\n            }\n        }\n        // Fin de votre code\n        return voyelles;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public int etape12(String mot) {\n        // Votre code ici\n        int voyelles = 0;\n        for (int i = 0; i <= mot.length(); i++) {\n            char c = mot.charAt(i);\n            if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y') {\n                voyelles++;\n            }\n        }\n        // Fin de votre code\n        return voyelles;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"toulouse\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(5, app.etape12(\"toulouse\"));\n        });\n        test(\"rythme\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(2, app.etape12(\"rythme\"));\n        });\n        test(\"pas de voyelle\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0, app.etape12(\"brr\"));\n        });\n        test(\"mot vide\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(0, app.etape12(\"\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "toulouse",
+    "rythme",
+    "pas de voyelle",
+    "mot vide"
+   ],
+   "exemples": [
+    {
+     "nom": "toulouse",
+     "appel": "etape12(\"toulouse\")",
+     "resultat": "5"
+    },
+    {
+     "nom": "rythme",
+     "appel": "etape12(\"rythme\")",
+     "resultat": "2"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex13",
+   "num": 13,
+   "titre": "Le domaine d'une adresse",
+   "palier": "p2",
+   "notions": "N5, N6",
+   "consigne": "Crée `domaine` : tout ce qui suit l'arobase dans l'adresse de messagerie (`exemple.fr` pour `lea@exemple.fr`). L'adresse contient toujours une arobase.",
+   "rappel": "",
+   "indice": "Quelle position donne `indexOf('@')` ? Le domaine commence-t-il à cette position, ou juste après ?",
+   "decomposition": "- `adresse.indexOf('@')` : la position de l'arobase.\n- `+ 1` : le domaine commence juste après.\n- `substring(debut)` avec un seul paramètre : jusqu'à la fin.",
+   "erreur": "- Oublier le `+ 1` : le domaine commence par l'arobase. → Le test « adresse simple » échoue : attendu : \"exemple.fr\", obtenu : \"@exemple.fr\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape13",
+   "signature": "public String etape13(String adresse)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape13(String adresse) {\n        // Votre code ici\n\n        // Fin de votre code\n        return domaine;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape13(String adresse) {\n        // Votre code ici\n        String domaine = adresse.substring(adresse.indexOf('@') + 1);\n        // Fin de votre code\n        return domaine;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public String etape13(String adresse) {\n        // Votre code ici\n        String domaine = adresse.substring(adresse.indexOf('@'));\n        // Fin de votre code\n        return domaine;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"adresse simple\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"exemple.fr\", app.etape13(\"lea@exemple.fr\"));\n        });\n        test(\"sous-domaine\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"dgfip.finances.gouv.fr\", app.etape13(\"j.martin@dgfip.finances.gouv.fr\"));\n        });\n        test(\"arobase à la fin\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"\", app.etape13(\"lea@\"));\n        });\n        test(\"une seule lettre\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(\"b\", app.etape13(\"a@b\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "adresse simple",
+    "sous-domaine",
+    "arobase à la fin",
+    "une seule lettre"
+   ],
+   "exemples": [
+    {
+     "nom": "adresse simple",
+     "appel": "etape13(\"lea@exemple.fr\")",
+     "resultat": "\"exemple.fr\""
+    },
+    {
+     "nom": "sous-domaine",
+     "appel": "etape13(\"j.martin@dgfip.finances.gouv.fr\")",
+     "resultat": "\"dgfip.finances.gouv.fr\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex14",
+   "num": 14,
+   "titre": "Même commune ?",
+   "palier": "p2",
+   "notions": "N3, N7",
+   "consigne": "Une commune saisie doit être reconnue même avec des espaces autour et des majuscules différentes. Crée `meme`, vrai si `saisie`, sans ses espaces de début et de fin, a le même contenu que `reference`, sans tenir compte des majuscules.",
+   "rappel": "",
+   "indice": "Quelle méthode retire les espaces des bords ? Laquelle compare en ignorant les majuscules ?",
+   "decomposition": "- `saisie.trim()` : une nouvelle chaîne, sans les espaces des bords.\n- `.equalsIgnoreCase(reference)` : compare les contenus en ignorant les majuscules.\n- Le tiret n'est pas un espace : « Saint Malo » reste différent de « Saint-Malo ».",
+   "erreur": "- Utiliser `equals` au lieu de `equalsIgnoreCase` : les majuscules comptent. → Le test « espaces et majuscules » échoue : attendu : true, obtenu : false",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppProgression",
+   "methode": "etape14",
+   "signature": "public boolean etape14(String saisie, String reference)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape14(String saisie, String reference) {\n        // Votre code ici\n\n        // Fin de votre code\n        return meme;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape14(String saisie, String reference) {\n        // Votre code ici\n        boolean meme = saisie.trim().equalsIgnoreCase(reference);\n        // Fin de votre code\n        return meme;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppProgression.java",
+     "code": "public class AppProgression {\n\n    public boolean etape14(String saisie, String reference) {\n        // Votre code ici\n        boolean meme = saisie.trim().equals(reference);\n        // Fin de votre code\n        return meme;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"espaces et majuscules\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(true, app.etape14(\"  TOULOUSE \", \"Toulouse\"));\n        });\n        test(\"commune différente\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(false, app.etape14(\"Tours\", \"Toulouse\"));\n        });\n        test(\"identique\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(true, app.etape14(\"Brest\", \"Brest\"));\n        });\n        test(\"tiret manquant\", () -> {\n            AppProgression app = new AppProgression();\n            assertEquals(false, app.etape14(\"Saint Malo\", \"Saint-Malo\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "espaces et majuscules",
+    "commune différente",
+    "identique",
+    "tiret manquant"
+   ],
+   "exemples": [
+    {
+     "nom": "espaces et majuscules",
+     "appel": "etape14(\"  TOULOUSE \", \"Toulouse\")",
+     "resultat": "true"
+    },
+    {
+     "nom": "commune différente",
+     "appel": "etape14(\"Tours\", \"Toulouse\")",
+     "resultat": "false"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex15",
+   "num": 15,
+   "titre": "L'identifiant de connexion",
+   "palier": "p3",
+   "notions": "N4, N6, N7, N9",
+   "consigne": "Un identifiant de connexion est formé de l'initiale du prénom suivie du nom, le tout en minuscules et limité à 8 caractères (on coupe ce qui dépasse). Crée `identifiant` (prénom et nom ne sont pas vides).",
+   "rappel": "L'opérateur ternaire (série 1, Notion N10) choisit une valeur parmi deux : `condition ? valeurSiVrai : valeurSiFaux`. Exemple d'une autre forme :\n\n```java\nString libelle = quantite > 1 ? \"articles\" : \"article\";\n```",
+   "indice": "Que donne `prenom.charAt(0) + nom` (un `char` plus une `String`) ? Dans quel cas faut-il couper, et à quelle position ?",
+   "decomposition": "- `prenom.charAt(0) + nom` : un `char` concaténé à une `String` donne une `String` (« JDupont »).\n- `.toLowerCase()` : en minuscules.\n- Le ternaire coupe à 8 caractères seulement si c'est nécessaire : `substring(0, 8)` sur une chaîne plus courte lèverait une exception.",
+   "erreur": "- Couper toujours avec `substring(0, 8)` : pour un nom court, la position 8 n'existe pas. → Le test « Jean Dupont » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Range [0, 8) out of bounds for length 7 » — dans AppNiveauCours.etape15() (ligne 6)",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape15",
+   "signature": "public String etape15(String prenom, String nom)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape15(String prenom, String nom) {\n        // Votre code ici\n\n        // Fin de votre code\n        return identifiant;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape15(String prenom, String nom) {\n        // Votre code ici\n        String complet = (prenom.charAt(0) + nom).toLowerCase();\n        String identifiant = complet.length() > 8 ? complet.substring(0, 8) : complet;\n        // Fin de votre code\n        return identifiant;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape15(String prenom, String nom) {\n        // Votre code ici\n        String complet = (prenom.charAt(0) + nom).toLowerCase();\n        String identifiant = complet.substring(0, 8);\n        // Fin de votre code\n        return identifiant;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"Jean Dupont\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"jdupont\", app.etape15(\"Jean\", \"Dupont\"));\n        });\n        test(\"nom long\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"mdelacro\", app.etape15(\"Marie\", \"Delacroix-Martin\"));\n        });\n        test(\"8 caractères tout juste\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"plemaire\", app.etape15(\"Paul\", \"Lemaire\"));\n        });\n        test(\"nom court\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"yba\", app.etape15(\"Yves\", \"Ba\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "Jean Dupont",
+    "nom long",
+    "8 caractères tout juste",
+    "nom court"
+   ],
+   "exemples": [
+    {
+     "nom": "Jean Dupont",
+     "appel": "etape15(\"Jean\", \"Dupont\")",
+     "resultat": "\"jdupont\""
+    },
+    {
+     "nom": "nom long",
+     "appel": "etape15(\"Marie\", \"Delacroix-Martin\")",
+     "resultat": "\"mdelacro\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex16",
+   "num": 16,
+   "titre": "Un code postal bien formé",
+   "palier": "p3",
+   "notions": "N2, N4",
+   "consigne": "Crée `valide` : vrai si `codePostal` contient exactement 5 caractères, tous des chiffres.",
+   "rappel": "",
+   "indice": "Il y a deux conditions : la longueur, puis chaque caractère. Comment tester qu'un `char` n'est pas un chiffre ?",
+   "decomposition": "- `codePostal.length() == 5` : la longueur d'abord.\n- La boucle examine chaque caractère.\n- `c < '0' || c > '9'` : en dehors de l'intervalle des chiffres, le code n'est pas valide.",
+   "erreur": "- Ne vérifier que la longueur : `2A004` serait accepté. → Le test « une lettre » échoue : attendu : false, obtenu : true",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape16",
+   "signature": "public boolean etape16(String codePostal)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape16(String codePostal) {\n        // Votre code ici\n\n        // Fin de votre code\n        return valide;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape16(String codePostal) {\n        // Votre code ici\n        boolean valide = codePostal.length() == 5;\n        for (int i = 0; i < codePostal.length(); i++) {\n            char c = codePostal.charAt(i);\n            if (c < '0' || c > '9') {\n                valide = false;\n            }\n        }\n        // Fin de votre code\n        return valide;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape16(String codePostal) {\n        // Votre code ici\n        boolean valide = codePostal.length() == 5;\n        // Fin de votre code\n        return valide;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"31000\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(true, app.etape16(\"31000\"));\n        });\n        test(\"4 chiffres\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape16(\"3100\"));\n        });\n        test(\"une lettre\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape16(\"2A004\"));\n        });\n        test(\"6 chiffres\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape16(\"310000\"));\n        });\n        test(\"vide\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape16(\"\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "31000",
+    "4 chiffres",
+    "une lettre",
+    "6 chiffres",
+    "vide"
+   ],
+   "exemples": [
+    {
+     "nom": "31000",
+     "appel": "etape16(\"31000\")",
+     "resultat": "true"
+    },
+    {
+     "nom": "4 chiffres",
+     "appel": "etape16(\"3100\")",
+     "resultat": "false"
+    },
+    {
+     "nom": "une lettre",
+     "appel": "etape16(\"2A004\")",
+     "resultat": "false"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex17",
+   "num": 17,
+   "titre": "Une série de numéros de dossier",
+   "palier": "p3",
+   "notions": "N9",
+   "consigne": "Crée `liste` : `combien` numéros de dossier consécutifs, de la forme `SERVICE-numéro`, séparés par des virgules, sans virgule à la fin. Par exemple `\"SIP\"`, 41 et 3 donnent `SIP-41,SIP-42,SIP-43`. Si `combien` vaut 0, la liste est vide.",
+   "rappel": "",
+   "indice": "Avant quel numéro faut-il ajouter une virgule : avant chacun, sauf lequel ? Et comment éviter que `premier + i` soit collé comme du texte ?",
+   "decomposition": "- `String liste = \"\";` : on part d'une chaîne vide.\n- `if (i > 0)` : une virgule avant chaque numéro, sauf le premier.\n- `(premier + i)` entre parenthèses : l'addition est faite avant la concaténation (41 + 1 donne 42, pas « 411 »).",
+   "erreur": "- Oublier les parenthèses : `service + \"-\" + premier + i` colle `41` et `1`. → Le test « trois dossiers » échoue : attendu : \"SIP-41,SIP-42,SIP-43\", obtenu : \"SIP-410,SIP-411,SIP-412\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape17",
+   "signature": "public String etape17(String service, int premier, int combien)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape17(String service, int premier, int combien) {\n        // Votre code ici\n\n        // Fin de votre code\n        return liste;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape17(String service, int premier, int combien) {\n        // Votre code ici\n        String liste = \"\";\n        for (int i = 0; i < combien; i++) {\n            if (i > 0) {\n                liste += \",\";\n            }\n            liste += service + \"-\" + (premier + i);\n        }\n        // Fin de votre code\n        return liste;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape17(String service, int premier, int combien) {\n        // Votre code ici\n        String liste = \"\";\n        for (int i = 0; i < combien; i++) {\n            if (i > 0) {\n                liste += \",\";\n            }\n            liste += service + \"-\" + premier + i;\n        }\n        // Fin de votre code\n        return liste;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois dossiers\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"SIP-41,SIP-42,SIP-43\", app.etape17(\"SIP\", 41, 3));\n        });\n        test(\"un seul\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"SIE-7\", app.etape17(\"SIE\", 7, 1));\n        });\n        test(\"aucun\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"\", app.etape17(\"SIP\", 1, 0));\n        });\n        test(\"numéros à cheval\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"CDIF-99,CDIF-100\", app.etape17(\"CDIF\", 99, 2));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois dossiers",
+    "un seul",
+    "aucun",
+    "numéros à cheval"
+   ],
+   "exemples": [
+    {
+     "nom": "trois dossiers",
+     "appel": "etape17(\"SIP\", 41, 3)",
+     "resultat": "\"SIP-41,SIP-42,SIP-43\""
+    },
+    {
+     "nom": "un seul",
+     "appel": "etape17(\"SIE\", 7, 1)",
+     "resultat": "\"SIE-7\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex18",
+   "num": 18,
+   "titre": "La date à la française",
+   "palier": "p3",
+   "notions": "N6, N9",
+   "consigne": "`dateIso` est une date au format `AAAA-MM-JJ` (par exemple `2026-11-19`). Crée `dateFr` : la même date au format `JJ/MM/AAAA` (`19/11/2026`).",
+   "rappel": "",
+   "indice": "À quelles positions commencent l'année, le mois et le jour dans `2026-11-19` ? N'oublie pas que la position de fin de `substring` est exclue.",
+   "decomposition": "- Positions 0 à 3 : l'année ; 4 est le premier tiret ; 5 et 6 : le mois ; 7 est le second tiret ; 8 et 9 : le jour.\n- `substring(5, 7)` : positions 5 et 6.\n- La concaténation remet les morceaux dans l'ordre français.",
+   "erreur": "- Prendre le mois avec `substring(4, 6)` : on récupère le tiret. → Le test « 19 novembre 2026 » échoue : attendu : \"19/11/2026\", obtenu : \"19/-1/2026\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape18",
+   "signature": "public String etape18(String dateIso)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape18(String dateIso) {\n        // Votre code ici\n\n        // Fin de votre code\n        return dateFr;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape18(String dateIso) {\n        // Votre code ici\n        String annee = dateIso.substring(0, 4);\n        String mois = dateIso.substring(5, 7);\n        String jour = dateIso.substring(8, 10);\n        String dateFr = jour + \"/\" + mois + \"/\" + annee;\n        // Fin de votre code\n        return dateFr;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape18(String dateIso) {\n        // Votre code ici\n        String annee = dateIso.substring(0, 4);\n        String mois = dateIso.substring(4, 6);\n        String jour = dateIso.substring(8, 10);\n        String dateFr = jour + \"/\" + mois + \"/\" + annee;\n        // Fin de votre code\n        return dateFr;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"19 novembre 2026\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"19/11/2026\", app.etape18(\"2026-11-19\"));\n        });\n        test(\"1er janvier\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"01/01/2027\", app.etape18(\"2027-01-01\"));\n        });\n        test(\"31 décembre\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"31/12/1999\", app.etape18(\"1999-12-31\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "19 novembre 2026",
+    "1er janvier",
+    "31 décembre"
+   ],
+   "exemples": [
+    {
+     "nom": "19 novembre 2026",
+     "appel": "etape18(\"2026-11-19\")",
+     "resultat": "\"19/11/2026\""
+    },
+    {
+     "nom": "1er janvier",
+     "appel": "etape18(\"2027-01-01\")",
+     "resultat": "\"01/01/2027\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex19",
+   "num": 19,
+   "titre": "Le mot à l'envers",
+   "palier": "p3",
+   "notions": "N4, N9",
+   "consigne": "Crée `inverse` : `mot` écrit à l'envers (`Brest` donne `tserB`).",
+   "rappel": "",
+   "indice": "Par quelle position commencer pour lire le mot de la fin vers le début ? Jusqu'à quelle position aller ?",
+   "decomposition": "- La boucle part de `mot.length() - 1` (le dernier caractère) et descend jusqu'à 0.\n- `inverse += mot.charAt(i);` : ajouter un `char` à une `String` donne une `String`.",
+   "erreur": "- Partir de `mot.length()` : cette position n'existe pas. → Le test « Brest » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Index 5 out of bounds for length 5 » — dans AppNiveauCours.etape19() (ligne 7)",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape19",
+   "signature": "public String etape19(String mot)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape19(String mot) {\n        // Votre code ici\n\n        // Fin de votre code\n        return inverse;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape19(String mot) {\n        // Votre code ici\n        String inverse = \"\";\n        for (int i = mot.length() - 1; i >= 0; i--) {\n            inverse += mot.charAt(i);\n        }\n        // Fin de votre code\n        return inverse;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape19(String mot) {\n        // Votre code ici\n        String inverse = \"\";\n        for (int i = mot.length(); i >= 0; i--) {\n            inverse += mot.charAt(i);\n        }\n        // Fin de votre code\n        return inverse;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"Brest\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"tserB\", app.etape19(\"Brest\"));\n        });\n        test(\"mot vide\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"\", app.etape19(\"\"));\n        });\n        test(\"une lettre\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"a\", app.etape19(\"a\"));\n        });\n        test(\"avec espace\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"c ba\", app.etape19(\"ab c\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "Brest",
+    "mot vide",
+    "une lettre",
+    "avec espace"
+   ],
+   "exemples": [
+    {
+     "nom": "Brest",
+     "appel": "etape19(\"Brest\")",
+     "resultat": "\"tserB\""
+    },
+    {
+     "nom": "mot vide",
+     "appel": "etape19(\"\")",
+     "resultat": "\"\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex20",
+   "num": 20,
+   "titre": "Un palindrome ?",
+   "palier": "p3",
+   "notions": "N4, N7",
+   "consigne": "Un palindrome se lit de la même façon dans les deux sens (`Kayak`, `radar`). Crée `palindrome`, sans tenir compte des majuscules ; une chaîne vide est un palindrome.",
+   "rappel": "",
+   "indice": "Quel caractère faut-il comparer au caractère en position i ? Faut-il aller jusqu'au bout du mot ?",
+   "decomposition": "- `toLowerCase()` d'abord : `K` et `k` deviennent égaux.\n- Le caractère i est comparé à son symétrique, `length() - 1 - i`.\n- La moitié du mot suffit : au-delà, les comparaisons se répètent.\n- `!=` entre deux `char` : correct, ce sont des types primitifs.",
+   "erreur": "- Oublier `toLowerCase()` : « Kayak » n'est plus reconnu. → Le test « Kayak » échoue : attendu : true, obtenu : false",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape20",
+   "signature": "public boolean etape20(String mot)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape20(String mot) {\n        // Votre code ici\n\n        // Fin de votre code\n        return palindrome;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape20(String mot) {\n        // Votre code ici\n        String m = mot.toLowerCase();\n        boolean palindrome = true;\n        for (int i = 0; i < m.length() / 2; i++) {\n            if (m.charAt(i) != m.charAt(m.length() - 1 - i)) {\n                palindrome = false;\n            }\n        }\n        // Fin de votre code\n        return palindrome;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public boolean etape20(String mot) {\n        // Votre code ici\n        String m = mot;\n        boolean palindrome = true;\n        for (int i = 0; i < m.length() / 2; i++) {\n            if (m.charAt(i) != m.charAt(m.length() - 1 - i)) {\n                palindrome = false;\n            }\n        }\n        // Fin de votre code\n        return palindrome;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"Kayak\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(true, app.etape20(\"Kayak\"));\n        });\n        test(\"Brest\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(false, app.etape20(\"Brest\"));\n        });\n        test(\"radar\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(true, app.etape20(\"radar\"));\n        });\n        test(\"vide\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(true, app.etape20(\"\"));\n        });\n        test(\"longueur paire\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(true, app.etape20(\"abba\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "Kayak",
+    "Brest",
+    "radar",
+    "vide",
+    "longueur paire"
+   ],
+   "exemples": [
+    {
+     "nom": "Kayak",
+     "appel": "etape20(\"Kayak\")",
+     "resultat": "true"
+    },
+    {
+     "nom": "Brest",
+     "appel": "etape20(\"Brest\")",
+     "resultat": "false"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex21",
+   "num": 21,
+   "titre": "Combien de fois ce caractère ?",
+   "palier": "p3",
+   "notions": "N4",
+   "consigne": "Crée `occurrences` : le nombre de fois où le caractère `recherche` apparaît dans `texte` (majuscules et minuscules sont différentes).",
+   "rappel": "",
+   "indice": "Comment comparer le caractère du tour à `recherche` ?",
+   "decomposition": "- La boucle parcourt chaque position.\n- `texte.charAt(i) == recherche` : deux `char`, `==` convient.\n- `occurrences++;` : on compte.",
+   "erreur": "- Comparer avec `equals` : un `char` est un type primitif, il n'a pas de méthode. → javac refuse : « char cannot be dereferenced »",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape21",
+   "signature": "public int etape21(String texte, char recherche)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape21(String texte, char recherche) {\n        // Votre code ici\n\n        // Fin de votre code\n        return occurrences;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape21(String texte, char recherche) {\n        // Votre code ici\n        int occurrences = 0;\n        for (int i = 0; i < texte.length(); i++) {\n            if (texte.charAt(i) == recherche) {\n                occurrences++;\n            }\n        }\n        // Fin de votre code\n        return occurrences;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape21(String texte, char recherche) {\n        // Votre code ici\n        int occurrences = 0;\n        for (int i = 0; i < texte.length(); i++) {\n            if (texte.charAt(i).equals(recherche)) {\n                occurrences++;\n            }\n        }\n        // Fin de votre code\n        return occurrences;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"les s de « assises »\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(4, app.etape21(\"assises\", 's'));\n        });\n        test(\"absent\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape21(\"Toulouse\", 'z'));\n        });\n        test(\"majuscule différente\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1, app.etape21(\"Anna\", 'a'));\n        });\n        test(\"texte vide\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape21(\"\", 'a'));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "les s de « assises »",
+    "absent",
+    "majuscule différente",
+    "texte vide"
+   ],
+   "exemples": [
+    {
+     "nom": "les s de « assises »",
+     "appel": "etape21(\"assises\", 's')",
+     "resultat": "4"
+    },
+    {
+     "nom": "absent",
+     "appel": "etape21(\"Toulouse\", 'z')",
+     "resultat": "0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex22",
+   "num": 22,
+   "titre": "Masquer un numéro de téléphone",
+   "palier": "p3",
+   "notions": "N6, N9",
+   "consigne": "Pour l'afficher sur un écran partagé, un numéro (d'au moins 4 caractères) est masqué : tous ses caractères sont remplacés par `*`, sauf les 4 derniers. Crée `masque` (`0612345678` donne `******5678`).",
+   "rappel": "",
+   "indice": "Combien d'étoiles faut-il ? À partir de quelle position garder les caractères ?",
+   "decomposition": "- `numero.length() - 4` étoiles, une par caractère masqué.\n- `numero.substring(numero.length() - 4)` : les 4 derniers caractères.",
+   "erreur": "- Garder les 4 premiers caractères au lieu des 4 derniers : `numero.substring(0, 4)`. → Le test « 10 chiffres » échoue : attendu : \"******5678\", obtenu : \"******0612\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape22",
+   "signature": "public String etape22(String numero)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape22(String numero) {\n        // Votre code ici\n\n        // Fin de votre code\n        return masque;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape22(String numero) {\n        // Votre code ici\n        String masque = \"\";\n        for (int i = 0; i < numero.length() - 4; i++) {\n            masque += \"*\";\n        }\n        masque += numero.substring(numero.length() - 4);\n        // Fin de votre code\n        return masque;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape22(String numero) {\n        // Votre code ici\n        String masque = \"\";\n        for (int i = 0; i < numero.length() - 4; i++) {\n            masque += \"*\";\n        }\n        masque += numero.substring(0, 4);\n        // Fin de votre code\n        return masque;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"10 chiffres\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"******5678\", app.etape22(\"0612345678\"));\n        });\n        test(\"4 chiffres tout juste\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"1234\", app.etape22(\"1234\"));\n        });\n        test(\"5 chiffres\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"*8765\", app.etape22(\"98765\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "10 chiffres",
+    "4 chiffres tout juste",
+    "5 chiffres"
+   ],
+   "exemples": [
+    {
+     "nom": "10 chiffres",
+     "appel": "etape22(\"0612345678\")",
+     "resultat": "\"******5678\""
+    },
+    {
+     "nom": "4 chiffres tout juste",
+     "appel": "etape22(\"1234\")",
+     "resultat": "\"1234\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex23",
+   "num": 23,
+   "titre": "L'extension d'un fichier",
+   "palier": "p3",
+   "notions": "N5, N6",
+   "consigne": "Crée `extension` : ce qui suit le dernier point du nom de fichier (`pdf` pour `avis.2026.pdf`), ou une chaîne vide s'il n'y a pas de point.",
+   "rappel": "",
+   "indice": "Pourquoi le dernier point, et pas le premier ? Que renvoie la méthode qui cherche quand elle ne trouve rien ?",
+   "decomposition": "- `lastIndexOf('.')` : le dernier point (un nom peut en contenir plusieurs).\n- `point == -1 ? \"\" :` : pas de point, pas d'extension.\n- `substring(point + 1)` : ce qui suit le point.",
+   "erreur": "- Utiliser `indexOf` : pour `avis.2026.pdf`, on récupère `2026.pdf`. → Le test « deux points » échoue : attendu : \"pdf\", obtenu : \"2026.pdf\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape23",
+   "signature": "public String etape23(String nomFichier)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape23(String nomFichier) {\n        // Votre code ici\n\n        // Fin de votre code\n        return extension;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape23(String nomFichier) {\n        // Votre code ici\n        int point = nomFichier.lastIndexOf('.');\n        String extension = point == -1 ? \"\" : nomFichier.substring(point + 1);\n        // Fin de votre code\n        return extension;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape23(String nomFichier) {\n        // Votre code ici\n        int point = nomFichier.indexOf('.');\n        String extension = point == -1 ? \"\" : nomFichier.substring(point + 1);\n        // Fin de votre code\n        return extension;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"deux points\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"pdf\", app.etape23(\"avis.2026.pdf\"));\n        });\n        test(\"sans point\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"\", app.etape23(\"LISEZMOI\"));\n        });\n        test(\"un point\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"jpeg\", app.etape23(\"photo.jpeg\"));\n        });\n        test(\"point final\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"\", app.etape23(\"brouillon.\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "deux points",
+    "sans point",
+    "un point",
+    "point final"
+   ],
+   "exemples": [
+    {
+     "nom": "deux points",
+     "appel": "etape23(\"avis.2026.pdf\")",
+     "resultat": "\"pdf\""
+    },
+    {
+     "nom": "sans point",
+     "appel": "etape23(\"LISEZMOI\")",
+     "resultat": "\"\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex24",
+   "num": 24,
+   "titre": "Égalités et concaténations à prévoir",
+   "palier": "p3",
+   "notions": "N3, N8, N9",
+   "consigne": "Lis ce programme sans le lancer, et écris les six lignes qu'il va afficher. Puis appuie sur « Vérifier » : l'app lance le programme et compare ligne par ligne.",
+   "rappel": "",
+   "indice": "`==` compare des objets : `b` et `c` sont-ils le même objet que `a` ? Pour les `+`, à quel moment la première chaîne apparaît-elle, en lisant de gauche à droite ?",
+   "decomposition": "- `\"SI\" + \"P\"` ne contient que des littéraux : le compilateur le remplace par `\"SIP\"`, le même objet que `a`. Voilà pourquoi `==` « semble marcher ».\n- `debut + \"P\"` est calculé pendant l'exécution : un nouvel objet, donc `a == c` est faux, alors que `equals` dit vrai.\n- `\"1\" + 2 + 3` : `\"1\" + 2` donne `\"12\"`, puis `\"123\"`.\n- `1 + 2 + \"3\"` : 1 + 2 vaut 3, puis `\"33\"`.\n- `s.replace` n'a rien changé : `s` vaut toujours `\"abc\"`, et sa première majuscule est `A`.",
+   "erreur": "- Prédire `true` pour `a == c` : le contenu est le même, mais `c` est un autre objet, construit pendant l'exécution. La sortie réelle est `false`.",
+   "plus_loin": "",
+   "exactitude": "Le cours dit que `==` compare « les emplacements mémoire » et qu'il ne faut jamais l'utiliser entre chaînes : c'est juste. Ce programme montre pourquoi il peut quand même sembler marcher entre deux littéraux.",
+   "type": "prediction",
+   "programme": "public class Ex24Prediction {\n    public static void main(String[] args) {\n        String a = \"SIP\";\n        String b = \"SI\" + \"P\";\n        String debut = \"SI\";\n        String c = debut + \"P\";\n        System.out.println(a == b);\n        System.out.println(a == c);\n        System.out.println(a.equals(c));\n        System.out.println(\"1\" + 2 + 3);\n        System.out.println(1 + 2 + \"3\");\n        String s = \"abc\";\n        s.replace('a', 'z');\n        System.out.println(s.toUpperCase().charAt(0) + \"!\");\n    }\n}\n",
+   "programme_classe": "Ex24Prediction",
+   "solution_commentee": "String a = \"SIP\";\nString b = \"SI\" + \"P\";          // calculé à la compilation : le même littéral que a\nString debut = \"SI\";\nString c = debut + \"P\";         // construit à l'exécution : un nouvel objet\nSystem.out.println(a == b);     // true\nSystem.out.println(a == c);     // false : objets différents\nSystem.out.println(a.equals(c));// true : même contenu\nSystem.out.println(\"1\" + 2 + 3);// 123 : une chaîne dès le début\nSystem.out.println(1 + 2 + \"3\");// 33 : 1 + 2 = 3, puis \"3\" collé\nString s = \"abc\";\ns.replace('a', 'z');            // résultat jeté\nSystem.out.println(s.toUpperCase().charAt(0) + \"!\");   // A!",
+   "sortie_attendue": "true\nfalse\ntrue\n123\n33\nA!\n"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex25",
+   "num": 25,
+   "titre": "Des séparateurs à remplacer",
+   "palier": "p3",
+   "notions": "N7",
+   "consigne": "Des dates ont été saisies avec des points ou des tirets (`19.11.2026`, `19-11-2026`). Crée `normalisee` : la même date avec des barres obliques (`19/11/2026`).",
+   "rappel": "",
+   "indice": "Une seule méthode `replace` suffit-elle pour deux caractères différents ? Peut-on enchaîner deux appels ?",
+   "decomposition": "- `replace('.', '/')` : renvoie une nouvelle chaîne sans points.\n- `.replace('-', '/')` : appliquée à ce résultat, enlève les tirets.",
+   "erreur": "- Faire deux `replace` sans enchaîner ni réaffecter : le premier résultat est perdu. → Le test « avec des points » échoue : attendu : \"19/11/2026\", obtenu : \"19.11.2026\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape25",
+   "signature": "public String etape25(String date)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape25(String date) {\n        // Votre code ici\n\n        // Fin de votre code\n        return normalisee;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape25(String date) {\n        // Votre code ici\n        String normalisee = date.replace('.', '/').replace('-', '/');\n        // Fin de votre code\n        return normalisee;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape25(String date) {\n        // Votre code ici\n        date.replace('.', '/');\n        String normalisee = date.replace('-', '/');\n        // Fin de votre code\n        return normalisee;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"avec des points\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"19/11/2026\", app.etape25(\"19.11.2026\"));\n        });\n        test(\"avec des tirets\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"19/11/2026\", app.etape25(\"19-11-2026\"));\n        });\n        test(\"déjà correcte\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"19/11/2026\", app.etape25(\"19/11/2026\"));\n        });\n        test(\"mélange\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"19/11/2026\", app.etape25(\"19.11-2026\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "avec des points",
+    "avec des tirets",
+    "déjà correcte",
+    "mélange"
+   ],
+   "exemples": [
+    {
+     "nom": "avec des points",
+     "appel": "etape25(\"19.11.2026\")",
+     "resultat": "\"19/11/2026\""
+    },
+    {
+     "nom": "avec des tirets",
+     "appel": "etape25(\"19-11-2026\")",
+     "resultat": "\"19/11/2026\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex26",
+   "num": 26,
+   "titre": "Une majuscule au début",
+   "palier": "p3",
+   "notions": "N6, N7",
+   "consigne": "Crée `capitalise` : `mot` avec sa première lettre en majuscule et toutes les autres en minuscules (`dUPONT` donne `Dupont`). Un mot vide reste vide.",
+   "rappel": "",
+   "indice": "Coupe le mot en deux morceaux : lesquels ? Que faire de chacun ? Et que vaut `length()` pour le mot vide ?",
+   "decomposition": "- `mot.length() == 0` : vrai pour `\"\"` ; dans ce cas, pas de première lettre à prendre.\n- `mot.substring(0, 1).toUpperCase()` : la première lettre, en majuscule (une `String`, pas un `char`).\n- `mot.substring(1).toLowerCase()` : le reste, en minuscules (vide pour un mot d'une lettre).",
+   "erreur": "- Oublier le cas du mot vide : `substring(0, 1)` sur `\"\"` lève une exception. → Le test « vide » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Range [0, 1) out of bounds for length 0 » — dans AppNiveauCours.etape26() (ligne 5)",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape26",
+   "signature": "public String etape26(String mot)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape26(String mot) {\n        // Votre code ici\n\n        // Fin de votre code\n        return capitalise;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape26(String mot) {\n        // Votre code ici\n        String capitalise = mot.length() == 0 ? \"\" : mot.substring(0, 1).toUpperCase() + mot.substring(1).toLowerCase();\n        // Fin de votre code\n        return capitalise;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape26(String mot) {\n        // Votre code ici\n        String capitalise = mot.substring(0, 1).toUpperCase() + mot.substring(1).toLowerCase();\n        // Fin de votre code\n        return capitalise;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"dUPONT\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"Dupont\", app.etape26(\"dUPONT\"));\n        });\n        test(\"élise\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"Élise\", app.etape26(\"élise\"));\n        });\n        test(\"une lettre\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"A\", app.etape26(\"a\"));\n        });\n        test(\"vide\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"\", app.etape26(\"\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "dUPONT",
+    "élise",
+    "une lettre",
+    "vide"
+   ],
+   "exemples": [
+    {
+     "nom": "dUPONT",
+     "appel": "etape26(\"dUPONT\")",
+     "resultat": "\"Dupont\""
+    },
+    {
+     "nom": "élise",
+     "appel": "etape26(\"élise\")",
+     "resultat": "\"Élise\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex27",
+   "num": 27,
+   "titre": "Le premier dans l'annuaire",
+   "palier": "p3",
+   "notions": "N3, N7",
+   "consigne": "Crée `premier` : celui des deux noms qui vient en premier dans l'ordre alphabétique, sans tenir compte des majuscules (les deux noms sont en lettres sans accent). S'ils sont égaux à la casse près, renvoie `nom1`.",
+   "rappel": "",
+   "indice": "Quelle méthode compare deux chaînes dans l'ordre alphabétique ? Comment éviter que les majuscules faussent la comparaison, sans modifier les noms renvoyés ?",
+   "decomposition": "- `nom1.toLowerCase()` et `nom2.toLowerCase()` : deux copies en minuscules, seulement pour comparer.\n- `.compareTo(nom2.toLowerCase()) <= 0` : `nom1` vient avant `nom2`, ou ils sont égaux.\n- Le ternaire renvoie le nom d'origine, avec ses majuscules.",
+   "erreur": "- Comparer les noms tels quels avec `compareTo` : les majuscules faussent l'ordre. → Le test « égaux à la casse près » échoue : attendu : \"leroy\", obtenu : \"LEROY\"",
+   "plus_loin": "",
+   "exactitude": "Avec `compareTo` seul, `\"durand\".compareTo(\"Dupont\")` est positif, car toutes les majuscules passent avant toutes les minuscules dans l'ordre des codes : « durand » serait rangé après « Dupont » pour une mauvaise raison. (Java propose aussi `compareToIgnoreCase`, hors du tableau du cours.)",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape27",
+   "signature": "public String etape27(String nom1, String nom2)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape27(String nom1, String nom2) {\n        // Votre code ici\n\n        // Fin de votre code\n        return premier;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape27(String nom1, String nom2) {\n        // Votre code ici\n        String premier = nom1.toLowerCase().compareTo(nom2.toLowerCase()) <= 0 ? nom1 : nom2;\n        // Fin de votre code\n        return premier;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public String etape27(String nom1, String nom2) {\n        // Votre code ici\n        String premier = nom1.compareTo(nom2) <= 0 ? nom1 : nom2;\n        // Fin de votre code\n        return premier;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"Martin et Bernard\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"Bernard\", app.etape27(\"Martin\", \"Bernard\"));\n        });\n        test(\"durand et Dupont\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"Dupont\", app.etape27(\"durand\", \"Dupont\"));\n        });\n        test(\"déjà dans l'ordre\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"Arnaud\", app.etape27(\"Arnaud\", \"Zola\"));\n        });\n        test(\"égaux à la casse près\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(\"leroy\", app.etape27(\"leroy\", \"LEROY\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "Martin et Bernard",
+    "durand et Dupont",
+    "déjà dans l'ordre",
+    "égaux à la casse près"
+   ],
+   "exemples": [
+    {
+     "nom": "Martin et Bernard",
+     "appel": "etape27(\"Martin\", \"Bernard\")",
+     "resultat": "\"Bernard\""
+    },
+    {
+     "nom": "durand et Dupont",
+     "appel": "etape27(\"durand\", \"Dupont\")",
+     "resultat": "\"Dupont\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex28",
+   "num": 28,
+   "titre": "Compter les mots",
+   "palier": "p3",
+   "notions": "N4, N7",
+   "consigne": "Crée `mots` : le nombre de mots de `phrase`, les mots étant séparés par un ou plusieurs espaces (il peut y en avoir au début et à la fin). Une phrase vide ou faite d'espaces a 0 mot.",
+   "rappel": "",
+   "indice": "Un nouveau mot commence quand on rencontre un caractère qui n'est pas un espace, juste après un espace (ou au début). Que faut-il retenir d'un tour à l'autre ?",
+   "decomposition": "- `dansUnMot` : vrai quand le caractère précédent faisait partie d'un mot.\n- Un caractère non espace alors qu'on n'était pas dans un mot : un nouveau mot commence, on compte.\n- Un espace : on sort du mot.",
+   "erreur": "- Compter les espaces et ajouter 1 : les espaces multiples et ceux des bords faussent le compte. → Le test « espaces multiples » échoue : attendu : 2, obtenu : 7",
+   "plus_loin": "",
+   "exactitude": "",
+   "type": "code",
+   "app": "AppNiveauCours",
+   "methode": "etape28",
+   "signature": "public int etape28(String phrase)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape28(String phrase) {\n        // Votre code ici\n\n        // Fin de votre code\n        return mots;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape28(String phrase) {\n        // Votre code ici\n        int mots = 0;\n        boolean dansUnMot = false;\n        for (int i = 0; i < phrase.length(); i++) {\n            if (phrase.charAt(i) != ' ') {\n                if (!dansUnMot) {\n                    mots++;\n                    dansUnMot = true;\n                }\n            } else {\n                dansUnMot = false;\n            }\n        }\n        // Fin de votre code\n        return mots;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppNiveauCours.java",
+     "code": "public class AppNiveauCours {\n\n    public int etape28(String phrase) {\n        // Votre code ici\n        int mots = 1;\n        for (int i = 0; i < phrase.length(); i++) {\n            if (phrase.charAt(i) == ' ') {\n                mots++;\n            }\n        }\n        // Fin de votre code\n        return mots;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"quatre mots\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(4, app.etape28(\"le centre des impôts\"));\n        });\n        test(\"espaces multiples\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(2, app.etape28(\"  un   deux \"));\n        });\n        test(\"vide\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape28(\"\"));\n        });\n        test(\"que des espaces\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(0, app.etape28(\"   \"));\n        });\n        test(\"un mot\", () -> {\n            AppNiveauCours app = new AppNiveauCours();\n            assertEquals(1, app.etape28(\"Bonjour\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "quatre mots",
+    "espaces multiples",
+    "vide",
+    "que des espaces",
+    "un mot"
+   ],
+   "exemples": [
+    {
+     "nom": "quatre mots",
+     "appel": "etape28(\"le centre des impôts\")",
+     "resultat": "4"
+    },
+    {
+     "nom": "espaces multiples",
+     "appel": "etape28(\"  un   deux \")",
+     "resultat": "2"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-H1",
+   "code_notion": "H1",
+   "titre": "StringBuilder",
+   "palier": "p4",
+   "hors_cours": true,
+   "idee": "Une `String` étant immuable, chaque `+=` dans une boucle crée une nouvelle chaîne et recopie tout le texte. `StringBuilder` est une chaîne modifiable : `append` ajoute à la fin, `insert` insère à une position, `reverse` inverse, et `toString()` produit la `String` finale. Pas besoin d'`import` : `StringBuilder` est dans `java.lang`, comme `String`.",
+   "syntaxe": "StringBuilder sb = new StringBuilder();\nsb.append(\"texte\").append(42).append('!');\nString resultat = sb.toString();",
+   "exemple": "public class BuilderDemo {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder();\n        for (int i = 1; i <= 3; i++) {\n            sb.append(\"étape \").append(i).append(\" ; \");\n        }\n        System.out.println(sb.toString());\n        System.out.println(new StringBuilder(\"radar\").reverse());\n        System.out.println(new StringBuilder(\"1234\").insert(1, ' ').toString());\n        System.out.println(sb.length());\n    }\n}",
+   "exemple_classe": "BuilderDemo",
+   "retenir": "- Contrairement à `String`, les méthodes de `StringBuilder` modifient l'objet lui-même (et le renvoient, d'où l'enchaînement `sb.append(a).append(b)`).\n- Pour comparer le contenu, on passe par `toString()` : `sb.toString().equals(\"abc\")`.",
+   "piege": "comparer un `StringBuilder` avec `equals` : `sb.equals(\"abc\")` compile, mais affiche ce que montre le bouton « Essayer le piège » même si le contenu est « abc », car un `StringBuilder` n'est pas une `String`. Il faut écrire `sb.toString().equals(\"abc\")`.",
+   "piege_code": "public class PiegeBuilder {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder(\"abc\");\n        System.out.println(sb.equals(\"abc\"));\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex29",
+   "num": 29,
+   "titre": "Un tableau lisible",
+   "palier": "p4",
+   "notions": "H1",
+   "consigne": "Crée `texte` : le contenu du tableau sous la forme `[3, 1, 4]` (crochets, éléments séparés par une virgule et un espace), construit avec un `StringBuilder`. Un tableau vide donne `[]`.",
+   "rappel": "",
+   "indice": "Par quoi le `StringBuilder` commence-t-il ? Avant quels éléments faut-il ajouter `\", \"` ?",
+   "decomposition": "- `new StringBuilder(\"[\")` : on démarre avec le crochet ouvrant.\n- `if (i > 0)` : le séparateur avant chaque élément sauf le premier.\n- `sb.append(valeurs[i])` : `append` accepte un `int` directement.\n- `sb.toString()` : la `String` finale.",
+   "erreur": "- Oublier `toString()` : `String texte = sb;` ne compile pas. → javac refuse : « incompatible types: StringBuilder cannot be converted to String »",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape29",
+   "signature": "public String etape29(int[] valeurs)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape29(int[] valeurs) {\n        // Votre code ici\n\n        // Fin de votre code\n        return texte;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape29(int[] valeurs) {\n        // Votre code ici\n        StringBuilder sb = new StringBuilder(\"[\");\n        for (int i = 0; i < valeurs.length; i++) {\n            if (i > 0) {\n                sb.append(\", \");\n            }\n            sb.append(valeurs[i]);\n        }\n        sb.append(\"]\");\n        String texte = sb.toString();\n        // Fin de votre code\n        return texte;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape29(int[] valeurs) {\n        // Votre code ici\n        StringBuilder sb = new StringBuilder(\"[\");\n        for (int i = 0; i < valeurs.length; i++) {\n            if (i > 0) {\n                sb.append(\", \");\n            }\n            sb.append(valeurs[i]);\n        }\n        sb.append(\"]\");\n        String texte = sb;\n        // Fin de votre code\n        return texte;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    /** Le code de la méthode, tel que tu l'as écrit dans AppDepassement.java (sans les commentaires). */\n    static String source(String methode) throws Exception { return extraire(fichier(\"AppDepassement.java\"), methode); }\n\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois valeurs\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"[3, 1, 4]\", app.etape29(new int[] {3, 1, 4}));\n        });\n        test(\"tableau vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"[]\", app.etape29(new int[0]));\n        });\n        test(\"une valeur\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"[7]\", app.etape29(new int[] {7}));\n        });\n        test(\"négatifs, avec StringBuilder\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"[-1, 0, 2]\", app.etape29(new int[] {-1, 0, 2}));\n            assertTrue(source(\"etape29\").contains(\"StringBuilder\"), \"StringBuilder est attendu\");\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois valeurs",
+    "tableau vide",
+    "une valeur",
+    "négatifs, avec StringBuilder"
+   ],
+   "exemples": [
+    {
+     "nom": "trois valeurs",
+     "appel": "etape29(new int[] {3, 1, 4})",
+     "resultat": "\"[3, 1, 4]\""
+    },
+    {
+     "nom": "tableau vide",
+     "appel": "etape29(new int[0])",
+     "resultat": "\"[]\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex30",
+   "num": 30,
+   "titre": "Les initiales",
+   "palier": "p4",
+   "notions": "H1, N4",
+   "consigne": "`nomComplet` contient des mots séparés par un seul espace, sans espace au début ni à la fin. Crée `initiales` : la première lettre de chaque mot, en majuscules, collées (`jean pierre martin` donne `JPM`).",
+   "rappel": "",
+   "indice": "Quand un caractère est-il la première lettre d'un mot : à quelle position, ou après quel caractère ?",
+   "decomposition": "- `i == 0` : la toute première lettre.\n- `nomComplet.charAt(i - 1) == ' '` : une lettre qui suit un espace ; grâce au `||`, ce test n'est pas fait quand `i` vaut 0 (pas de position -1).\n- `toUpperCase()` une seule fois, à la fin.",
+   "erreur": "- Inverser les deux conditions : `nomComplet.charAt(i - 1) == ' ' || i == 0` lit la position -1 au premier tour. → Le test « trois mots » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Index -1 out of bounds for length 18 » — dans AppDepassement.etape30() (ligne 7)",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape30",
+   "signature": "public String etape30(String nomComplet)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape30(String nomComplet) {\n        // Votre code ici\n\n        // Fin de votre code\n        return initiales;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape30(String nomComplet) {\n        // Votre code ici\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < nomComplet.length(); i++) {\n            if (i == 0 || nomComplet.charAt(i - 1) == ' ') {\n                sb.append(nomComplet.charAt(i));\n            }\n        }\n        String initiales = sb.toString().toUpperCase();\n        // Fin de votre code\n        return initiales;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape30(String nomComplet) {\n        // Votre code ici\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < nomComplet.length(); i++) {\n            if (nomComplet.charAt(i - 1) == ' ' || i == 0) {\n                sb.append(nomComplet.charAt(i));\n            }\n        }\n        String initiales = sb.toString().toUpperCase();\n        // Fin de votre code\n        return initiales;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois mots\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"JPM\", app.etape30(\"jean pierre martin\"));\n        });\n        test(\"un mot\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"L\", app.etape30(\"Léa\"));\n        });\n        test(\"chaîne vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"\", app.etape30(\"\"));\n        });\n        test(\"majuscules déjà là\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"ALG\", app.etape30(\"Anne Le Goff\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois mots",
+    "un mot",
+    "chaîne vide",
+    "majuscules déjà là"
+   ],
+   "exemples": [
+    {
+     "nom": "trois mots",
+     "appel": "etape30(\"jean pierre martin\")",
+     "resultat": "\"JPM\""
+    },
+    {
+     "nom": "un mot",
+     "appel": "etape30(\"Léa\")",
+     "resultat": "\"L\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex31",
+   "num": 31,
+   "titre": "Un numéro groupé par deux",
+   "palier": "p4",
+   "notions": "H1",
+   "consigne": "Un numéro de téléphone saisi sans espace (`0612345678`) doit s'afficher groupé par deux (`06 12 34 56 78`). Crée `groupe`, en insérant un espace tous les deux caractères avec un `StringBuilder` (le nombre de chiffres est pair).",
+   "rappel": "",
+   "indice": "Avant quelles positions faut-il un espace : 2, 4, 6 ? Et avant la position 0 ?",
+   "decomposition": "- `i % 2 == 0` : les positions paires (0, 2, 4).\n- `i > 0` : pas d'espace avant le premier chiffre.\n- `sb.append(' ')` puis `sb.append(chiffres.charAt(i))` : espace, puis chiffre.",
+   "erreur": "- Oublier `i > 0` : le numéro commence par un espace. → Le test « 10 chiffres » échoue : attendu : \"06 12 34 56 78\", obtenu : \" 06 12 34 56 78\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape31",
+   "signature": "public String etape31(String chiffres)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape31(String chiffres) {\n        // Votre code ici\n\n        // Fin de votre code\n        return groupe;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape31(String chiffres) {\n        // Votre code ici\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < chiffres.length(); i++) {\n            if (i > 0 && i % 2 == 0) {\n                sb.append(' ');\n            }\n            sb.append(chiffres.charAt(i));\n        }\n        String groupe = sb.toString();\n        // Fin de votre code\n        return groupe;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape31(String chiffres) {\n        // Votre code ici\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < chiffres.length(); i++) {\n            if (i % 2 == 0) {\n                sb.append(' ');\n            }\n            sb.append(chiffres.charAt(i));\n        }\n        String groupe = sb.toString();\n        // Fin de votre code\n        return groupe;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"10 chiffres\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"06 12 34 56 78\", app.etape31(\"0612345678\"));\n        });\n        test(\"2 chiffres\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"31\", app.etape31(\"31\"));\n        });\n        test(\"vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"\", app.etape31(\"\"));\n        });\n        test(\"4 chiffres\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"12 34\", app.etape31(\"1234\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "10 chiffres",
+    "2 chiffres",
+    "vide",
+    "4 chiffres"
+   ],
+   "exemples": [
+    {
+     "nom": "10 chiffres",
+     "appel": "etape31(\"0612345678\")",
+     "resultat": "\"06 12 34 56 78\""
+    },
+    {
+     "nom": "2 chiffres",
+     "appel": "etape31(\"31\")",
+     "resultat": "\"31\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-H2",
+   "code_notion": "H2",
+   "titre": "Découper une chaîne avec split",
+   "palier": "p5",
+   "hors_cours": true,
+   "idee": "`split(separateur)` découpe une chaîne et renvoie un tableau de `String` : les morceaux situés entre les séparateurs. Le séparateur est une expression régulière : `\";\"` et `\",\"` s'écrivent tels quels, mais le point s'écrit `\"\\\\.\"`. Par défaut, `split` supprime les champs vides en fin de ligne ; avec un second paramètre `-1`, il les garde.",
+   "syntaxe": "String[] champs = ligne.split(\";\");\nString[] tousLesChamps = ligne.split(\";\", -1);   // garde les champs vides de la fin",
+   "exemple": "public class SplitDemo {\n    public static void main(String[] args) {\n        String ligne = \"MARTIN;Paul;31000;;\";\n        String[] champs = ligne.split(\";\");\n        System.out.println(champs.length);\n        System.out.println(champs[0] + \" / \" + champs[1]);\n        System.out.println(ligne.split(\";\", -1).length);\n        System.out.println(\"12.11.2026\".split(\"\\\\.\").length);\n    }\n}",
+   "exemple_classe": "SplitDemo",
+   "retenir": "- `split` renvoie un tableau : on y accède avec `champs[i]` et `champs.length`.\n- Un champ vide au milieu (`a;;c`) est toujours gardé ; seuls ceux de la fin disparaissent sans `-1`.",
+   "piege": "découper sur un point sans l'échapper : `\"12.11.2026\".split(\".\")` ne garde rien, et le tableau a une longueur de ce que montre le bouton « Essayer le piège », car `.` veut dire « n'importe quel caractère ».",
+   "piege_code": "public class PiegeSplit {\n    public static void main(String[] args) {\n        System.out.println(\"12.11.2026\".split(\".\").length);\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex32",
+   "num": 32,
+   "titre": "Le nom dans une ligne de fichier",
+   "palier": "p5",
+   "notions": "H2",
+   "consigne": "Une ligne de fichier a la forme `NOM;Prénom;code postal` (par exemple `DUPONT;Jean;31000`). Crée `prenom` : le deuxième champ, obtenu avec `split`.",
+   "rappel": "",
+   "indice": "`split` renvoie un tableau : quel est l'indice du deuxième champ ?",
+   "decomposition": "- `ligne.split(\";\")` : `{\"DUPONT\", \"Jean\", \"31000\"}`.\n- `champs[1]` : le deuxième élément (indice 1).\n- Une ligne sans `;` donne un tableau d'un seul champ : `champs[1]` n'existe pas, et l'exception est levée.",
+   "erreur": "- Prendre `champs[2]` en comptant à partir de 1 : on récupère le code postal. → Le test « ligne complète » échoue : attendu : \"Jean\", obtenu : \"31000\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape32",
+   "signature": "public String etape32(String ligne)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape32(String ligne) {\n        // Votre code ici\n\n        // Fin de votre code\n        return prenom;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape32(String ligne) {\n        // Votre code ici\n        String[] champs = ligne.split(\";\");\n        String prenom = champs[1];\n        // Fin de votre code\n        return prenom;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape32(String ligne) {\n        // Votre code ici\n        String[] champs = ligne.split(\";\");\n        String prenom = champs[2];\n        // Fin de votre code\n        return prenom;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"ligne complète\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"Jean\", app.etape32(\"DUPONT;Jean;31000\"));\n        });\n        test(\"prénom composé\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"Anne-Marie\", app.etape32(\"MARTIN;Anne-Marie;75008\"));\n        });\n        test(\"prénom vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"\", app.etape32(\"X;;00000\"));\n        });\n        test(\"sans point-virgule\", () -> {\n            AppDepassement app = new AppDepassement();\n            ArrayIndexOutOfBoundsException e = assertThrows(ArrayIndexOutOfBoundsException.class, () -> { app.etape32(\"DUPONT\"); });\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "ligne complète",
+    "prénom composé",
+    "prénom vide",
+    "sans point-virgule"
+   ],
+   "exemples": [
+    {
+     "nom": "ligne complète",
+     "appel": "etape32(\"DUPONT;Jean;31000\")",
+     "resultat": "\"Jean\""
+    },
+    {
+     "nom": "prénom composé",
+     "appel": "etape32(\"MARTIN;Anne-Marie;75008\")",
+     "resultat": "\"Anne-Marie\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex33",
+   "num": 33,
+   "titre": "Des champs vides en fin de ligne",
+   "palier": "p5",
+   "notions": "H2",
+   "consigne": "Une ligne de fichier doit avoir exactement 5 champs séparés par `;`, même vides (`A;B;;;` a 5 champs, dont 3 vides). Crée `vides` : le nombre de champs vides de la ligne, sans en perdre aucun.",
+   "rappel": "",
+   "indice": "Que fait `split(\";\")` des champs vides de la fin ? Quel second paramètre les garde ?",
+   "decomposition": "- `split(\";\", -1)` : garde tous les champs, y compris les vides de la fin (5 champs pour `A;B;;;`).\n- `champs[i].length() == 0` : un champ vide.",
+   "erreur": "- Oublier le `-1` : les champs vides de la fin disparaissent avant d'être comptés. → Le test « trois vides à la fin » échoue : attendu : 3, obtenu : 0",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape33",
+   "signature": "public int etape33(String ligne)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape33(String ligne) {\n        // Votre code ici\n\n        // Fin de votre code\n        return vides;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape33(String ligne) {\n        // Votre code ici\n        String[] champs = ligne.split(\";\", -1);\n        int vides = 0;\n        for (int i = 0; i < champs.length; i++) {\n            if (champs[i].length() == 0) {\n                vides++;\n            }\n        }\n        // Fin de votre code\n        return vides;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape33(String ligne) {\n        // Votre code ici\n        String[] champs = ligne.split(\";\");\n        int vides = 0;\n        for (int i = 0; i < champs.length; i++) {\n            if (champs[i].length() == 0) {\n                vides++;\n            }\n        }\n        // Fin de votre code\n        return vides;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois vides à la fin\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(3, app.etape33(\"A;B;;;\"));\n        });\n        test(\"aucun vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(0, app.etape33(\"A;B;C;D;E\"));\n        });\n        test(\"un vide au milieu\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(1, app.etape33(\"A;;C;D;E\"));\n        });\n        test(\"tout vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(5, app.etape33(\";;;;\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois vides à la fin",
+    "aucun vide",
+    "un vide au milieu",
+    "tout vide"
+   ],
+   "exemples": [
+    {
+     "nom": "trois vides à la fin",
+     "appel": "etape33(\"A;B;;;\")",
+     "resultat": "3"
+    },
+    {
+     "nom": "aucun vide",
+     "appel": "etape33(\"A;B;C;D;E\")",
+     "resultat": "0"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex34",
+   "num": 34,
+   "titre": "Le total d'une ligne de quantités",
+   "palier": "p5",
+   "notions": "H2, N4",
+   "consigne": "Une ligne contient des quantités entières positives séparées par `;` (`3;12;5`). Crée `total` : leur somme. Pour convertir chaque champ en nombre, calcule-le chiffre par chiffre : pour chaque caractère `c`, le nombre devient `nombre * 10 + (c - '0')`.",
+   "rappel": "Un `char` est un nombre (série 1, Notions N2 et N4) : on peut le soustraire à un autre caractère, et le résultat est un `int`. Exemple d'une autre forme :\n\n```java\nchar lettre = 'D';\nint rang = lettre - 'A';   // 3 : D est la 4e lettre\n```",
+   "indice": "Pour `\"12\"`, le nombre passe de 0 à 1, puis à 12 : que vaut `'2' - '0'` ? Où remettre `nombre` à 0 ?",
+   "decomposition": "- `split(\";\")` : les champs, encore sous forme de texte.\n- `champs[i].charAt(j) - '0'` : la valeur du chiffre (`'7' - '0'` vaut 7, car les codes des chiffres se suivent).\n- `nombre * 10 + chiffre` : on décale vers la gauche et on ajoute le chiffre (1, puis 12).\n- `int nombre = 0;` à l'intérieur de la première boucle : chaque champ repart de 0.",
+   "erreur": "- Oublier `- '0'` : le code du caractère `'3'` est 51, pas 3. → Le test « trois quantités » échoue : attendu : 20, obtenu : 644",
+   "plus_loin": "",
+   "exactitude": "Java fournit `Integer.parseInt(\"12\")` pour cette conversion : elle fait partie des classes enveloppantes, au chapitre 9 du cours (série 5).",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape34",
+   "signature": "public int etape34(String ligne)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape34(String ligne) {\n        // Votre code ici\n\n        // Fin de votre code\n        return total;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape34(String ligne) {\n        // Votre code ici\n        String[] champs = ligne.split(\";\");\n        int total = 0;\n        for (int i = 0; i < champs.length; i++) {\n            int nombre = 0;\n            for (int j = 0; j < champs[i].length(); j++) {\n                nombre = nombre * 10 + (champs[i].charAt(j) - '0');\n            }\n            total += nombre;\n        }\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public int etape34(String ligne) {\n        // Votre code ici\n        String[] champs = ligne.split(\";\");\n        int total = 0;\n        for (int i = 0; i < champs.length; i++) {\n            int nombre = 0;\n            for (int j = 0; j < champs[i].length(); j++) {\n                nombre = nombre * 10 + champs[i].charAt(j);\n            }\n            total += nombre;\n        }\n        // Fin de votre code\n        return total;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"trois quantités\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(20, app.etape34(\"3;12;5\"));\n        });\n        test(\"une quantité\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(250, app.etape34(\"250\"));\n        });\n        test(\"avec des zéros\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(110, app.etape34(\"0;10;100\"));\n        });\n        test(\"grand nombre\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(123457, app.etape34(\"123456;1\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "trois quantités",
+    "une quantité",
+    "avec des zéros",
+    "grand nombre"
+   ],
+   "exemples": [
+    {
+     "nom": "trois quantités",
+     "appel": "etape34(\"3;12;5\")",
+     "resultat": "20"
+    },
+    {
+     "nom": "une quantité",
+     "appel": "etape34(\"250\")",
+     "resultat": "250"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "notion",
+   "id": "notion-H3",
+   "code_notion": "H3",
+   "titre": "isBlank, strip et repeat",
+   "palier": "p6",
+   "hors_cours": true,
+   "idee": "Java 11 a ajouté trois méthodes pratiques à `String` : `isBlank()` dit si la chaîne est vide ou ne contient que des espaces, `strip()` retire les espaces du début et de la fin (comme `trim()`, en reconnaissant aussi les espaces spéciaux), et `repeat(n)` renvoie la chaîne répétée n fois. Un appel de méthode sur une variable qui vaut `null` lève une `NullPointerException` : on teste `null` avant.",
+   "syntaxe": "boolean videOuEspaces = saisie.isBlank();\nString nette = saisie.strip();\nString ligne = \"-\".repeat(20);",
+   "exemple": "public class Java11Demo {\n    public static void main(String[] args) {\n        System.out.println(\"   \".isBlank());\n        System.out.println(\"   \".length() == 0);\n        System.out.println(\"[\" + \"  SIP  \".strip() + \"]\");\n        System.out.println(\"=\".repeat(10));\n        String saisie = null;\n        System.out.println(saisie == null || saisie.isBlank());\n    }\n}",
+   "exemple_classe": "Java11Demo",
+   "retenir": "- `isBlank()` est vrai pour `\"\"` et pour `\"   \"` ; `length() == 0` seulement pour `\"\"`.\n- `saisie == null || saisie.isBlank()` : si `saisie` vaut `null`, le `||` s'arrête avant d'appeler la méthode (court-circuit, série 1).",
+   "piege": "appeler une méthode sur `null` : si l'attribut `saisie` vaut `null`, `saisie.isBlank()` s'arrête sur ce que montre le bouton « Essayer le piège ».",
+   "piege_code": "public class PiegeNull {\n    static String saisie;\n\n    public static void main(String[] args) {\n        System.out.println(saisie.isBlank());\n    }\n}"
+  },
+  {
+   "kind": "exercice",
+   "id": "ex35",
+   "num": 35,
+   "titre": "Une saisie vraiment vide ?",
+   "palier": "p6",
+   "notions": "H3",
+   "consigne": "Un champ de formulaire est considéré comme non rempli s'il vaut `null`, s'il est vide, ou s'il ne contient que des espaces. Crée `nonRempli`.",
+   "rappel": "Le court-circuit de `||` (série 1, Notion N9) : si la condition de gauche est vraie, celle de droite n'est pas évaluée. Exemple d'une autre forme :\n\n```java\nboolean ok = diviseur != 0 && total / diviseur > 2;\n```",
+   "indice": "Que se passe-t-il si on appelle une méthode sur `null` ? Dans quel ordre faut-il donc faire les deux tests ?",
+   "decomposition": "- `saisie == null` : testé d'abord ; `==` est correct pour tester `null`.\n- `||` : si `saisie` vaut `null`, la suite n'est pas évaluée.\n- `saisie.isBlank()` : vide ou seulement des espaces.",
+   "erreur": "- Inverser les deux tests : `saisie.isBlank() || saisie == null` appelle `isBlank` sur `null`. → Le test « null » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"String.isBlank()\" because \"<parameter1>\" is null » — dans AppDepassement.etape35() (ligne 5) `<parameter1>` désigne le premier paramètre de la méthode, ici `saisie` : le compilateur n'a pas gardé son nom dans le fichier compilé.",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape35",
+   "signature": "public boolean etape35(String saisie)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape35(String saisie) {\n        // Votre code ici\n\n        // Fin de votre code\n        return nonRempli;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape35(String saisie) {\n        // Votre code ici\n        boolean nonRempli = saisie == null || saisie.isBlank();\n        // Fin de votre code\n        return nonRempli;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape35(String saisie) {\n        // Votre code ici\n        boolean nonRempli = saisie.isBlank() || saisie == null;\n        // Fin de votre code\n        return nonRempli;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"null\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape35(null));\n        });\n        test(\"que des espaces\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape35(\"   \"));\n        });\n        test(\"vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape35(\"\"));\n        });\n        test(\"rempli\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(false, app.etape35(\" 31000 \"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "null",
+    "que des espaces",
+    "vide",
+    "rempli"
+   ],
+   "exemples": [
+    {
+     "nom": "null",
+     "appel": "etape35(null)",
+     "resultat": "true"
+    },
+    {
+     "nom": "que des espaces",
+     "appel": "etape35(\"   \")",
+     "resultat": "true"
+    },
+    {
+     "nom": "rempli",
+     "appel": "etape35(\" 31000 \")",
+     "resultat": "false"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex36",
+   "num": 36,
+   "titre": "Un titre encadré",
+   "palier": "p6",
+   "notions": "H3, N9",
+   "consigne": "Crée `cadre` : le titre entouré d'un cadre de trois lignes, chacune terminée par `\\n`. La ligne du milieu est `| titre |` ; celles du haut et du bas sont `+`, puis autant de `-` que la ligne du milieu a de caractères moins 2, puis `+`. Utilise `repeat`.",
+   "rappel": "",
+   "indice": "Combien de caractères a la ligne du milieu pour `SIP` ? Combien de tirets faut-il alors entre les deux `+` ?",
+   "decomposition": "- `\"| \" + titre + \" |\"` : la ligne du milieu (7 caractères pour `SIP`).\n- `\"-\".repeat(milieu.length() - 2)` : autant de tirets que la ligne du milieu, moins les deux `+`.\n- Les trois lignes sont collées avec des `\"\\n\"`.",
+   "erreur": "- Répéter `titre.length()` tirets : il manque les 4 caractères `| ` et ` |`. → Le test « SIP » échoue : attendu : \"+-----+\n| SIP |\n+-----+\n\", obtenu : \"+---+\n| SIP |\n+---+\n\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape36",
+   "signature": "public String etape36(String titre)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape36(String titre) {\n        // Votre code ici\n\n        // Fin de votre code\n        return cadre;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape36(String titre) {\n        // Votre code ici\n        String milieu = \"| \" + titre + \" |\";\n        String bord = \"+\" + \"-\".repeat(milieu.length() - 2) + \"+\";\n        String cadre = bord + \"\\n\" + milieu + \"\\n\" + bord + \"\\n\";\n        // Fin de votre code\n        return cadre;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape36(String titre) {\n        // Votre code ici\n        String milieu = \"| \" + titre + \" |\";\n        String bord = \"+\" + \"-\".repeat(titre.length()) + \"+\";\n        String cadre = bord + \"\\n\" + milieu + \"\\n\" + bord + \"\\n\";\n        // Fin de votre code\n        return cadre;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"SIP\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"+-----+\\n| SIP |\\n+-----+\\n\", app.etape36(\"SIP\"));\n        });\n        test(\"Accueil\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"+---------+\\n| Accueil |\\n+---------+\\n\", app.etape36(\"Accueil\"));\n        });\n        test(\"titre vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"+--+\\n|  |\\n+--+\\n\", app.etape36(\"\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "SIP",
+    "Accueil",
+    "titre vide"
+   ],
+   "exemples": [],
+   "montre": [
+    "etape36(\"SIP\")  →  \"+-----+\\n| SIP |\\n+-----+\\n\""
+   ]
+  },
+  {
+   "kind": "exercice",
+   "id": "ex37",
+   "num": 37,
+   "titre": "Mini-projet : la clé d'un IBAN",
+   "palier": "p6",
+   "notions": "H3, N4, N5",
+   "consigne": "Un IBAN (par exemple `FR76 3000 6000 0112 3456 7890 189`) est valide si : sans ses espaces et en majuscules, on déplace ses 4 premiers caractères à la fin, on remplace chaque lettre par un nombre (A = 10, B = 11, et ainsi de suite jusqu'à Z = 35), et le grand nombre obtenu, divisé par 97, donne un reste de 1. Ce nombre est trop grand pour un `long` : calcule le reste au fil des caractères, avec `reste = (reste * 10 + chiffre) % 97` pour un chiffre, et `reste = (reste * 100 + valeur) % 97` pour une lettre. Crée `valide`.",
+   "rappel": "",
+   "indice": "Fais-le en trois temps : nettoyer (espaces, majuscules), déplacer les 4 premiers caractères, puis une boucle qui met à jour le reste pour chaque caractère. Que vaut la lettre `M` ?",
+   "decomposition": "- `replace(\" \", \"\")` et `toUpperCase()` : une écriture unique, quelle que soit la saisie.\n- `substring(4) + substring(0, 4)` : `FR76` passe à la fin.\n- Un chiffre décale le reste d'un rang (× 10), une lettre de deux rangs (× 100), car elle vaut un nombre à deux chiffres (`M` vaut 22).\n- Garder seulement le reste à chaque étape donne le même résultat final que la division du grand nombre, sans jamais dépasser la capacité d'un `int`.",
+   "erreur": "- Oublier de déplacer les 4 premiers caractères : le calcul porte sur le mauvais nombre. → Le test « IBAN français valide » échoue : attendu : true, obtenu : false",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape37",
+   "signature": "public boolean etape37(String iban)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape37(String iban) {\n        // Votre code ici\n\n        // Fin de votre code\n        return valide;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape37(String iban) {\n        // Votre code ici\n        String compact = iban.replace(\" \", \"\").toUpperCase();\n        String deplace = compact.substring(4) + compact.substring(0, 4);\n        int reste = 0;\n        for (int i = 0; i < deplace.length(); i++) {\n            char c = deplace.charAt(i);\n            if (c >= '0' && c <= '9') {\n                reste = (reste * 10 + (c - '0')) % 97;\n            } else {\n                reste = (reste * 100 + (c - 'A' + 10)) % 97;\n            }\n        }\n        boolean valide = reste == 1;\n        // Fin de votre code\n        return valide;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public boolean etape37(String iban) {\n        // Votre code ici\n        String compact = iban.replace(\" \", \"\").toUpperCase();\n        String deplace = compact;\n        int reste = 0;\n        for (int i = 0; i < deplace.length(); i++) {\n            char c = deplace.charAt(i);\n            if (c >= '0' && c <= '9') {\n                reste = (reste * 10 + (c - '0')) % 97;\n            } else {\n                reste = (reste * 100 + (c - 'A' + 10)) % 97;\n            }\n        }\n        boolean valide = reste == 1;\n        // Fin de votre code\n        return valide;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"IBAN français valide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape37(\"FR76 3000 6000 0112 3456 7890 189\"));\n        });\n        test(\"dernier chiffre faux\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(false, app.etape37(\"FR76 3000 6000 0112 3456 7890 188\"));\n        });\n        test(\"sans espaces\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape37(\"FR7630006000011234567890189\"));\n        });\n        test(\"en minuscules\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape37(\"fr76 3000 6000 0112 3456 7890 189\"));\n        });\n        test(\"avec une lettre dans le compte\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape37(\"FR14 2004 1010 0505 0001 3M02 606\"));\n        });\n        test(\"IBAN allemand\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(true, app.etape37(\"DE89 3704 0044 0532 0130 00\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "IBAN français valide",
+    "dernier chiffre faux",
+    "sans espaces",
+    "en minuscules",
+    "avec une lettre dans le compte",
+    "IBAN allemand"
+   ],
+   "exemples": [
+    {
+     "nom": "IBAN français valide",
+     "appel": "etape37(\"FR76 3000 6000 0112 3456 7890 189\")",
+     "resultat": "true"
+    },
+    {
+     "nom": "dernier chiffre faux",
+     "appel": "etape37(\"FR76 3000 6000 0112 3456 7890 188\")",
+     "resultat": "false"
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex38",
+   "num": 38,
+   "titre": "Masquer un IBAN",
+   "palier": "p6",
+   "notions": "H3, N6",
+   "consigne": "Pour un courrier, l'IBAN (saisi avec ou sans espaces) est écrit sans espaces, avec seulement ses 4 premiers et ses 3 derniers caractères visibles ; les autres sont remplacés par `*`. Crée `masque` (`FR76 3000 6000 0112 3456 7890 189` donne `FR76********************189`).",
+   "rappel": "",
+   "indice": "Combien d'étoiles faut-il, si on garde 4 caractères au début et 3 à la fin ?",
+   "decomposition": "- `replace(\" \", \"\")` : l'IBAN compact.\n- `substring(0, 4)` : les 4 premiers caractères.\n- `\"*\".repeat(compact.length() - 7)` : une étoile par caractère masqué.\n- `substring(compact.length() - 3)` : les 3 derniers.",
+   "erreur": "- Oublier d'enlever les espaces : les espaces sont comptés et masqués comme des caractères. → Le test « avec espaces » échoue : attendu : \"FR76********************189\", obtenu : \"FR76**************************189\"",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape38",
+   "signature": "public String etape38(String iban)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape38(String iban) {\n        // Votre code ici\n\n        // Fin de votre code\n        return masque;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape38(String iban) {\n        // Votre code ici\n        String compact = iban.replace(\" \", \"\");\n        String masque = compact.substring(0, 4) + \"*\".repeat(compact.length() - 7) + compact.substring(compact.length() - 3);\n        // Fin de votre code\n        return masque;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape38(String iban) {\n        // Votre code ici\n        String compact = iban;\n        String masque = compact.substring(0, 4) + \"*\".repeat(compact.length() - 7) + compact.substring(compact.length() - 3);\n        // Fin de votre code\n        return masque;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"avec espaces\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"FR76********************189\", app.etape38(\"FR76 3000 6000 0112 3456 7890 189\"));\n        });\n        test(\"sans espaces\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"DE89***************000\", app.etape38(\"DE89370400440532013000\"));\n        });\n        test(\"7 caractères\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"FR76189\", app.etape38(\"FR76189\"));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "avec espaces",
+    "sans espaces",
+    "7 caractères"
+   ],
+   "exemples": [
+    {
+     "nom": "avec espaces",
+     "appel": "etape38(\"FR76 3000 6000 0112 3456 7890 189\")",
+     "resultat": "\"FR76********************189\""
+    },
+    {
+     "nom": "sans espaces",
+     "appel": "etape38(\"DE89370400440532013000\")",
+     "resultat": "\"DE89***************000\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex39",
+   "num": 39,
+   "titre": "Aligner des montants à droite",
+   "palier": "p6",
+   "notions": "H3",
+   "consigne": "Dans un relevé, les montants sont alignés à droite sur une colonne de `largeur` caractères : on ajoute des espaces à gauche. Si le montant est déjà aussi long ou plus long que la colonne, il reste tel quel. Crée `aligne`.",
+   "rappel": "",
+   "indice": "Combien d'espaces faut-il ajouter ? Que donnerait `repeat` avec un nombre négatif ?",
+   "decomposition": "- `largeur - montant.length()` : le nombre d'espaces à ajouter.\n- Le ternaire protège le cas où le montant est trop long : `repeat` refuse un nombre négatif.",
+   "erreur": "- Oublier le cas du montant trop long : → Le test « déjà assez long » échoue : Exception IllegalArgumentException : valeur refusée — message : « count is negative: -3 » — dans AppDepassement.etape39() (ligne 5)",
+   "plus_loin": "",
+   "exactitude": "",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape39",
+   "signature": "public String etape39(String montant, int largeur)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape39(String montant, int largeur) {\n        // Votre code ici\n\n        // Fin de votre code\n        return aligne;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape39(String montant, int largeur) {\n        // Votre code ici\n        String aligne = montant.length() >= largeur ? montant : \" \".repeat(largeur - montant.length()) + montant;\n        // Fin de votre code\n        return aligne;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape39(String montant, int largeur) {\n        // Votre code ici\n        String aligne = \" \".repeat(largeur - montant.length()) + montant;\n        // Fin de votre code\n        return aligne;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"colonne de 8\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"   12,50\", app.etape39(\"12,50\", 8));\n        });\n        test(\"déjà assez long\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"1 234,56\", app.etape39(\"1 234,56\", 5));\n        });\n        test(\"longueur exacte\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"100\", app.etape39(\"100\", 3));\n        });\n        test(\"montant vide\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"  \", app.etape39(\"\", 2));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "colonne de 8",
+    "déjà assez long",
+    "longueur exacte",
+    "montant vide"
+   ],
+   "exemples": [
+    {
+     "nom": "colonne de 8",
+     "appel": "etape39(\"12,50\", 8)",
+     "resultat": "\"   12,50\""
+    },
+    {
+     "nom": "déjà assez long",
+     "appel": "etape39(\"1 234,56\", 5)",
+     "resultat": "\"1 234,56\""
+    }
+   ],
+   "montre": []
+  },
+  {
+   "kind": "exercice",
+   "id": "ex40",
+   "num": 40,
+   "titre": "Mini-projet : un montant à la française",
+   "palier": "p6",
+   "notions": "H1, N6",
+   "consigne": "Crée `texte` : le montant `centimes` écrit à la française, avec une espace tous les trois chiffres dans la partie entière, une virgule, toujours deux chiffres de centimes, puis ` €` (`123456` donne `1 234,56 €`, `5` donne `0,05 €`, `-1205` donne `-12,05 €`). Construis-le avec un `StringBuilder`, sans `String.format` (dont le résultat dépend de la langue du système).",
+   "rappel": "La classe `Math` (série 1, Notion H1) : `Math.abs(x)` renvoie la valeur absolue de `x`, toujours positive. Exemple d'une autre forme :\n\n```java\nlong ecart = Math.abs(prevu - realise);\n```",
+   "indice": "Sépare d'abord euros et centimes (division et reste par 100). Pour la partie entière, avant quel chiffre faut-il une espace : en comptant depuis la gauche, ou depuis la droite ?",
+   "decomposition": "- `Math.abs` puis `/ 100` et `% 100` : les euros et les centimes, sans le signe.\n- `\"\" + euros` : la partie entière sous forme de texte, pour la parcourir chiffre par chiffre.\n- `(chiffres.length() - i) % 3 == 0` : il reste un multiple de 3 chiffres à droite, donc une espace avant ce chiffre (jamais avant le premier).\n- `sb.insert(0, '-')` : le signe, ajouté au début à la fin.\n- `if (cts < 10)` : 5 centimes s'écrivent `05`.",
+   "erreur": "- Oublier le zéro des centimes : 5 centimes s'écrivent `0,5 €`. → Le test « 5 centimes » échoue : attendu : \"0,05 €\", obtenu : \"0,5 €\"",
+   "plus_loin": "",
+   "exactitude": "Avec `String.format(\"%,.2f\", 1234.56)`, le séparateur dépend de la langue du système (`1,234.56` en anglais, `1 234,56` en français, avec une espace spéciale) : un test qui compare ce texte n'est pas fiable, d'où la construction à la main.",
+   "hors_cours": true,
+   "type": "code",
+   "app": "AppDepassement",
+   "methode": "etape40",
+   "signature": "public String etape40(long centimes)",
+   "etape_vide": false,
+   "fichiers": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape40(long centimes) {\n        // Votre code ici\n\n        // Fin de votre code\n        return texte;\n    }\n}\n",
+     "modifiable": true
+    }
+   ],
+   "solution": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape40(long centimes) {\n        // Votre code ici\n        long positif = Math.abs(centimes);\n        long euros = positif / 100;\n        long cts = positif % 100;\n        StringBuilder sb = new StringBuilder();\n        String chiffres = \"\" + euros;\n        for (int i = 0; i < chiffres.length(); i++) {\n            if (i > 0 && (chiffres.length() - i) % 3 == 0) {\n                sb.append(' ');\n            }\n            sb.append(chiffres.charAt(i));\n        }\n        if (centimes < 0) {\n            sb.insert(0, '-');\n        }\n        sb.append(',');\n        if (cts < 10) {\n            sb.append('0');\n        }\n        sb.append(cts).append(\" €\");\n        String texte = sb.toString();\n        // Fin de votre code\n        return texte;\n    }\n}\n"
+    }
+   ],
+   "variante_erreur": [
+    {
+     "nom": "AppDepassement.java",
+     "code": "public class AppDepassement {\n\n    public String etape40(long centimes) {\n        // Votre code ici\n        long positif = Math.abs(centimes);\n        long euros = positif / 100;\n        long cts = positif % 100;\n        StringBuilder sb = new StringBuilder();\n        String chiffres = \"\" + euros;\n        for (int i = 0; i < chiffres.length(); i++) {\n            if (i > 0 && (chiffres.length() - i) % 3 == 0) {\n                sb.append(' ');\n            }\n            sb.append(chiffres.charAt(i));\n        }\n        if (centimes < 0) {\n            sb.insert(0, '-');\n        }\n        sb.append(',');\n        sb.append(cts).append(\" €\");\n        String texte = sb.toString();\n        // Fin de votre code\n        return texte;\n    }\n}\n"
+    }
+   ],
+   "tests_java": "import java.util.*;\n\npublic class Tests extends jm.Verif {\n    public static void main(String[] args) {\n        debut(args);\n        test(\"1 234,56 €\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"1 234,56 €\", app.etape40(123456));\n        });\n        test(\"5 centimes\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"0,05 €\", app.etape40(5));\n        });\n        test(\"montant négatif\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"-12,05 €\", app.etape40(-1205));\n        });\n        test(\"un euro\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"1,00 €\", app.etape40(100));\n        });\n        test(\"zéro\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"0,00 €\", app.etape40(0));\n        });\n        test(\"un million moins un centime\", () -> {\n            AppDepassement app = new AppDepassement();\n            assertEquals(\"999 999,99 €\", app.etape40(99999999));\n        });\n        fin();\n    }\n}\n",
+   "tests_noms": [
+    "1 234,56 €",
+    "5 centimes",
+    "montant négatif",
+    "un euro",
+    "zéro",
+    "un million moins un centime"
+   ],
+   "exemples": [
+    {
+     "nom": "1 234,56 €",
+     "appel": "etape40(123456)",
+     "resultat": "\"1 234,56 €\""
+    },
+    {
+     "nom": "5 centimes",
+     "appel": "etape40(5)",
+     "resultat": "\"0,05 €\""
+    },
+    {
+     "nom": "montant négatif",
+     "appel": "etape40(-1205)",
+     "resultat": "\"-12,05 €\""
+    }
+   ],
+   "montre": []
+  }
+ ],
+ "paliers": [
+  {
+   "id": "p1",
+   "num": 1,
+   "titre": "Rappels",
+   "intro": "On se remet en route avec deux notions de la série 2 qui resservent sans cesse : les conditions enchaînées et le parcours d'un tableau. Chaque étape est une méthode de la classe `AppRappels`."
+  },
+  {
+   "id": "p2",
+   "num": 2,
+   "titre": "Progression",
+   "intro": "Chaque notion du chapitre 6 est présentée par un bloc Notion, puis pratiquée seule, de façon très guidée ; les exercices 12 à 14 en combinent deux. Les étapes sont dans `AppProgression.java`."
+  },
+  {
+   "id": "p3",
+   "num": 3,
+   "titre": "Niveau cours",
+   "intro": "Le niveau du TP « immatriculation » du cours : construire, vérifier et transformer des codes et des identifiants, avec les méthodes de `String` et des boucles. Les étapes sont dans `AppNiveauCours.java`."
+  },
+  {
+   "id": "p4",
+   "num": 5,
+   "titre": "Dépassement · A. Construire une chaîne avec StringBuilder",
+   "intro": "Au-delà du cours : construire un texte morceau par morceau sans créer une nouvelle chaîne à chaque ajout. Les étapes du palier 5 sont dans `AppDepassement.java`."
+  },
+  {
+   "id": "p5",
+   "num": 5,
+   "titre": "Dépassement · B. Découper une ligne de fichier",
+   "intro": "Les fichiers échangés entre services (CSV) sont des lignes de champs séparés par `;`. `split` les découpe, à condition de connaître son piège des champs vides."
+  },
+  {
+   "id": "p6",
+   "num": 5,
+   "titre": "Dépassement · C. Saisies, mise en forme et mini-projets",
+   "intro": "Trois méthodes récentes de `String`, puis des traitements réels : vérifier la clé d'un IBAN, le masquer, et écrire un montant à la française."
+  }
+ ],
+ "titre": "La classe String",
+ "memo": "s.length()   s.charAt(i)               → nombre de caractères ; caractère n° i (de 0 à length() - 1)\na.equals(b)   a.equalsIgnoreCase(b)    → même contenu (jamais == entre deux String)\na.compareTo(b) < 0                     → a vient avant b dans l'ordre alphabétique\ns.indexOf(\"x\")   s.lastIndexOf('.')    → première / dernière position, -1 si absent\ns.startsWith(\"FR\")   s.endsWith(\".pdf\")→ commence / se termine par\ns.substring(debut, fin)                → de debut (inclus) à fin (exclu)\ns.trim().toUpperCase().replace('a','b')→ renvoient une NOUVELLE chaîne (immutabilité)\n\"total : \" + 3 + 2   →   \"total : 32\"  → le + avec une chaîne colle du texte\nnew StringBuilder().append(x).toString()→ construire une chaîne dans une boucle (hors cours)\ns.split(\";\")   s.isBlank()   \"-\".repeat(5) → découper, vide ?, répéter (hors cours)",
+ "je_sais": "- [ ] Créer une chaîne, y compris sur plusieurs lignes avec un text block\n- [ ] Comparer deux chaînes avec `equals`, et expliquer pourquoi `==` ne convient pas\n- [ ] Parcourir une chaîne caractère par caractère avec `charAt` et `length()`\n- [ ] Trouver une position avec `indexOf` ou `lastIndexOf`, et en déduire un morceau avec `substring`\n- [ ] Nettoyer une saisie : `trim`, majuscules, minuscules, `replace`\n- [ ] Récupérer le résultat d'une méthode de `String` dans une variable (immutabilité)\n- [ ] Construire un texte à partir de nombres et de chaînes, sans piège d'ordre avec `+`\n- [ ] Construire une chaîne dans une boucle avec `StringBuilder`\n- [ ] Vérifier la clé d'un IBAN",
+ "notions_couvertes": "(cours, chapitre 6, dans l'ordre du cours) construire une chaîne (littéral, `new String`, `var`, text block) · appeler une méthode : `length()` · comparer le contenu : `equals`, `equalsIgnoreCase`, `compareTo` · lire un caractère : `charAt` · chercher : `indexOf`, `lastIndexOf`, `startsWith`, `endsWith` · extraire : `substring` · transformer : `toUpperCase`, `toLowerCase`, `trim`, `replace` · l'immutabilité des `String` · concaténer avec `+`. En rappel (palier 1) : `else if` et le parcours de tableau (série 2).",
+ "hors_cours": "`StringBuilder` · découper une chaîne avec `split` · `isBlank`, `strip` et `repeat` (Java 11)."
+}

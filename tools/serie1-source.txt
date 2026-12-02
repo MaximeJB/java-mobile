@@ -1,0 +1,1726 @@
+@@SERIE
+numero: 1
+theme: Types et opérateurs
+chapitre: bases
+chapitre_titre: Les bases du langage
+>>notions_couvertes
+(cours, chapitres 3 et 4, dans l'ordre du cours) les « constantes » avec `final` · les types primitifs · l'inférence de type avec `var` · le transtypage (cast) · les tableaux · les opérateurs arithmétiques · les opérateurs d'affectation · les opérateurs relationnels · les opérateurs logiques · l'opérateur ternaire. En rappel (palier 1) : la syntaxe et la compilation (chapitres 2 et 3).
+>>hors_cours
+la classe `Math` · les débordements d'entiers · les montants exacts avec `BigDecimal` (le cours la cite page 18 sans la détailler).
+>>duree
+préparation 15 min + 13 blocs Notion (environ 1 h, exemples compris) + 40 exercices (environ 3 h) = environ 4 h 15. En 5 séances : ① préparation, ex 1 et 2, N1 à N5 et ex 3 à 7 ; ② N6 à N10 et ex 8 à 14 ; ③ ex 15 à 28 ; ④ H1, H2 et ex 29 à 35 ; ⑤ H3 et ex 36 à 40.
+>>explication_bloc4
+La première ligne (le nombre de fichiers Java créés) doit être exactement celle-ci. La suite est le résultat de `./tester.sh Ex01` sur l'étape 1, que tu n'as pas encore codée : la compilation signale que la variable `total` n'existe pas (c'est à toi de la créer, comme dans les TP du cours), puis les 4 tests de l'étape échouent (✘), avec le même message. C'est normal : ton travail consiste à les faire passer au vert (✔). Seul le nombre de millisecondes de la ligne `Test run finished` change d'une fois à l'autre.
+>>memo
+final int MAX = 10;            → constante : ne peut plus changer
+long n = 3_000_000_000L;       → entier long (L obligatoire au-delà d'un int)
+var x = 2.5;                   → type déduit (ici double), fixé pour toujours
+int e = (int) 9.99;            → conversion explicite : 9 (tronque vers zéro)
+int[] t = {4, 8}; t.length     → tableau : indices de 0 à length - 1
+7 / 2 → 3     7 % 2 → 1        → division entière et reste
+n++   ++n   a += 5             → +1 (après / avant usage) ; a = a + 5
+a >= b   a == b   a != b       → comparaison : donne un boolean
+a && b   a || b   !a           → et, ou (court-circuit), non
+c ? v1 : v2                    → v1 si c est vrai, sinon v2
+>>je_sais
+- [ ] Déclarer une constante avec `final` et la nommer en MAJUSCULES
+- [ ] Choisir entre `int`, `long` et `double`, et écrire un grand nombre `long` avec `L`
+- [ ] Utiliser `var` en sachant quel type le compilateur déduit
+- [ ] Convertir un `double` en `int`, en sachant ce qui est perdu
+- [ ] Lire n'importe quel élément d'un tableau, y compris le dernier
+- [ ] Prévoir le résultat de `/`, `%`, `++` et `--`, même avec des nombres négatifs
+- [ ] Combiner des conditions avec `&&`, `||` et `!`
+- [ ] Choisir entre deux valeurs avec l'opérateur ternaire
+- [ ] Calculer un montant en centimes sans erreur d'arrondi ni débordement
+
+@@PALIER 1 — Rappels
+>>intro
+On se remet en route avec les bases des chapitres 2 et 3 du cours : déclarer une variable, renvoyer une valeur, lire un message du compilateur. Les deux étapes sont dans `AppRappels.java`.
+
+@@EX 01 · P1 · Le prix d'un lot
+app: AppRappels
+signature: public int etape1(int prixUnitaire, int quantite)
+notions: rappel
+>>consigne
+Crée une variable entière `total` qui contient le prix d'un lot : le prix unitaire multiplié par la quantité. La méthode la renvoie déjà (`return total;`).
+>>solution
+int total = prixUnitaire * quantite;
+>>apres
+return total;
+>>tests
+ex "3 articles à 4 €" : etape1(4, 3) => 12
+ex "quantité nulle" : etape1(250, 0) => 0
+"un seul article" : etape1(19, 1) => 19
+"article gratuit" : etape1(0, 7) => 0
+>>rappel
+Déclarer une variable, c'est donner son type puis son nom ; on peut lui donner sa valeur dans la même instruction (`type nom = valeur;`) ou plus tard (`nom = valeur;`). Exemple d'une autre forme, en deux instructions :
+
+```java
+double surface;
+surface = 4.5 * 2;
+```
+
+Une méthode qui annonce un type de retour (`int`, `double`, `boolean`) se termine par `return` suivi d'une valeur de ce type.
+>>indice
+Quel mot faut-il écrire devant `total` pour que Java sache que cette variable contient un nombre entier ?
+>>decomposition
+- `int total` : déclare une variable entière nommée `total` ; le `return total;` déjà écrit l'attend sous ce nom exact.
+- `= prixUnitaire * quantite` : l'initialise avec le produit des deux paramètres.
+- `;` : termine l'instruction.
+>>erreur
+- Oublier le type, en écrivant `total = prixUnitaire * quantite;` : Java ne connaît pas encore `total`. `./tester.sh Ex01` affiche : {MSG} Il faut déclarer la variable en donnant son type : `int total = prixUnitaire * quantite;`.
+>>erreur_code
+total = prixUnitaire * quantite;
+
+@@EX 02 · P1 · Deux fautes de frappe
+app: AppRappels
+signature: public int etape2(int semaines)
+notions: rappel
+genre: correction
+>>consigne
+Ce code calcule le nombre de minutes de travail en `semaines` semaines de 35 heures, mais il ne compile pas : il contient deux erreurs de syntaxe sur sa première ligne. Lance `./tester.sh Ex02`, lis les messages, puis corrige les deux erreurs sans changer le calcul.
+>>squelette
+Int heuresParSemaine = 35
+int minutes = heuresParSemaine * 60 * semaines;
+>>solution
+int heuresParSemaine = 35;
+int minutes = heuresParSemaine * 60 * semaines;
+>>apres
+return minutes;
+>>tests
+ex "une semaine" : etape2(1) => 2100
+ex "quatre semaines" : etape2(4) => 8400
+"aucune semaine" : etape2(0) => 0
+"deux semaines" : etape2(2) => 4200
+>>rappel
+La syntaxe de Java (cours, chapitre 3) : une instruction se termine par un point-virgule, un bloc d'instructions est délimité par des accolades, et Java est sensible à la casse (une majuscule à la place d'une minuscule change le mot). Les types primitifs s'écrivent tous en minuscules. Exemple d'une autre forme :
+
+```java
+boolean ouvert = true;
+char classe = 'B';
+```
+>>indice
+Pour chaque message, sur quel mot porte-t-il ? Les types primitifs commencent-ils par une majuscule ou une minuscule ?
+>>decomposition
+- `int` en minuscules : les 8 types primitifs commencent tous par une minuscule ; `Int` n'existe pas (Java est sensible à la casse).
+- le `;` à la fin de la première ligne : chaque instruction se termine par un point-virgule.
+- la deuxième ligne n'avait pas d'erreur : on n'y touche pas.
+>>erreur
+- Ne corriger que la majuscule : le point-virgule manque toujours. `./tester.sh Ex02` affiche : {MSG} Le message indique où ajouter le caractère manquant.
+>>erreur_code
+int heuresParSemaine = 35
+int minutes = heuresParSemaine * 60 * semaines;
+
+@@PALIER 2 — Progression
+>>intro
+Chaque notion des chapitres 3 et 4 est présentée par un bloc Notion, puis pratiquée seule, de façon très guidée ; les deux derniers exercices en combinent deux. Les étapes sont dans `AppProgression.java`.
+
+@@NOTION N1 · Les « constantes » avec final
+fichier: ConstanteDemo
+piege: ecj
+>>idee
+En Java, il n'y a pas de constante à proprement parler : on la simule en déclarant la variable `final`, ce qui bloque toute modification après son initialisation. Par convention, son nom est écrit en majuscules, les mots séparés par `_`. On s'en sert pour nommer une valeur fixe (un taux, une durée, une capacité) au lieu d'écrire un nombre « magique » au milieu d'un calcul.
+>>syntaxe
+final type NOM_EN_MAJUSCULES = valeur;
+>>code
+public class ConstanteDemo {
+    public static void main(String[] args) {
+        final int PLACES_PAR_BUS = 52;
+        final double PRIX_DU_BILLET = 12.5;
+        int inscrits = 104;
+        System.out.println("Bus nécessaires : " + inscrits / PLACES_PAR_BUS);
+        System.out.println("Recette : " + inscrits * PRIX_DU_BILLET + " euros");
+    }
+}
+>>retenir
+- `final` empêche de changer la valeur, pas de la lire : on utilise la constante dans les calculs comme une variable ordinaire.
+- Une constante reçoit sa valeur une seule fois ; le plus simple est de la donner dès la déclaration.
+- Les MAJUSCULES sont une convention, pas une règle du compilateur : `final int maxi = 3;` compile, mais un relecteur s'attend à `MAXI`.
+>>piege
+déclarer une constante sans valeur puis l'utiliser : `final int PLACES; System.out.println(PLACES);` ne compile pas, VS Code (et `./tester.sh`) affiche {PIEGE}.
+>>piege_code
+public class PiegeConstante {
+    public static void main(String[] args) {
+        final int PLACES;
+        System.out.println(PLACES);
+    }
+}
+
+@@EX 03 · P2 · Minutes travaillées
+app: AppProgression
+signature: public int etape3(int jours)
+notions: N1
+>>consigne
+Une journée de travail dure 7 heures. Déclare deux constantes, `HEURES_PAR_JOUR` (7) et `MINUTES_PAR_HEURE` (60), puis crée une variable `minutes` : le nombre de minutes travaillées en `jours` journées, calculé avec ces deux constantes.
+>>solution
+final int HEURES_PAR_JOUR = 7;
+final int MINUTES_PAR_HEURE = 60;
+int minutes = jours * HEURES_PAR_JOUR * MINUTES_PAR_HEURE;
+>>apres
+return minutes;
+>>tests
+helper source
+ex "une journée" : etape3(1) => 420
+ex "une semaine de 5 jours" : etape3(5) => 2100
+"aucun jour" : etape3(0) => 0
+"les deux constantes sont déclarées final" {
+    String code = source("etape3");
+    assertTrue(code.matches("(?s).*final\\s+\\w+\\s+HEURES_PAR_JOUR\\s*=\\s*7\\s*;.*"), "HEURES_PAR_JOUR");
+    assertTrue(code.matches("(?s).*final\\s+\\w+\\s+MINUTES_PAR_HEURE\\s*=\\s*60\\s*;.*"), "MINUTES_PAR_HEURE");
+}
+>>indice
+Quel mot faut-il écrire devant le type d'une variable pour qu'elle ne puisse plus changer de valeur ?
+>>decomposition
+- `final int HEURES_PAR_JOUR = 7;` : une constante entière ; `final` interdit de la modifier plus loin.
+- `final int MINUTES_PAR_HEURE = 60;` : même chose pour 60.
+- `jours * HEURES_PAR_JOUR * MINUTES_PAR_HEURE` : le calcul se lit comme une phrase, sans nombre « magique ».
+- Le dernier test lit le code de l'étape pour vérifier que les deux constantes sont bien déclarées avec `final`.
+>>erreur
+- Changer une constante plus loin, par exemple `HEURES_PAR_JOUR = 8;` : {MSG} Une constante `final` reçoit sa valeur une seule fois ; s'il faut une autre valeur, on change la déclaration.
+>>erreur_code
+final int HEURES_PAR_JOUR = 7;
+final int MINUTES_PAR_HEURE = 60;
+HEURES_PAR_JOUR = 8;
+int minutes = jours * HEURES_PAR_JOUR * MINUTES_PAR_HEURE;
+
+@@NOTION N2 · Les types primitifs
+fichier: TypesDemo
+piege: ecj
+>>idee
+Java a 8 types primitifs : `boolean`, `char` (un seul caractère), les entiers `byte`, `short`, `int`, `long`, et les nombres à virgule `float`, `double`. Leur taille est fixée par le langage : un `int` va de -2 147 483 648 à 2 147 483 647 ; au-delà, on prend un `long`. Un nombre entier écrit dans le code est un `int`, et un nombre à virgule un `double` : pour écrire un grand nombre `long`, on ajoute `L` à la fin. Les nombres à virgule sont des approximations : pour de l'argent, on compte en centimes avec des entiers.
+>>syntaxe
+int quantite = 12;
+long population = 68_000_000L;
+double taux = 0.055;
+char lettre = 'A';
+boolean payee = false;
+>>code
+public class TypesDemo {
+    public static void main(String[] args) {
+        int maxInt = 2_147_483_647;
+        long grand = 10_000_000_000L;
+        double tiers = 1.0 / 3;
+        char initiale = 'J';
+        boolean payee = false;
+        System.out.println(maxInt);
+        System.out.println(grand);
+        System.out.println(tiers);
+        System.out.println(0.1 + 0.2);
+        System.out.println(initiale);
+        System.out.println(payee);
+    }
+}
+>>retenir
+- Le `_` est permis entre les chiffres d'un nombre, pour la lisibilité : `10_000_000_000L` est le même nombre que `10000000000L`.
+- Le cours dit que pour `boolean` « toutes les valeurs différentes de true sont considérées comme fausses » ; en réalité un `boolean` ne contient que `true` ou `false`, et Java refuse un nombre à la place (`boolean ok = 1;` ne compile pas).
+- Le tableau du cours écrit la plage de `long` sans signe moins au début : en réalité elle va de -9 223 372 036 854 775 808 à 9 223 372 036 854 775 807.
+>>piege
+écrire un grand nombre sans `L` : `long dette = 3_000_000_000;` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeLong {
+    public static void main(String[] args) {
+        long dette = 3_000_000_000;
+        System.out.println(dette);
+    }
+}
+
+@@EX 04 · P2 · Un budget en centimes
+app: AppProgression
+signature: public long etape4(int milliards)
+notions: N2
+>>consigne
+Un budget de `milliards` milliards d'euros doit être exprimé en centimes (1 milliard d'euros = 100 000 000 000 centimes). Crée une variable `centimes`, d'un type entier assez grand, qui contient ce montant. Si le compilateur signale un nombre trop grand, lis son message : il te dit lequel.
+>>solution
+long centimes = milliards * 100_000_000_000L;
+>>apres
+return centimes;
+>>tests
+ex "un milliard" : etape4(1) => 100000000000L
+ex "trois milliards" : etape4(3) => 300000000000L
+"budget nul" : etape4(0) => 0L
+"déficit de deux milliards" : etape4(-2) => -200000000000L
+>>indice
+De quel type est un nombre entier écrit tel quel dans le code ? Que faut-il ajouter à la fin de `100_000_000_000` pour qu'il soit un `long` ?
+>>decomposition
+- `long centimes` : 300 milliards de centimes dépassent la limite d'un `int` (2 147 483 647) ; `long` va jusqu'à plus de 9 milliards de milliards.
+- `100_000_000_000L` : le `L` fait de ce nombre un `long` ; sans lui, c'est un `int`, et il est trop grand pour en être un.
+- `milliards * 100_000_000_000L` : un `int` multiplié par un `long` donne un `long`, donc le calcul ne déborde pas.
+>>erreur
+- Oublier le `L` : {MSG}
+- Garder une variable `int` : `int centimes = milliards * 100_000_000_000L;` donne {MSG2}
+>>erreur_code
+long centimes = milliards * 100_000_000_000;
+>>erreur_code2
+int centimes = milliards * 100_000_000_000L;
+
+@@NOTION N3 · L'inférence de type avec var
+fichier: VarDemo
+piege: ecj
+>>idee
+Depuis Java 10, on peut écrire `var` à la place du type d'une variable locale : le compilateur déduit le type à partir de la valeur d'initialisation. Ce type est fixé une fois pour toutes : la variable ne pourra jamais recevoir une valeur d'un autre type. `var` ne s'utilise que pour une variable locale déclarée avec sa valeur, jamais pour un attribut, un paramètre ou un type de retour.
+>>syntaxe
+var nom = valeurInitiale;
+>>code
+public class VarDemo {
+    public static void main(String[] args) {
+        var quantite = 3;
+        var prix = 3.0;
+        var total = quantite + prix;
+        var initiale = 'Q';
+        System.out.println(quantite);
+        System.out.println(prix);
+        System.out.println(total);
+        System.out.println(initiale);
+    }
+}
+>>retenir
+- `var` ne crée pas une variable « sans type » : `quantite` est un `int` (3), `prix` un `double` (3.0), et `total` un `double`, car `int + double` donne un `double`.
+- Le type vient de la valeur écrite à droite du `=` : `var a = 3;` donne un `int`, `var b = 3L;` un `long`, `var c = 3.0;` un `double`.
+>>piege
+changer de type en cours de route : `var compteur = 0; compteur = 2.5;` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeVar {
+    public static void main(String[] args) {
+        var compteur = 0;
+        compteur = 2.5;
+        System.out.println(compteur);
+    }
+}
+
+@@EX 05 · P2 · Une remise à corriger
+app: AppProgression
+signature: public double etape5(double prixHt)
+notions: N3
+genre: correction
+>>consigne
+Ce code calcule le prix après une remise de 10 %, mais il ne compile pas. Lance `./tester.sh Ex05`, lis le message, puis corrige le code en gardant `var` sur les deux variables (ne le remplace pas par un type).
+>>squelette
+var remise;
+remise = prixHt * 0.1;
+var aPayer = prixHt - remise;
+>>solution
+var remise = prixHt * 0.1;
+var aPayer = prixHt - remise;
+>>apres
+return aPayer;
+>>tests
+helper source
+ex "100 € HT" : etape5(100.0) ~> 90.0
+ex "prix nul" : etape5(0.0) ~> 0.0
+"250 € HT" : etape5(250.0) ~> 225.0
+"19,90 € HT" : etape5(19.9) ~> 17.91
+"var est conservé" {
+    String code = source("etape5");
+    assertTrue(code.contains("var remise"), "var remise");
+    assertTrue(code.contains("var aPayer"), "var aPayer");
+}
+>>indice
+Sur la ligne `var remise;`, à partir de quelle valeur le compilateur pourrait-il deviner le type de `remise` ?
+>>decomposition
+- `var remise = prixHt * 0.1;` : la valeur est donnée sur la même ligne ; `prixHt * 0.1` est un `double`, donc `remise` est un `double`.
+- `var aPayer = prixHt - remise;` : cette ligne était déjà correcte ; `aPayer` est un `double`.
+- Le dernier test lit le code de l'étape pour vérifier que `var` est resté.
+>>erreur
+- Initialiser avec `0` puis affecter le calcul : `var remise = 0;` suivi de `remise = prixHt * 0.1;`. Le `0` fait de `remise` un `int` pour toujours : {MSG} Avec `var`, c'est la première valeur qui décide du type.
+>>erreur_code
+var remise = 0;
+remise = prixHt * 0.1;
+var aPayer = prixHt - remise;
+
+@@NOTION N4 · Le transtypage (cast)
+fichier: CastDemo
+piege: ecj
+>>idee
+Le transtypage (ou cast) transforme une valeur d'un type en une valeur d'un autre type. La conversion implicite est faite par le compilateur quand le type d'arrivée est assez grand (d'un `int` vers un `double`, par exemple). Dans l'autre sens, la conversion doit être explicite : on écrit le type d'arrivée entre parenthèses devant la valeur, et on accepte la perte possible (la partie décimale, ou des chiffres).
+>>syntaxe
+double d = unEntier;            // implicite
+int i = (int) unNombreAVirgule; // explicite
+>>code
+public class CastDemo {
+    public static void main(String[] args) {
+        int entier = 7;
+        double reel = entier;
+        System.out.println(reel);
+        System.out.println((int) 9.99);
+        System.out.println((int) -9.99);
+        System.out.println((int) 'A');
+        System.out.println((char) 66);
+    }
+}
+>>retenir
+- Le cast vers un entier tronque vers zéro : 9.99 donne 9, et -9.99 donne -9 (pas -10).
+- Un `char` est un nombre : le code du caractère. `(int) 'A'` vaut 65 et `(char) 66` vaut `B`.
+- Le cours dit qu'une affectation implicite n'est possible que si la taille mémoire d'arrivée est « au moins assez grande » ; en réalité c'est presque ça : `long` (64 bits) vers `float` (32 bits) est implicite, avec une perte de précision possible.
+>>piege
+un nombre à virgule écrit dans le code est un `double` : `float prix = 5.5;` ne compile pas, VS Code affiche {PIEGE}. Il faut `5.5f` ou `(float) 5.5`.
+>>piege_code
+public class PiegeFloat {
+    public static void main(String[] args) {
+        float prix = 5.5;
+        System.out.println(prix);
+    }
+}
+
+@@EX 06 · P2 · Les euros sans les centimes
+app: AppProgression
+signature: public int etape6(double montant)
+notions: N4
+>>consigne
+Crée une variable entière `euros` qui contient la partie entière du montant : les centimes sont abandonnés (19,99 € donne 19).
+>>solution
+int euros = (int) montant;
+>>apres
+return euros;
+>>tests
+ex "19,99 €" : etape6(19.99) => 19
+ex "montant rond" : etape6(5.0) => 5
+"moins d'un euro" : etape6(0.49) => 0
+ex "avoir de 3,75 €" : etape6(-3.75) => -3
+>>indice
+Comment demande-t-on à Java de transformer un `double` en `int`, en acceptant de perdre la partie décimale ?
+>>decomposition
+- `(int) montant` : conversion explicite du `double` en `int` ; la partie décimale est supprimée.
+- Pour un montant négatif, la troncature va vers zéro : -3.75 donne -3.
+- `int euros` : la variable a le type du `return` attendu par la méthode.
+>>erreur
+- Oublier la conversion : `int euros = montant;` donne {MSG} Java refuse de perdre des décimales sans qu'on le lui demande.
+>>erreur_code
+int euros = montant;
+
+@@NOTION N5 · Les tableaux
+fichier: TableauDemo
+piege: run
+>>idee
+Un tableau est un ensemble d'éléments d'un même type, placés les uns après les autres. Sa taille est fixée à sa création et ne change plus. Le premier élément est à l'indice 0, le dernier à l'indice « taille moins 1 », et l'attribut `length` (sans parenthèses) donne la taille.
+>>syntaxe
+int[] t = new int[3];       // 3 cases, valeur 0
+int[] u = {4, 8, 15};       // créé et rempli
+u[0] = 10;                  // écrire une case
+int x = u[2];               // lire une case
+int taille = u.length;      // la taille
+>>code
+public class TableauDemo {
+    public static void main(String[] args) {
+        int[] scores = new int[4];
+        scores[1] = 12;
+        scores[3] = scores[1] * 2;
+        System.out.println(scores.length);
+        System.out.println(scores[0]);
+        System.out.println(scores[3]);
+        String[] jours = {"lundi", "mardi", "mercredi"};
+        System.out.println(jours[1]);
+        System.out.println(jours.length);
+    }
+}
+>>retenir
+- Les indices vont de 0 à `length - 1` ; un tableau créé avec `new` est rempli de valeurs par défaut (0 pour des nombres).
+- `length` s'écrit sans parenthèses pour un tableau.
+- Dans l'exemple du cours (page 21), `monSecondTableau[5]` reçoit 25 alors que le commentaire annonce les multiples de 5 : la valeur attendue est 30. C'est une coquille, le code compile quand même.
+>>piege
+lire une case qui n'existe pas : `scores[4]` sur un tableau de 4 cases compile, mais l'exécution s'arrête sur {PIEGE}.
+>>piege_code
+public class PiegeIndice {
+    public static void main(String[] args) {
+        int[] scores = new int[4];
+        System.out.println(scores[4]);
+    }
+}
+
+@@EX 07 · P2 · Le dernier relevé
+app: AppProgression
+signature: public int etape7(int[] releves)
+notions: N5
+>>consigne
+Le tableau `releves` contient les relevés d'un compteur, du plus ancien au plus récent. Crée une variable `dernier` qui contient le plus récent, sans écrire sa position en dur : elle dépend de la taille du tableau. Si le tableau est vide, Java lève de lui-même une `ArrayIndexOutOfBoundsException` : c'est le comportement attendu (un test le vérifie).
+>>solution
+int dernier = releves[releves.length - 1];
+>>apres
+return dernier;
+>>tests
+ex "trois relevés" : etape7(new int[] {120, 135, 151}) => 151
+ex "un seul relevé" : etape7(new int[] {42}) => 42
+"cinq relevés" : etape7(new int[] {3, 1, 4, 1, 5}) => 5
+ex "aucun relevé" : etape7(new int[0]) !> ArrayIndexOutOfBoundsException
+>>indice
+Pour un tableau de 3 cases, quel est l'indice de la dernière ? Comment l'écrire à partir de la taille du tableau ?
+>>decomposition
+- `releves.length` : la taille du tableau (3 pour trois relevés).
+- `releves.length - 1` : l'indice de la dernière case, car les indices commencent à 0.
+- `releves[releves.length - 1]` : lit la case à cet indice ; pour un tableau vide, l'indice vaut -1 et Java lève l'exception attendue.
+>>erreur
+- Écrire `releves[releves.length]` : cette case n'existe pas. {MSG}
+- Écrire `releves.length()` avec des parenthèses : {MSG2}
+>>erreur_code
+int dernier = releves[releves.length];
+>>erreur_code2
+int dernier = releves[releves.length() - 1];
+@@NOTION N6 · Les opérateurs arithmétiques
+fichier: ArithmetiqueDemo
+piege: run
+>>idee
+Les opérateurs `+`, `-`, `*`, `/` et `%` (le reste de la division) s'appliquent aux nombres. Entre deux entiers, `/` fait une division entière : la partie décimale est perdue (17 / 5 vaut 3) ; il suffit qu'un des deux soit un `double` pour obtenir une division réelle. Les opérateurs unaires `++` et `--` ajoutent ou retirent 1 à une variable : placés avant (`++n`), la variable change avant d'être utilisée ; placés après (`n++`), elle est utilisée, puis elle change.
+>>syntaxe
+a + b    a - b    a * b    a / b    a % b
+n++      ++n      n--      --n
+>>code
+public class ArithmetiqueDemo {
+    public static void main(String[] args) {
+        int bonbons = 17;
+        int enfants = 5;
+        int parEnfant = bonbons / enfants;
+        int reste = bonbons % enfants;
+        System.out.println(parEnfant + " chacun, il en reste " + reste);
+        System.out.println(bonbons / 5.0);
+        int compteur = 10;
+        compteur++;
+        compteur++;
+        compteur--;
+        System.out.println(compteur);
+    }
+}
+>>retenir
+- Le signe du reste est celui du nombre divisé : `-7 % 2` vaut -1, pas 1.
+- La division entière tronque vers zéro : `-7 / 2` vaut -3.
+- Seule, l'instruction `compteur++;` revient au même que `++compteur;` : la différence n'apparaît que si la valeur est utilisée dans la même expression.
+>>piege
+diviser un entier par zéro compile, mais l'exécution s'arrête sur {PIEGE}. Avec des `double`, `5.0 / 0` donne `Infinity`, sans erreur.
+>>piege_code
+public class PiegeZero {
+    public static void main(String[] args) {
+        int parts = 0;
+        System.out.println(12 / parts);
+    }
+}
+
+@@EX 08 · P2 · Avant ou après ?
+type: prediction
+fichier: Ex08Prediction
+notions: N6
+>>consigne
+Lis ce programme sans le lancer, et écris (sur papier ou en commentaire) les lignes qu'il va afficher. Puis lance-le, depuis le dossier de la série, avec `java exemples/Ex08Prediction.java`, et compare.
+>>programme
+public class Ex08Prediction {
+    public static void main(String[] args) {
+        int a = 5;
+        int b = a++;
+        int c = ++a;
+        System.out.println(a + " " + b + " " + c);
+        System.out.println(20 / 6);
+        System.out.println(20 % 6);
+        System.out.println(-20 / 6);
+        System.out.println(-20 % 6);
+        System.out.println(20 / 6 * 6 + 20 % 6);
+        System.out.println(1 / 2 * 10.0);
+    }
+}
+>>solution
+int a = 5;
+int b = a++;          // b reçoit 5, puis a passe à 6
+int c = ++a;          // a passe à 7, puis c reçoit 7
+System.out.println(a + " " + b + " " + c);    // 7 5 7
+System.out.println(20 / 6);                   // 3 : division entière
+System.out.println(20 % 6);                   // 2 : 20 = 3 × 6 + 2
+System.out.println(-20 / 6);                  // -3 : tronqué vers zéro
+System.out.println(-20 % 6);                  // -2 : signe du nombre divisé
+System.out.println(20 / 6 * 6 + 20 % 6);      // 20 : 3 × 6 + 2
+System.out.println(1 / 2 * 10.0);             // 0.0 : 1 / 2 vaut déjà 0
+>>indice
+Pour `a++`, la valeur utilisée est-elle celle d'avant l'ajout ou celle d'après ? Et que devient la partie décimale d'une division entre deux entiers, y compris quand le nombre divisé est négatif ?
+>>decomposition
+- `b = a++` : la valeur actuelle de `a` (5) est copiée dans `b`, puis `a` devient 6.
+- `c = ++a` : `a` devient d'abord 7, puis sa valeur est copiée dans `c`.
+- `20 / 6` et `20 % 6` : quotient entier 3 et reste 2.
+- `-20 / 6` et `-20 % 6` : -3,33 tronqué vers zéro donne -3, et le reste prend le signe de -20.
+- `20 / 6 * 6 + 20 % 6` : on retrouve toujours le nombre de départ (quotient × diviseur + reste).
+- `1 / 2 * 10.0` : Java calcule de gauche à droite ; `1 / 2` est une division entière qui vaut 0, et 0 × 10.0 donne 0.0.
+>>erreur
+- Prédire `-4` pour `-20 / 6` : la division entière tronque vers zéro, elle n'arrondit pas « vers le bas ». La sortie réelle est `-3`, et le reste qui va avec est `-2` (car -3 × 6 - 2 = -20).
+
+@@NOTION N7 · Les opérateurs d'affectation
+fichier: AffectationDemo
+piege: run
+>>idee
+L'opérateur `=` copie la valeur de droite dans la variable de gauche : après `int j = i;`, les deux variables sont indépendantes, changer `i` ne change pas `j`. Les opérateurs combinés `+=`, `-=`, `*=`, `/=` et `%=` modifient une variable à partir de sa propre valeur : `a += 10;` se lit « ajoute 10 à a ».
+>>syntaxe
+variable = valeur;
+variable += valeur;    // variable = variable + valeur
+variable -= valeur;    // et de même *=, /=, %=
+>>code
+public class AffectationDemo {
+    public static void main(String[] args) {
+        int tirelire = 20;
+        int sauvegarde = tirelire;
+        tirelire += 15;
+        tirelire *= 2;
+        System.out.println(tirelire);
+        System.out.println(sauvegarde);
+        int pieces = 17;
+        pieces %= 5;
+        System.out.println(pieces);
+    }
+}
+>>retenir
+- `sauvegarde` garde 20 : l'affectation a copié la valeur, elle n'a pas relié les deux variables.
+- Le cours dit que `a += 10` est équivalent à `a = a + 10` ; en réalité `a += x` contient aussi une conversion vers le type de `a` : avec `int a = 5;`, `a += 2.7;` compile et donne 7, alors que `a = a + 2.7;` ne compile pas.
+>>piege
+écrire `=+` au lieu de `+=` : `total =+ 5;` compile, mais remplace `total` par 5 (c'est `total = +5`). Et `+= ` sur une variable jamais initialisée ne compile pas : `int total; total += 5;` donne {PIEGE}.
+>>piege_code
+public class PiegeAffectation {
+    public static void main(String[] args) {
+        int total;
+        total += 5;
+        System.out.println(total);
+    }
+}
+
+@@EX 09 · P2 · Remise puis frais de port
+app: AppProgression
+signature: public double etape9(double prix)
+notions: N7
+>>consigne
+Applique au prix, dans cet ordre, une remise de 10 % (multiplier par 0.9), puis des frais de port de 4,90 € (ajouter 4.9), en modifiant directement la variable `prix` avec les opérateurs d'affectation combinés, sans écrire `prix = prix` quelque chose. La méthode renvoie déjà `prix`.
+>>solution
+prix *= 0.9;
+prix += 4.9;
+>>apres
+return prix;
+>>tests
+helper source
+ex "panier de 100 €" : etape9(100.0) ~> 94.9
+ex "panier vide" : etape9(0.0) ~> 4.9
+"panier de 50 €" : etape9(50.0) ~> 49.9
+"les opérateurs combinés sont utilisés" {
+    String code = source("etape9");
+    assertTrue(code.contains("*="), "*=");
+    assertTrue(code.contains("+="), "+=");
+}
+>>indice
+Quel opérateur combiné multiplie une variable par une valeur ? Lequel lui ajoute une valeur ?
+>>decomposition
+- `prix *= 0.9;` : `prix` est remplacé par `prix * 0.9` (la remise).
+- `prix += 4.9;` : puis on lui ajoute les frais de port.
+- Le paramètre `prix` est une copie de la valeur reçue : le modifier ne change rien chez l'appelant.
+>>erreur
+- Inverser l'ordre (frais, puis remise) : la remise s'applique alors aussi aux frais de port. {MSG}
+>>erreur_code
+prix += 4.9;
+prix *= 0.9;
+
+@@NOTION N8 · Les opérateurs relationnels
+fichier: RelationnelDemo
+piege: ecj
+>>idee
+Les opérateurs relationnels comparent deux valeurs et produisent un booléen, `true` ou `false` : `<` (inférieur), `>` (supérieur), `<=` (inférieur ou égal), `>=` (supérieur ou égal), `==` (égal) et `!=` (différent). Le résultat se range dans une variable `boolean`, se renvoie, ou sert de condition. `<`, `>`, `<=` et `>=` ne s'emploient que sur des nombres ou des caractères.
+>>syntaxe
+boolean resultat = valeur1 <= valeur2;
+>>code
+public class RelationnelDemo {
+    public static void main(String[] args) {
+        int stock = 12;
+        int commande = 15;
+        boolean suffisant = stock >= commande;
+        System.out.println(suffisant);
+        System.out.println(stock != commande);
+        System.out.println('a' < 'b');
+        System.out.println(0.1 + 0.2 == 0.3);
+    }
+}
+>>retenir
+- `=` affecte une valeur, `==` compare deux valeurs.
+- Les caractères se comparent par leur code : `'a' < 'b'` est vrai.
+- `==` entre deux `double` est risqué : `0.1 + 0.2 == 0.3` est faux, à cause de l'approximation (on verra au palier 5 comment comparer avec une marge).
+- Le cours le rappelle : `==` ne compare pas le contenu des chaînes de caractères (série sur `String`).
+>>piege
+écrire `=` au lieu de `==` : `boolean egal = stock = commande;` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeEgal {
+    public static void main(String[] args) {
+        int stock = 12;
+        int commande = 15;
+        boolean egal = stock = commande;
+        System.out.println(egal);
+    }
+}
+
+@@EX 10 · P2 · Sous le seuil
+app: AppProgression
+signature: public boolean etape10(int revenu)
+notions: N8
+>>consigne
+Dans cet exercice, un foyer n'est pas imposable si son revenu annuel est strictement inférieur à 17 000 €. Crée une variable booléenne `nonImposable` qui le dit.
+>>solution
+boolean nonImposable = revenu < 17000;
+>>apres
+return nonImposable;
+>>tests
+ex "12 000 €" : etape10(12000) => true
+ex "exactement 17 000 €" : etape10(17000) => false
+"un euro de moins" : etape10(16999) => true
+"revenu nul" : etape10(0) => true
+"45 000 €" : etape10(45000) => false
+>>indice
+« Strictement inférieur » : le seuil lui-même (17 000) est-il compris ou non ?
+>>decomposition
+- `revenu < 17000` : la comparaison produit directement `true` ou `false`.
+- `boolean nonImposable =` : le résultat est rangé dans une variable booléenne, sans condition à écrire.
+- « strictement inférieur » se traduit par `<` ; `<=` inclurait 17 000.
+>>erreur
+- Écrire `<=` : un revenu de 17 000 € deviendrait non imposable. {MSG}
+>>erreur_code
+boolean nonImposable = revenu <= 17000;
+
+@@NOTION N9 · Les opérateurs logiques
+fichier: LogiqueDemo
+piege: run
+>>idee
+Les opérateurs logiques combinent des booléens : `&&` (ET) vaut `true` seulement si les deux côtés sont vrais, `||` (OU) vaut `true` dès qu'un côté est vrai, et `!` (NON) inverse un booléen. Java s'arrête dès que le résultat est connu : si la gauche d'un `&&` est fausse, la droite n'est pas évaluée, et si la gauche d'un `||` est vraie non plus.
+>>syntaxe
+condition1 && condition2
+condition1 || condition2
+!condition
+>>code
+public class LogiqueDemo {
+    public static void main(String[] args) {
+        int invites = 0;
+        int parts = 12;
+        boolean assez = invites > 0 && parts / invites >= 2;
+        System.out.println(assez);
+        boolean weekEnd = true;
+        boolean ferie = false;
+        System.out.println(weekEnd || ferie);
+        System.out.println(!weekEnd);
+    }
+}
+>>retenir
+- Table du cours : `a && b` n'est vrai que si `a` et `b` le sont ; `a || b` n'est faux que si les deux sont faux.
+- Dans l'exemple, `parts / invites` n'est jamais calculé, car `invites > 0` est faux : pas de division par zéro.
+- `&&` passe avant `||` : `a || b && c` se lit `a || (b && c)` ; en cas de doute, mets des parenthèses.
+>>piege
+écrire `&` au lieu de `&&` : sur des booléens, `&` compile aussi, mais évalue toujours les deux côtés. `invites > 0 & parts / invites >= 2` s'arrête alors sur {PIEGE}.
+>>piege_code
+public class PiegeEt {
+    public static void main(String[] args) {
+        int invites = 0;
+        int parts = 12;
+        boolean assez = invites > 0 & parts / invites >= 2;
+        System.out.println(assez);
+    }
+}
+
+@@EX 11 · P2 · Le jour de congé
+app: AppProgression
+signature: public boolean etape11(int joursRestants, boolean serviceFerme)
+notions: N9
+>>consigne
+Un agent peut poser un jour de congé s'il lui reste au moins un jour, et si le service n'est pas fermé ce jour-là. Crée une variable booléenne `accepte`.
+>>solution
+boolean accepte = joursRestants >= 1 && !serviceFerme;
+>>apres
+return accepte;
+>>tests
+ex "5 jours, service ouvert" : etape11(5, false) => true
+ex "plus de jours" : etape11(0, false) => false
+ex "service fermé" : etape11(5, true) => false
+"ni jours ni service" : etape11(0, true) => false
+"dernier jour disponible" : etape11(1, false) => true
+>>indice
+Les deux conditions doivent-elles être vraies en même temps, ou une seule suffit-elle ? Comment exprimer « le service n'est pas fermé » à partir de `serviceFerme` ?
+>>decomposition
+- `joursRestants >= 1` : il reste au moins un jour.
+- `!serviceFerme` : vrai quand le service n'est pas fermé.
+- `&&` : les deux conditions sont exigées en même temps.
+>>erreur
+- Écrire `||` : une seule condition suffirait, et un agent sans jour restant pourrait poser un congé. {MSG}
+>>erreur_code
+boolean accepte = joursRestants >= 1 || !serviceFerme;
+
+@@NOTION N10 · L'opérateur ternaire
+fichier: TernaireDemo
+piege: ecj
+>>idee
+L'opérateur ternaire choisit une valeur parmi deux, selon une condition : `condition ? valeurSiVrai : valeurSiFaux`. C'est le seul opérateur de Java à trois opérandes. Il s'écrit là où on attend une valeur : à droite d'un `=`, après un `return`, ou au milieu d'un calcul.
+>>syntaxe
+type variable = condition ? valeurSiVrai : valeurSiFaux;
+>>code
+public class TernaireDemo {
+    public static void main(String[] args) {
+        int articles = 3;
+        double fraisPort = articles >= 5 ? 0.0 : 4.90;
+        System.out.println(fraisPort);
+        int points = 10 + (articles > 2 ? 5 : 0);
+        System.out.println(points);
+    }
+}
+>>retenir
+- Les deux valeurs possibles doivent avoir un type compatible avec la variable qui reçoit le résultat.
+- Au milieu d'un calcul, mets le ternaire entre parenthèses (`10 + (articles > 2 ? 5 : 0)`) : sinon le `+` est calculé avant le `?`.
+>>piege
+oublier la partie « sinon » : `double frais = articles >= 5 ? 0.0;` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeTernaire {
+    public static void main(String[] args) {
+        int articles = 3;
+        double frais = articles >= 5 ? 0.0;
+        System.out.println(frais);
+    }
+}
+
+@@EX 12 · P2 · L'étiquette du colis
+app: AppProgression
+signature: public String etape12(int poids)
+notions: N10
+>>consigne
+Crée une variable `etiquette` qui vaut `"léger"` si le poids du colis (en grammes) est inférieur à 1 000, et `"lourd"` sinon, en une seule instruction.
+>>solution
+String etiquette = poids < 1000 ? "léger" : "lourd";
+>>apres
+return etiquette;
+>>tests
+ex "250 g" : etape12(250) => "léger"
+ex "1 kg tout juste" : etape12(1000) => "lourd"
+"999 g" : etape12(999) => "léger"
+"poids nul" : etape12(0) => "léger"
+"4,2 kg" : etape12(4200) => "lourd"
+>>indice
+Quelle est la condition, et quelle valeur faut-il quand elle est vraie ? Quel opérateur choisit entre deux valeurs en une seule expression ?
+>>decomposition
+- `poids < 1000` : la condition.
+- `? "léger"` : la valeur choisie quand la condition est vraie.
+- `: "lourd"` : la valeur choisie sinon.
+- `String etiquette =` : le résultat est une chaîne de caractères.
+>>erreur
+- Inverser les deux valeurs : `poids < 1000 ? "lourd" : "léger"` donne {MSG}
+>>erreur_code
+String etiquette = poids < 1000 ? "lourd" : "léger";
+
+@@EX 13 · P2 · Pair ou impair
+app: AppProgression
+signature: public String etape13(int nombre)
+notions: N6, N10
+>>consigne
+Crée une variable `parite` qui vaut `"pair"` si `nombre` est pair, et `"impair"` sinon. Attention, `nombre` peut être négatif.
+>>solution
+String parite = nombre % 2 == 0 ? "pair" : "impair";
+>>apres
+return parite;
+>>tests
+ex "4" : etape13(4) => "pair"
+ex "7" : etape13(7) => "impair"
+"zéro" : etape13(0) => "pair"
+ex "-3" : etape13(-3) => "impair"
+"-8" : etape13(-8) => "pair"
+>>indice
+Que vaut le reste de la division par 2 pour un nombre pair ? Et pour -3 : 1 ou -1 ? Quel est le seul reste qui ne dépend pas du signe ?
+>>decomposition
+- `nombre % 2` : le reste de la division par 2 (0 pour un nombre pair, 1 ou -1 sinon).
+- `== 0` : la seule comparaison qui marche aussi pour les négatifs.
+- `? "pair" : "impair"` : le choix entre les deux chaînes.
+>>erreur
+- Tester `nombre % 2 == 1` : pour -3, le reste vaut -1, et -3 serait déclaré pair. {MSG}
+>>erreur_code
+String parite = nombre % 2 == 1 ? "impair" : "pair";
+
+@@EX 14 · P2 · La moyenne des trois contrôles
+app: AppProgression
+signature: public double etape14(int[] notes)
+notions: N5, N4
+>>consigne
+Le tableau `notes` contient exactement trois notes entières. Crée une variable `moyenne` qui contient leur moyenne exacte, avec les décimales (12, 15 et 14 donnent environ 13,67).
+>>solution
+double moyenne = (double) (notes[0] + notes[1] + notes[2]) / 3;
+>>apres
+return moyenne;
+>>tests
+ex "12, 15 et 14" : etape14(new int[] {12, 15, 14}) ~> 13.666666666666666
+ex "trois fois 10" : etape14(new int[] {10, 10, 10}) ~> 10.0
+"0, 0 et 1" : etape14(new int[] {0, 0, 1}) ~> 0.3333333333333333
+"20, 19 et 18" : etape14(new int[] {20, 19, 18}) ~> 19.0
+>>indice
+La somme des trois notes est un entier, et 3 aussi : quel genre de division Java fait-il alors ? À quel moment faut-il passer en `double` ?
+>>decomposition
+- `notes[0] + notes[1] + notes[2]` : la somme des trois cases (un `int`).
+- `(double) (somme)` : la somme est convertie en `double` avant la division.
+- `/ 3` : un `double` divisé par un `int` donne une division réelle.
+>>erreur
+- Diviser deux entiers : `double moyenne = (notes[0] + notes[1] + notes[2]) / 3;` calcule 41 / 3 = 13, puis seulement le convertit en 13.0. {MSG}
+>>erreur_code
+double moyenne = (notes[0] + notes[1] + notes[2]) / 3;
+
+@@PALIER 3 — Niveau cours
+>>intro
+Le niveau des TP du cours : des étapes courtes, au format des fichiers `App.java`, qui mélangent les notions de la série. Les étapes sont dans `AppNiveauCours.java`.
+
+@@EX 15 · P3 · Heures et minutes
+app: AppNiveauCours
+signature: public int[] etape15(int duree)
+notions: N5, N6
+>>consigne
+`duree` est une durée en minutes. Crée un tableau `resultat` de deux cases : le nombre d'heures complètes, puis le nombre de minutes qui restent (135 minutes donnent 2 h 15).
+>>solution
+int[] resultat = {duree / 60, duree % 60};
+>>apres
+return resultat;
+>>tests
+ex "135 minutes" : etape15(135) []> new int[] {2, 15}
+ex "une heure pile" : etape15(60) []> new int[] {1, 0}
+"59 minutes" : etape15(59) []> new int[] {0, 59}
+"durée nulle" : etape15(0) []> new int[] {0, 0}
+"une journée" : etape15(1440) []> new int[] {24, 0}
+>>indice
+Combien de fois 60 entre-t-il dans 135, et que reste-t-il ? Quels opérateurs donnent ces deux nombres ?
+>>decomposition
+- `duree / 60` : division entière, le nombre d'heures complètes.
+- `duree % 60` : le reste, les minutes qui ne font pas une heure.
+- `{ , }` : le tableau est créé et rempli en une seule instruction.
+>>erreur
+- Inverser les deux opérateurs : `{duree % 60, duree / 60}` donne {MSG}
+>>erreur_code
+int[] resultat = {duree % 60, duree / 60};
+
+@@EX 16 · P3 · Février a-t-il 29 jours ?
+app: AppNiveauCours
+signature: public boolean etape16(int annee)
+notions: N6, N8, N9
+>>consigne
+Une année est bissextile si elle est divisible par 4 mais pas par 100, ou si elle est divisible par 400. Crée une variable `bissextile`.
+>>solution
+boolean bissextile = (annee % 4 == 0 && annee % 100 != 0) || annee % 400 == 0;
+>>apres
+return bissextile;
+>>tests
+ex "2024" : etape16(2024) => true
+ex "2023" : etape16(2023) => false
+ex "1900, siècle non divisible par 400" : etape16(1900) => false
+"2000, divisible par 400" : etape16(2000) => true
+"2100" : etape16(2100) => false
+>>indice
+Comment traduire « divisible par 4 » avec le reste d'une division ? La règle a deux branches reliées par « ou » : quelles sont-elles ?
+>>decomposition
+- `annee % 4 == 0` : divisible par 4 (le reste est nul).
+- `annee % 100 != 0` : pas divisible par 100.
+- les parenthèses autour de la première branche : elle exige les deux conditions à la fois.
+- `|| annee % 400 == 0` : ou bien divisible par 400 (2000 est bissextile).
+>>erreur
+- Ne garder que « divisible par 4 » : 1900 serait bissextile. {MSG}
+>>erreur_code
+boolean bissextile = annee % 4 == 0;
+
+@@EX 17 · P3 · Premier et dernier échangés
+app: AppNiveauCours
+signature: public int[] etape17(int[] file)
+notions: N5, N7
+>>consigne
+Échange le premier et le dernier élément du tableau `file` (il contient au moins un élément), directement dans ce tableau. La méthode le renvoie déjà (`return file;`).
+>>solution
+int premier = file[0];
+file[0] = file[file.length - 1];
+file[file.length - 1] = premier;
+>>apres
+return file;
+>>tests
+ex "trois éléments" : etape17(new int[] {1, 2, 3}) []> new int[] {3, 2, 1}
+ex "un seul élément" : etape17(new int[] {7}) []> new int[] {7}
+"deux éléments" : etape17(new int[] {4, 9}) []> new int[] {9, 4}
+"quatre éléments" : etape17(new int[] {5, 6, 7, 8}) []> new int[] {8, 6, 7, 5}
+>>indice
+Si tu recopies directement le dernier élément dans la première case, que devient l'ancienne valeur de la première case ? Où la mettre de côté avant ?
+>>decomposition
+- `int premier = file[0];` : copie de côté la première valeur (une affectation copie la valeur).
+- `file[0] = file[file.length - 1];` : la première case reçoit la dernière valeur.
+- `file[file.length - 1] = premier;` : la dernière case reçoit la valeur mise de côté.
+>>erreur
+- Échanger sans variable de côté : `file[0] = file[file.length - 1];` puis `file[file.length - 1] = file[0];` recopie deux fois la même valeur. {MSG}
+>>erreur_code
+file[0] = file[file.length - 1];
+file[file.length - 1] = file[0];
+
+@@EX 18 · P3 · Le meilleur des trois
+app: AppNiveauCours
+signature: public int etape18(int a, int b, int c)
+notions: N10, N7
+>>consigne
+Crée une variable `max` qui contient la plus grande des trois valeurs, sans `if` : deux instructions suffisent.
+>>solution
+int max = a > b ? a : b;
+max = max > c ? max : c;
+>>apres
+return max;
+>>tests
+ex "1, 2, 3" : etape18(1, 2, 3) => 3
+ex "3, 2, 1" : etape18(3, 2, 1) => 3
+"2, 3, 1" : etape18(2, 3, 1) => 3
+ex "négatifs" : etape18(-5, -2, -9) => -2
+"trois égaux" : etape18(4, 4, 4) => 4
+>>indice
+Si tu connais déjà le plus grand de `a` et `b`, à quoi faut-il encore le comparer ?
+>>decomposition
+- `int max = a > b ? a : b;` : le plus grand des deux premiers.
+- `max = max > c ? max : c;` : on le compare au troisième et on garde le plus grand.
+>>erreur
+- Comparer `c` à `a` au lieu du maximum provisoire : `max = a > c ? a : c;` perd `b`. {MSG}
+>>erreur_code
+int max = a > b ? a : b;
+max = a > c ? a : c;
+
+@@EX 19 · P3 · La lettre d'après
+app: AppNiveauCours
+signature: public char etape19(char lettre)
+notions: N2, N4, N6
+>>consigne
+`lettre` est une lettre minuscule, de `'a'` à `'z'`. Crée une variable `suivante` : la lettre qui la suit dans l'alphabet, et `'a'` après `'z'`.
+>>solution
+char suivante = (char) ('a' + (lettre - 'a' + 1) % 26);
+>>apres
+return suivante;
+>>tests
+ex "a" : etape19('a') => 'b'
+ex "m" : etape19('m') => 'n'
+ex "z revient à a" : etape19('z') => 'a'
+"y" : etape19('y') => 'z'
+>>indice
+Que vaut `lettre - 'a'` pour `'a'`, pour `'z'` ? Que faut-il faire de la position suivante quand elle vaut 26 ? Et comment repasser d'un nombre à un `char` ?
+>>decomposition
+- `lettre - 'a'` : la position de la lettre dans l'alphabet (0 pour `a`, 25 pour `z`), car un `char` est un nombre.
+- `+ 1` puis `% 26` : la position suivante, ramenée à 0 après 25.
+- `'a' + position` : le code de la lettre voulue (un `int`).
+- `(char) ('a' + position)` : conversion explicite de ce code en caractère.
+>>erreur
+- Écrire `char suivante = lettre + 1;` : `lettre + 1` est un `int`. {MSG}
+>>erreur_code
+char suivante = lettre + 1;
+
+@@EX 20 · P3 · Le prix TTC au centime près
+app: AppNiveauCours
+signature: public long etape20(long prixHtCentimes)
+notions: N1, N6
+>>consigne
+Le taux de TVA est de 20 %. Déclare la constante `TAUX_TVA_POURCENT` (20), puis crée `prixTtcCentimes` : le prix TTC en centimes, arrondi au centime le plus proche, en ne calculant qu'avec des entiers. Par exemple, 1 999 centimes HT font 2 398,8 centimes TTC, donc 2 399.
+>>solution
+final int TAUX_TVA_POURCENT = 20;
+long prixTtcCentimes = (prixHtCentimes * (100 + TAUX_TVA_POURCENT) + 50) / 100;
+>>apres
+return prixTtcCentimes;
+>>tests
+ex "10 € HT" : etape20(1000) => 1200L
+ex "19,99 € HT" : etape20(1999) => 2399L
+"3 centimes HT (3,6)" : etape20(3) => 4L
+"1 centime HT (1,2)" : etape20(1) => 1L
+"prix nul" : etape20(0) => 0L
+>>indice
+`prixHtCentimes * 120` donne le TTC en centièmes de centime (239 880 pour 1 999). Que faut-il ajouter avant de diviser par 100 pour que 239 880 donne 2 399, mais 239 840 donne 2 398 ?
+>>decomposition
+- `100 + TAUX_TVA_POURCENT` : 120, soit 100 % du prix plus 20 % de TVA.
+- `prixHtCentimes * 120` : le TTC multiplié par 100, sans aucune décimale.
+- `+ 50` puis `/ 100` : la division entière tronque ; ajouter la moitié du diviseur avant transforme la troncature en arrondi au plus proche.
+>>erreur
+- Diviser sans arrondir : `(prixHtCentimes * (100 + TAUX_TVA_POURCENT)) / 100` tronque 2 398,8 en 2 398. {MSG}
+>>erreur_code
+final int TAUX_TVA_POURCENT = 20;
+long prixTtcCentimes = (prixHtCentimes * (100 + TAUX_TVA_POURCENT)) / 100;
+
+@@EX 21 · P3 · Combien de pages ?
+app: AppNiveauCours
+signature: public int etape21(int lignes, int lignesParPage)
+notions: N6, N10
+>>consigne
+Un document de `lignes` lignes est imprimé avec `lignesParPage` lignes par page (au moins 1). Crée `pages` : le nombre de pages nécessaires, sachant qu'une page entamée compte.
+>>solution
+int pages = lignes / lignesParPage + (lignes % lignesParPage == 0 ? 0 : 1);
+>>apres
+return pages;
+>>tests
+ex "100 lignes, 40 par page" : etape21(100, 40) => 3
+ex "80 lignes, 40 par page" : etape21(80, 40) => 2
+"une seule ligne" : etape21(1, 40) => 1
+ex "document vide" : etape21(0, 40) => 0
+"41 lignes, 1 par page" : etape21(41, 1) => 41
+>>indice
+Combien de pages pleines donne `lignes / lignesParPage` ? Dans quel cas faut-il une page de plus ?
+>>decomposition
+- `lignes / lignesParPage` : le nombre de pages pleines.
+- `lignes % lignesParPage == 0` : vrai s'il ne reste aucune ligne.
+- `? 0 : 1` : sinon, une page de plus pour les lignes restantes ; le ternaire est entre parenthèses car il est au milieu d'un calcul.
+>>erreur
+- Oublier la page entamée : `lignes / lignesParPage` donne 2 pages pour 100 lignes. {MSG}
+>>erreur_code
+int pages = lignes / lignesParPage;
+
+@@EX 22 · P3 · La somme des chiffres d'un code
+app: AppNiveauCours
+signature: public int etape22(int code)
+notions: N6
+>>consigne
+`code` est un nombre de 0 à 999. Crée `somme` : la somme de ses chiffres (472 donne 4 + 7 + 2 = 13).
+>>solution
+int somme = code / 100 + code / 10 % 10 + code % 10;
+>>apres
+return somme;
+>>tests
+ex "472" : etape22(472) => 13
+ex "100" : etape22(100) => 1
+"999" : etape22(999) => 27
+"5" : etape22(5) => 5
+"0" : etape22(0) => 0
+>>indice
+Que donnent `472 / 100`, `472 / 10` et `472 % 10` ? Comment isoler le chiffre du milieu à partir de `472 / 10` ?
+>>decomposition
+- `code / 100` : le chiffre des centaines (4).
+- `code / 10 % 10` : `472 / 10` vaut 47, et `47 % 10` vaut 7, le chiffre des dizaines.
+- `code % 10` : le chiffre des unités (2).
+>>erreur
+- Prendre les dizaines avec `code / 10` seul : pour 472, cela ajoute 47 au lieu de 7. {MSG}
+>>erreur_code
+int somme = code / 100 + code / 10 + code % 10;
+
+@@EX 23 · P3 · Le code à l'envers
+app: AppNiveauCours
+signature: public int etape23(int code)
+notions: N6
+>>consigne
+`code` a exactement trois chiffres (de 100 à 999). Crée `retourne` : le nombre écrit à l'envers (472 donne 274, et 120 donne 21).
+>>solution
+int centaines = code / 100;
+int dizaines = code / 10 % 10;
+int unites = code % 10;
+int retourne = unites * 100 + dizaines * 10 + centaines;
+>>apres
+return retourne;
+>>tests
+ex "472" : etape23(472) => 274
+ex "120" : etape23(120) => 21
+"999" : etape23(999) => 999
+"100" : etape23(100) => 1
+"305" : etape23(305) => 503
+>>indice
+Une fois les trois chiffres isolés, quel chiffre doit devenir celui des centaines ? Par quoi faut-il le multiplier ?
+>>decomposition
+- Les trois premières lignes isolent les chiffres, comme à l'exercice 22.
+- `unites * 100` : le chiffre des unités passe aux centaines.
+- `dizaines * 10` : celui des dizaines reste au milieu.
+- `+ centaines` : celui des centaines passe aux unités.
+>>erreur
+- Additionner les chiffres sans les multiplier : `unites + dizaines + centaines` donne leur somme (13 pour 472), pas le nombre retourné. {MSG}
+>>erreur_code
+int centaines = code / 100;
+int dizaines = code / 10 % 10;
+int unites = code % 10;
+int retourne = unites + dizaines + centaines;
+
+@@EX 24 · P3 · Six valeurs à prévoir
+type: prediction
+fichier: Ex24Prediction
+notions: N2, N4, N6, N7
+>>consigne
+Lis ce programme sans le lancer, et écris les six lignes qu'il va afficher. Puis lance-le avec `java exemples/Ex24Prediction.java` et compare.
+>>programme
+public class Ex24Prediction {
+    public static void main(String[] args) {
+        int a = (int) 9.99;
+        double b = 7 / 2;
+        double c = 7 / 2.0;
+        char d = 'A';
+        d += 2;
+        int e = 'A' + 2;
+        byte f = (byte) 200;
+        System.out.println(a);
+        System.out.println(b);
+        System.out.println(c);
+        System.out.println(d);
+        System.out.println(e);
+        System.out.println(f);
+    }
+}
+>>solution
+int a = (int) 9.99;     // 9 : le cast tronque
+double b = 7 / 2;       // 3.0 : 7 / 2 vaut 3 (division entière), puis devient 3.0
+double c = 7 / 2.0;     // 3.5 : un des deux est un double
+char d = 'A';
+d += 2;                 // C : += reconvertit le résultat en char
+int e = 'A' + 2;        // 67 : 'A' vaut 65, le résultat est un int
+byte f = (byte) 200;    // -56 : 200 ne tient pas dans un byte (-128 à 127)
+>>indice
+Pour `b`, la division est-elle calculée avant ou après le passage en `double` ? Pour `d` et `e`, de quel type est le résultat ? Pour `f`, quelle est la plus grande valeur d'un `byte` ?
+>>decomposition
+- `a` : `(int) 9.99` supprime la partie décimale, sans arrondir.
+- `b` : `7 / 2` est calculé entre deux `int` (3), puis 3 est converti en 3.0 pour entrer dans le `double`.
+- `c` : `2.0` est un `double`, la division est réelle.
+- `d` : `d += 2` contient une conversion vers `char` ; le code 67 s'affiche comme le caractère `C`.
+- `e` : `'A' + 2` est un calcul entier (65 + 2) rangé dans un `int`, donc 67 s'affiche comme un nombre.
+- `f` : un `byte` va de -128 à 127 ; 200 « fait le tour » : 200 - 256 = -56.
+>>erreur
+- Prédire `3.5` pour `b` : la division est faite entre deux entiers avant que le résultat entre dans le `double`. La sortie réelle est `3.0`.
+
+@@EX 25 · P3 · Un code de département plausible
+app: AppNiveauCours
+signature: public boolean etape25(int departement)
+notions: N8, N9
+>>consigne
+Dans cet exercice, un code de département est accepté s'il est compris entre 1 et 95 inclus, ou entre 971 et 976 inclus. Crée une variable `valide`.
+>>solution
+boolean valide = (departement >= 1 && departement <= 95) || (departement >= 971 && departement <= 976);
+>>apres
+return valide;
+>>tests
+ex "31" : etape25(31) => true
+ex "0" : etape25(0) => false
+"96" : etape25(96) => false
+ex "974" : etape25(974) => true
+"977" : etape25(977) => false
+"95, la borne haute" : etape25(95) => true
+>>indice
+« Compris entre 1 et 95 inclus » s'écrit avec deux comparaisons : lesquelles, et reliées comment ? Puis comment relier les deux intervalles ?
+>>decomposition
+- `departement >= 1 && departement <= 95` : le premier intervalle, bornes comprises.
+- `departement >= 971 && departement <= 976` : le second.
+- `||` : l'un ou l'autre suffit ; les parenthèses rendent la lecture évidente.
+>>erreur
+- Écrire `1 <= departement <= 95` comme en mathématiques : {MSG} Java calcule d'abord `1 <= departement` (un `boolean`), puis ne sait pas comparer ce booléen à 95.
+>>erreur_code
+boolean valide = 1 <= departement <= 95 || 971 <= departement <= 976;
+
+@@EX 26 · P3 · Le tarif du cinéma
+app: AppNiveauCours
+signature: public double etape26(int age, boolean etudiant)
+notions: N8, N9, N10
+>>consigne
+La place de cinéma coûte 9,50 €, ou 6,00 € pour les moins de 26 ans et pour les étudiants. Crée une variable `tarif`.
+>>solution
+double tarif = age < 26 || etudiant ? 6.0 : 9.5;
+>>apres
+return tarif;
+>>tests
+ex "20 ans" : etape26(20, false) ~> 6.0
+ex "30 ans, étudiant" : etape26(30, true) ~> 6.0
+ex "30 ans" : etape26(30, false) ~> 9.5
+"26 ans tout juste" : etape26(26, false) ~> 9.5
+"25 ans" : etape26(25, false) ~> 6.0
+>>indice
+Faut-il remplir les deux conditions pour le tarif réduit, ou une seule suffit-elle ? « Moins de 26 ans » : 26 ans en fait-il partie ?
+>>decomposition
+- `age < 26` : moins de 26 ans (26 ans n'en fait pas partie).
+- `|| etudiant` : ou bien étudiant, quel que soit l'âge.
+- `? 6.0 : 9.5` : le ternaire choisit le tarif ; il est évalué après le `||`.
+>>erreur
+- Écrire `&&` : il faudrait avoir moins de 26 ans et être étudiant. {MSG}
+>>erreur_code
+double tarif = age < 26 && etudiant ? 6.0 : 9.5;
+
+@@EX 27 · P3 · Celsius vers Fahrenheit
+app: AppNiveauCours
+signature: public int etape27(double celsius)
+notions: N4, N6
+>>consigne
+Convertis la température en degrés Fahrenheit (degrés Celsius × 9 / 5 + 32), puis garde seulement la partie entière, dans une variable entière `fahrenheit` (37,5 °C donnent 99,5 °F, donc 99).
+>>solution
+int fahrenheit = (int) (celsius * 9 / 5 + 32);
+>>apres
+return fahrenheit;
+>>tests
+ex "0 °C" : etape27(0.0) => 32
+ex "37,5 °C" : etape27(37.5) => 99
+"100 °C" : etape27(100.0) => 212
+"-40 °C" : etape27(-40.0) => -40
+"-10,5 °C" : etape27(-10.5) => 13
+>>indice
+Si tu convertis `celsius` en entier avant le calcul, que deviennent les décimales de 37,5 ? À quel moment faut-il convertir ?
+>>decomposition
+- `celsius * 9 / 5 + 32` : le calcul en `double` (37.5 donne 99.5).
+- `(int) (celsius * 9 / 5 + 32)` : grâce aux parenthèses, la conversion porte sur tout le résultat ; elle supprime la partie décimale.
+>>erreur
+- Convertir trop tôt : `(int) celsius * 9 / 5 + 32` perd le ,5 avant de calculer, puis fait une division entière. {MSG}
+>>erreur_code
+int fahrenheit = (int) celsius * 9 / 5 + 32;
+
+@@EX 28 · P3 · Les consommations du trimestre
+app: AppNiveauCours
+signature: public int[] etape28(int[] index)
+notions: N5
+>>consigne
+Le tableau `index` contient 4 relevés d'un compteur d'eau (1er janvier, 1er février, 1er mars, 1er avril). Crée un tableau `consommations` de 3 cases : la consommation de chaque mois, c'est-à-dire le relevé suivant moins le relevé précédent.
+>>solution
+int[] consommations = {index[1] - index[0], index[2] - index[1], index[3] - index[2]};
+>>apres
+return consommations;
+>>tests
+ex "trois mois" : etape28(new int[] {100, 112, 130, 131}) []> new int[] {12, 18, 1}
+ex "aucune consommation" : etape28(new int[] {5, 5, 5, 5}) []> new int[] {0, 0, 0}
+"compteur neuf" : etape28(new int[] {0, 10, 20, 35}) []> new int[] {10, 10, 15}
+>>indice
+La consommation de janvier, c'est le relevé du 1er février moins celui du 1er janvier : quels indices cela fait-il ?
+>>decomposition
+- `index[1] - index[0]` : janvier.
+- `index[2] - index[1]` : février.
+- `index[3] - index[2]` : mars.
+>>erreur
+- Inverser la soustraction (`index[0] - index[1]`) : les consommations deviennent négatives. {MSG}
+>>erreur_code
+int[] consommations = {index[0] - index[1], index[1] - index[2], index[2] - index[3]};
+@@PALIER 5 — Dépassement · A. Arrondir et comparer
+>>intro
+Au-delà du cours, ce qui sert en vrai avec des montants calculés : arrondir proprement, comparer deux `double`, borner une valeur saisie. Les étapes du palier 5 sont dans `AppDepassement.java`.
+
+@@NOTION H1 · La classe Math
+fichier: MathDemo
+horscours: oui
+piege: ecj
+>>idee
+La classe `Math` regroupe des méthodes de calcul prêtes à l'emploi, qu'on appelle directement sur la classe, sans créer d'objet et sans `import` : `Math.round` (arrondi au plus proche), `Math.abs` (valeur absolue), `Math.max` et `Math.min` (le plus grand, le plus petit de deux nombres), `Math.floorMod` (un reste toujours positif quand le diviseur l'est).
+>>syntaxe
+long arrondi = Math.round(unDouble);
+double distance = Math.abs(a - b);
+int plusGrand = Math.max(a, b);
+int reste = Math.floorMod(a, b);
+>>code
+public class MathDemo {
+    public static void main(String[] args) {
+        System.out.println(Math.round(7.5));
+        System.out.println(Math.round(7.49));
+        System.out.println(Math.abs(-12));
+        System.out.println(Math.max(3, 9));
+        System.out.println(Math.min(3, 9));
+        System.out.println(-8 % 7);
+        System.out.println(Math.floorMod(-8, 7));
+    }
+}
+>>retenir
+- `Math.round` d'un `double` renvoie un `long`, et arrondit les « ,5 » vers le haut : 2.5 donne 3, mais -2.5 donne -2.
+- `%` garde le signe du nombre divisé (-8 % 7 vaut -1) ; `Math.floorMod(-8, 7)` vaut 6, ce qu'on attend pour un calendrier ou un cycle.
+>>piege
+ranger un arrondi dans un `int` : `int arrondi = Math.round(2.7);` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeRound {
+    public static void main(String[] args) {
+        int arrondi = Math.round(2.7);
+        System.out.println(arrondi);
+    }
+}
+
+@@EX 29 · P5 · L'euro le plus proche
+app: AppDepassement
+signature: public long etape29(double montant)
+notions: H1
+>>consigne
+Crée une variable `arrondi` : le montant arrondi à l'euro le plus proche (12,50 € donne 13 €), avec une méthode de la classe `Math`.
+>>solution
+long arrondi = Math.round(montant);
+>>apres
+return arrondi;
+>>tests
+ex "12,49 €" : etape29(12.49) => 12L
+ex "12,50 €" : etape29(12.5) => 13L
+"montant nul" : etape29(0.0) => 0L
+ex "remboursement de 2,50 €" : etape29(-2.5) => -2L
+"remboursement de 2,51 €" : etape29(-2.51) => -3L
+>>indice
+Quelle méthode de `Math` arrondit au plus proche, et quel type renvoie-t-elle pour un `double` ?
+>>decomposition
+- `Math.round(montant)` : arrondit au plus proche entier.
+- `long arrondi` : pour un `double`, `Math.round` renvoie un `long`, d'où le type de retour de l'étape.
+>>exactitude
+`Math.round` arrondit les « ,5 » vers le haut, y compris pour les négatifs : -2.5 donne -2, et non -3. Pour un arrondi « commercial » symétrique (-2,5 donne -3), on utilise `BigDecimal` et `RoundingMode.HALF_UP` (Notion H3).
+>>erreur
+- Ranger le résultat dans un `int` : `int arrondi = Math.round(montant);` donne {MSG}
+>>erreur_code
+int arrondi = Math.round(montant);
+
+@@EX 30 · P5 · Deux montants presque égaux
+app: AppDepassement
+signature: public boolean etape30(double calcule, double attendu)
+notions: H1, N8
+>>consigne
+Les `double` sont des approximations : `0.1 + 0.2` ne vaut pas exactement `0.3`. Crée une variable `egaux`, vraie si les deux montants diffèrent de moins d'un millionième (0.000001), avec une méthode de `Math`.
+>>solution
+boolean egaux = Math.abs(calcule - attendu) < 0.000001;
+>>apres
+return egaux;
+>>tests
+ex "0.1 + 0.2 et 0.3" : etape30(0.1 + 0.2, 0.3) => true
+ex "1 et 1,01" : etape30(1.0, 1.01) => false
+"écart d'un dix-millionième" : etape30(-0.5, -0.5000001) => true
+"1,9999 et 2" : etape30(2.0, 1.9999) => false
+"deux montants identiques" : etape30(100.0, 100.0) => true
+>>indice
+L'écart entre les deux montants peut être positif ou négatif selon leur ordre : quelle méthode de `Math` le rend toujours positif ?
+>>decomposition
+- `calcule - attendu` : l'écart, positif ou négatif.
+- `Math.abs(calcule - attendu)` : sa valeur absolue, toujours positive.
+- `< 0.000001` : on accepte une différence plus petite que la marge.
+>>erreur
+- Comparer avec `==` : {MSG} `0.1 + 0.2` vaut en réalité 0.30000000000000004.
+>>erreur_code
+boolean egaux = calcule == attendu;
+
+@@EX 31 · P5 · Au centime près, avec des double
+app: AppDepassement
+signature: public double etape31(double montant)
+notions: H1, N6
+>>consigne
+Crée une variable `auCentime` : le montant arrondi à 2 décimales avec `Math.round` (multiplier par 100, arrondir, rediviser par 100.0). Un des tests montre la limite de cette méthode : lis son nom.
+>>solution
+double auCentime = Math.round(montant * 100) / 100.0;
+>>apres
+return auCentime;
+>>tests
+ex "12,344 €" : etape31(12.344) ~> 12.34
+ex "12,346 €" : etape31(12.346) ~> 12.35
+"7 €" : etape31(7.0) ~> 7.0
+ex "1,005 n'existe pas exactement en double, d'où 1,0" : etape31(1.005) ~> 1.0
+>>indice
+`Math.round(montant * 100)` donne un nombre de centimes (un `long`) : par quoi faut-il le diviser pour obtenir des euros avec décimales, et pas une division entière ?
+>>decomposition
+- `montant * 100` : le montant en centimes, avec décimales (1234.4).
+- `Math.round(montant * 100)` : arrondi au centime le plus proche (1234).
+- `/ 100.0` : division réelle, retour en euros (12.34).
+>>exactitude
+1,005 n'existe pas exactement en `double` : la valeur stockée est 1.00499999999999989341858963598497211933135986328125, que l'arrondi ramène à 1,00. Pour des montants, on calcule en centimes entiers (exercice 20) ou avec `BigDecimal` (Notion H3).
+>>erreur
+- Diviser par l'entier `100` : `Math.round(montant * 100) / 100` est une division entière (un `long` divisé par un `int`). {MSG}
+>>erreur_code
+double auCentime = Math.round(montant * 100) / 100;
+
+@@EX 32 · P5 · Une remise bornée
+app: AppDepassement
+signature: public int etape32(int remise)
+notions: H1
+>>consigne
+Une remise saisie doit être ramenée entre 0 et 50 % : une valeur négative devient 0, une valeur au-dessus de 50 devient 50. Crée `bornee` avec `Math.max` et `Math.min`, sans opérateur ternaire.
+>>solution
+int bornee = Math.max(0, Math.min(50, remise));
+>>apres
+return bornee;
+>>tests
+ex "30 %" : etape32(30) => 30
+ex "-5 %" : etape32(-5) => 0
+ex "80 %" : etape32(80) => 50
+"0 %" : etape32(0) => 0
+"50 %" : etape32(50) => 50
+>>indice
+`Math.min(50, remise)` empêche de dépasser quelle limite ? Avec quoi l'envelopper pour empêcher aussi de descendre sous 0 ?
+>>decomposition
+- `Math.min(50, remise)` : garde la plus petite valeur, donc jamais plus de 50.
+- `Math.max(0, Math.min(50, remise))` : garde la plus grande des deux, donc jamais moins de 0.
+>>erreur
+- Inverser `max` et `min` : `Math.min(0, Math.max(50, remise))` donne toujours 0 ou moins. {MSG}
+>>erreur_code
+int bornee = Math.min(0, Math.max(50, remise));
+
+@@PALIER 5 — Dépassement · B. Éviter les débordements
+>>intro
+Un calcul entier qui dépasse sa capacité ne prévient pas : il donne un résultat faux. Ici, on apprend à le détecter ou à l'éviter, et à calculer un jour de la semaine sans reste négatif.
+
+@@NOTION H2 · Les débordements d'entiers
+fichier: DebordementDemo
+horscours: oui
+piege: run
+>>idee
+Un calcul entier qui dépasse la capacité de son type ne provoque aucune erreur : le résultat « fait le tour » et devient faux, souvent négatif. `Integer.MAX_VALUE` et `Long.MAX_VALUE` donnent les limites. Pour être prévenu, `Math.addExact`, `Math.subtractExact` et `Math.multiplyExact` lèvent une `ArithmeticException` au lieu de renvoyer un résultat faux. Autre parade : faire le calcul en `long`, en convertissant avant l'opération.
+>>syntaxe
+int somme = Math.addExact(a, b);      // exception si débordement
+long produit = (long) a * b;          // calcul fait en long
+>>code
+public class DebordementDemo {
+    public static void main(String[] args) {
+        int max = Integer.MAX_VALUE;
+        System.out.println(max);
+        System.out.println(max + 1);
+        long large = max;
+        System.out.println(large + 1);
+        System.out.println(Math.multiplyExact(3, 4));
+    }
+}
+>>retenir
+- `max + 1` affiche -2147483648 sans aucun message : c'est le danger.
+- `(long) a * b` convertit `a` avant la multiplication, qui se fait alors en `long` ; `(long) (a * b)` convertit trop tard, le débordement a déjà eu lieu.
+>>piege
+la méthode exacte transforme le débordement silencieux en erreur visible : `Math.addExact(Integer.MAX_VALUE, 1)` s'arrête sur {PIEGE}. C'est voulu : mieux vaut une erreur qu'un montant faux.
+>>piege_code
+public class PiegeExact {
+    public static void main(String[] args) {
+        System.out.println(Math.addExact(Integer.MAX_VALUE, 1));
+    }
+}
+
+@@EX 33 · P5 · Un total qui ne déborde pas en silence
+app: AppDepassement
+signature: public int etape33(int a, int b)
+notions: H2
+>>consigne
+Crée une variable `total` égale à `a + b`, mais si le résultat dépasse la capacité d'un `int`, une `ArithmeticException` doit être levée au lieu de renvoyer un total faux : utilise la méthode de `Math` prévue pour cela.
+>>solution
+int total = Math.addExact(a, b);
+>>apres
+return total;
+>>tests
+ex "2 + 3" : etape33(2, 3) => 5
+ex "-10 + 4" : etape33(-10, 4) => -6
+ex "au-delà de 2 147 483 647" : etape33(Integer.MAX_VALUE, 1) !> ArithmeticException
+"en dessous de -2 147 483 648" : etape33(Integer.MIN_VALUE, -1) !> ArithmeticException
+"la limite exacte est permise" : etape33(Integer.MAX_VALUE, 0) => Integer.MAX_VALUE
+>>indice
+Laquelle des méthodes « exactes » de `Math` additionne deux nombres ?
+>>decomposition
+- `Math.addExact(a, b)` : additionne comme `a + b`, mais lève une `ArithmeticException` en cas de débordement.
+- Rien d'autre à écrire : l'exception remonte d'elle-même à l'appelant (ici, le test qui l'attend).
+>>erreur
+- Écrire `a + b` : aucune exception, le total devient négatif. {MSG}
+>>erreur_code
+int total = a + b;
+
+@@EX 34 · P5 · Le montant d'une grande commande
+app: AppDepassement
+signature: public long etape34(int quantite, int prixCentimes)
+notions: H2, N4
+>>consigne
+Crée `totalCentimes` égal à `quantite` × `prixCentimes`, sans débordement : le produit peut dépasser 2 147 483 647, alors que les deux paramètres sont des `int`.
+>>solution
+long totalCentimes = (long) quantite * prixCentimes;
+>>apres
+return totalCentimes;
+>>tests
+ex "3 articles à 2,50 €" : etape34(3, 250) => 750L
+ex "100 000 articles à 500 €" : etape34(100000, 50000) => 5000000000L
+"commande vide" : etape34(0, 999) => 0L
+"2 millions d'articles à 20 €" : etape34(2000000, 2000) => 4000000000L
+>>indice
+Une multiplication entre deux `int` se fait en `int`, même si le résultat va dans un `long`. Que faut-il convertir, et à quel moment ?
+>>decomposition
+- `(long) quantite` : convertit la quantité en `long` avant le calcul.
+- `* prixCentimes` : un `long` multiplié par un `int` se calcule en `long`, sans débordement.
+>>erreur
+- Convertir après le calcul : `(long) (quantite * prixCentimes)` ; la multiplication a déjà débordé en `int`. {MSG}
+>>erreur_code
+long totalCentimes = (long) (quantite * prixCentimes);
+
+@@EX 35 · P5 · Quel jour serons-nous ?
+app: AppDepassement
+signature: public int etape35(int jour, int decalage)
+notions: H1, N6
+>>consigne
+Les jours sont numérotés de 0 (lundi) à 6 (dimanche). Crée `resultat` : le numéro du jour dans `decalage` jours (`decalage` peut être négatif : -1 veut dire hier).
+>>solution
+int resultat = Math.floorMod(jour + decalage, 7);
+>>apres
+return resultat;
+>>tests
+ex "lundi + 1" : etape35(0, 1) => 1
+ex "dimanche + 1" : etape35(6, 1) => 0
+ex "la veille d'un lundi" : etape35(0, -1) => 6
+"mercredi - 10" : etape35(2, -10) => 6
+"jeudi + 14" : etape35(3, 14) => 3
+>>indice
+`(0 - 1) % 7` vaut -1 en Java : quelle méthode de `Math` donne 6 à la place ?
+>>decomposition
+- `jour + decalage` : le jour visé, sans tenir compte des semaines (peut être négatif ou dépasser 6).
+- `Math.floorMod(jour + decalage, 7)` : le reste, toujours compris entre 0 et 6, même pour un nombre négatif.
+>>erreur
+- Utiliser `%` : pour lundi et -1, `-1 % 7` vaut -1. {MSG}
+>>erreur_code
+int resultat = (jour + decalage) % 7;
+
+@@PALIER 5 — Dépassement · C. Montants exacts et mini-projet
+>>intro
+Le cours le dit : pour des montants, pas de `double`. On calcule en centimes entiers ou avec `BigDecimal`, puis on réunit tout dans une facture.
+
+@@NOTION H3 · Les montants exacts avec BigDecimal
+fichier: BigDecimalDemo
+horscours: oui
+piege: ecj
+>>idee
+Le cours le signale : pour de l'argent, `BigDecimal` calcule sans approximation, contrairement aux `double`. On crée un `BigDecimal` à partir d'une chaîne (`new BigDecimal("19.99")`), on calcule avec des méthodes (`add`, `subtract`, `multiply`), et on arrondit avec `setScale(2, RoundingMode.HALF_UP)` : 2 décimales, arrondi « commercial » (0,005 monte à 0,01). Il faut importer `java.math.BigDecimal` et `java.math.RoundingMode`.
+>>syntaxe
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+BigDecimal prix = new BigDecimal("19.99");
+BigDecimal total = prix.multiply(new BigDecimal("3"));
+BigDecimal arrondi = total.setScale(2, RoundingMode.HALF_UP);
+>>code
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class BigDecimalDemo {
+    public static void main(String[] args) {
+        System.out.println(0.1 + 0.2);
+        BigDecimal a = new BigDecimal("0.1");
+        BigDecimal b = new BigDecimal("0.2");
+        System.out.println(a.add(b));
+        BigDecimal part = new BigDecimal("10.00").divide(new BigDecimal("3"), 2, RoundingMode.HALF_UP);
+        System.out.println(part);
+        System.out.println(new BigDecimal("2.345").setScale(2, RoundingMode.HALF_UP));
+    }
+}
+>>retenir
+- On crée un `BigDecimal` à partir d'une chaîne : `new BigDecimal(0.1)` (sans guillemets) reprend l'approximation du `double`.
+- `a.add(b)` ne modifie pas `a` : la méthode renvoie un nouveau `BigDecimal`, qu'il faut ranger dans une variable.
+- `equals` compare aussi le nombre de décimales : `2.0` et `2.00` sont différents pour `equals`, égaux pour `compareTo`.
+>>piege
+additionner avec `+` : `a + b` entre deux `BigDecimal` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+import java.math.BigDecimal;
+
+public class PiegeBigDecimal {
+    public static void main(String[] args) {
+        BigDecimal a = new BigDecimal("0.1");
+        BigDecimal b = new BigDecimal("0.2");
+        System.out.println(a + b);
+    }
+}
+
+@@EX 36 · P5 · Le prix TTC exact
+app: AppDepassement
+signature: public BigDecimal etape36(BigDecimal prixHt)
+imports: java.math.BigDecimal, java.math.RoundingMode
+notions: H3
+>>consigne
+Crée `prixTtc` : le prix HT multiplié par 1.20 (TVA de 20 %), arrondi à 2 décimales avec l'arrondi commercial (`RoundingMode.HALF_UP`). Les deux `import` nécessaires sont déjà en haut du fichier.
+>>solution
+BigDecimal prixTtc = prixHt.multiply(new BigDecimal("1.20")).setScale(2, RoundingMode.HALF_UP);
+>>apres
+return prixTtc;
+>>tests
+import java.math.BigDecimal
+montre etape36(new BigDecimal("19.99"))  →  23.99
+montre etape36(new BigDecimal("0.04"))  →  0.05
+"19,99 € HT" : etape36(new BigDecimal("19.99")) => new BigDecimal("23.99")
+"10 € HT" : etape36(new BigDecimal("10.00")) => new BigDecimal("12.00")
+"un centime HT" : etape36(new BigDecimal("0.01")) => new BigDecimal("0.01")
+"0,048 € arrondi à 0,05 €" : etape36(new BigDecimal("0.04")) => new BigDecimal("0.05")
+"prix nul" : etape36(new BigDecimal("0")) => new BigDecimal("0.00")
+>>indice
+Quelle méthode de `BigDecimal` multiplie, et laquelle fixe le nombre de décimales en choisissant la façon d'arrondir ?
+>>decomposition
+- `new BigDecimal("1.20")` : le coefficient, créé à partir d'une chaîne.
+- `prixHt.multiply(new BigDecimal("1.20"))` : le produit exact (19.99 × 1.20 = 23.9880).
+- `.setScale(2, RoundingMode.HALF_UP)` : 2 décimales, arrondi commercial (23.99).
+>>erreur
+- Oublier l'arrondi : `prixHt.multiply(new BigDecimal("1.20"))` garde 4 décimales. {MSG}
+>>erreur_code
+BigDecimal prixTtc = prixHt.multiply(new BigDecimal("1.20"));
+
+@@EX 37 · P5 · Partager une addition
+app: AppDepassement
+signature: public long[] etape37(long totalCentimes)
+notions: N6, N10, N5
+>>consigne
+Une addition de `totalCentimes` centimes est partagée entre 3 personnes, sans perdre ni inventer de centime : chacun paie la part entière, et les centimes qui restent (0, 1 ou 2) sont payés par les premières personnes, un centime chacune. Crée le tableau `parts` des 3 montants.
+>>solution
+long base = totalCentimes / 3;
+long reste = totalCentimes % 3;
+long[] parts = {base + (reste >= 1 ? 1 : 0), base + (reste >= 2 ? 1 : 0), base};
+>>apres
+return parts;
+>>tests
+ex "10 €" : etape37(1000) []> new long[] {334, 333, 333}
+ex "9 €" : etape37(900) []> new long[] {300, 300, 300}
+"10,01 €" : etape37(1001) []> new long[] {334, 334, 333}
+"un centime" : etape37(1) []> new long[] {1, 0, 0}
+"la somme des parts redonne le total" {
+    long[] p = app.etape37(98765);
+    assertEquals(98765, p[0] + p[1] + p[2]);
+}
+>>indice
+Combien de centimes restent après avoir donné à chacun `totalCentimes / 3` ? Qui paie le premier centime restant, et qui paie le second ?
+>>decomposition
+- `base = totalCentimes / 3` : la part entière de chacun.
+- `reste = totalCentimes % 3` : les centimes non distribués (0, 1 ou 2).
+- `reste >= 1 ? 1 : 0` : la première personne paie un centime de plus s'il en reste au moins un.
+- `reste >= 2 ? 1 : 0` : la deuxième aussi s'il en reste deux.
+>>erreur
+- Donner à chacun `totalCentimes / 3` : un ou deux centimes disparaissent. {MSG}
+>>erreur_code
+long base = totalCentimes / 3;
+long[] parts = {base, base, base};
+
+@@EX 38 · P5 · Deux ans d'intérêts
+app: AppDepassement
+signature: public BigDecimal etape38(BigDecimal capital)
+imports: java.math.BigDecimal, java.math.RoundingMode
+notions: H3
+>>consigne
+Un livret rapporte 3 % par an, et les intérêts sont ajoutés au capital chaque année. Crée `capitalFinal` : le capital après deux ans, arrondi au centime (`HALF_UP`) une seule fois, à la fin.
+>>solution
+BigDecimal taux = new BigDecimal("1.03");
+BigDecimal capitalFinal = capital.multiply(taux).multiply(taux).setScale(2, RoundingMode.HALF_UP);
+>>apres
+return capitalFinal;
+>>tests
+import java.math.BigDecimal
+montre etape38(new BigDecimal("1000.00"))  →  1060.90
+montre etape38(new BigDecimal("333.33"))  →  353.63
+"1 000 €" : etape38(new BigDecimal("1000.00")) => new BigDecimal("1060.90")
+"100 €" : etape38(new BigDecimal("100.00")) => new BigDecimal("106.09")
+"333,33 €" : etape38(new BigDecimal("333.33")) => new BigDecimal("353.63")
+"capital nul" : etape38(new BigDecimal("0.00")) => new BigDecimal("0.00")
+>>indice
+Après un an, le capital est multiplié par 1,03. Et après la deuxième année, sur quel capital s'appliquent les 3 % ?
+>>decomposition
+- `taux = 1.03` : 100 % du capital plus 3 % d'intérêts.
+- `.multiply(taux).multiply(taux)` : la deuxième année s'applique au capital déjà augmenté (intérêts composés).
+- `.setScale(2, RoundingMode.HALF_UP)` : un seul arrondi, à la fin.
+>>erreur
+- Ajouter 6 % d'un coup : `capital.multiply(new BigDecimal("1.06"))` oublie les intérêts des intérêts. {MSG}
+>>erreur_code
+BigDecimal capitalFinal = capital.multiply(new BigDecimal("1.06")).setScale(2, RoundingMode.HALF_UP);
+
+@@EX 39 · P5 · La clé du numéro de sécurité sociale
+app: AppDepassement
+signature: public boolean etape39(long numero, int cle)
+notions: N2, N6, N8
+>>consigne
+La clé d'un numéro de sécurité sociale (13 chiffres, sans la clé) vaut 97 moins le reste de la division du numéro par 97. Crée `cleValide`, qui dit si la clé fournie est la bonne.
+>>solution
+boolean cleValide = cle == 97 - numero % 97;
+>>apres
+return cleValide;
+>>tests
+ex "clé 91 correcte" : etape39(1850578006084L, 91) => true
+ex "clé 19 fausse" : etape39(1850578006084L, 19) => false
+"autre numéro, clé 5" : etape39(2930731116542L, 5) => true
+"reste nul : la clé vaut 97" : etape39(1850578006078L, 97) => true
+"autre numéro, clé fausse" : etape39(1700175123456L, 56) => false
+>>indice
+Que vaut `numero % 97` ? Dans quel ordre Java calcule-t-il `97 - numero % 97` : le `-` ou le `%` d'abord ?
+>>decomposition
+- `numero % 97` : le reste de la division par 97 (le numéro tient dans un `long`, pas dans un `int`).
+- `97 - numero % 97` : `%` est calculé avant `-`, comme `*` et `/`.
+- `cle == 97 - numero % 97` : la comparaison donne directement le booléen.
+>>erreur
+- Mettre des parenthèses au mauvais endroit : `(97 - numero) % 97` calcule autre chose. {MSG}
+>>erreur_code
+boolean cleValide = cle == (97 - numero) % 97;
+
+@@EX 40 · P5 · Mini-projet : la facture
+app: AppDepassement
+signature: public long etape40(int[] quantites, long[] prixCentimes, boolean fidele)
+notions: N1, N5, N6, N10
+>>consigne
+Une facture a exactement 3 lignes : `quantites[i]` articles au prix unitaire `prixCentimes[i]` (en centimes, HT). Calcule le total HT, applique une remise de 5 % si le client est fidèle, puis la TVA de 20 %, en arrondissant au centime le plus proche après chaque étape et en ne calculant qu'avec des entiers. Déclare les constantes `REMISE_FIDELE_POURCENT` (5) et `TVA_POURCENT` (20), et crée `totalTtc` (en centimes).
+>>solution
+final int REMISE_FIDELE_POURCENT = 5;
+final int TVA_POURCENT = 20;
+long totalHt = quantites[0] * prixCentimes[0] + quantites[1] * prixCentimes[1] + quantites[2] * prixCentimes[2];
+long apresRemise = fidele ? (totalHt * (100 - REMISE_FIDELE_POURCENT) + 50) / 100 : totalHt;
+long totalTtc = (apresRemise * (100 + TVA_POURCENT) + 50) / 100;
+>>apres
+return totalTtc;
+>>tests
+ex "client ordinaire" : etape40(new int[] {2, 1, 3}, new long[] {1000, 2550, 199}, false) => 6176L
+ex "client fidèle" : etape40(new int[] {2, 1, 3}, new long[] {1000, 2550, 199}, true) => 5868L
+"facture vide" : etape40(new int[] {0, 0, 0}, new long[] {1000, 2550, 199}, true) => 0L
+"très grosse commande" : etape40(new int[] {1000, 0, 0}, new long[] {5000000, 1, 1}, false) => 6000000000L
+>>indice
+Fais-le en trois variables : le total HT, le montant après remise (avec un ternaire), puis le TTC. Pour arrondir au plus proche avec des entiers, reprends l'astuce de l'exercice 20.
+>>decomposition
+- Les deux constantes nomment les taux, comme à l'exercice 3.
+- `totalHt` : somme des trois lignes ; un `int` multiplié par un `long` donne un `long`, donc pas de débordement.
+- `apresRemise` : si fidèle, 95 % du total arrondi au centime (+ 50 avant la division par 100), sinon le total inchangé.
+- `totalTtc` : 120 % du montant, arrondi de la même façon.
+- Exemple : 2 × 10,00 + 1 × 25,50 + 3 × 1,99 = 51,47 € HT ; remise : 48,8965 arrondi à 48,90 € ; TTC : 58,68 €.
+>>erreur
+- Tronquer au lieu d'arrondir, en oubliant les `+ 50` : la remise donne 48,89 € au lieu de 48,90 €, et le TTC 58,66 € au lieu de 58,68 €. {MSG}
+>>erreur_code
+final int REMISE_FIDELE_POURCENT = 5;
+final int TVA_POURCENT = 20;
+long totalHt = quantites[0] * prixCentimes[0] + quantites[1] * prixCentimes[1] + quantites[2] * prixCentimes[2];
+long apresRemise = fidele ? (totalHt * (100 - REMISE_FIDELE_POURCENT)) / 100 : totalHt;
+long totalTtc = (apresRemise * (100 + TVA_POURCENT)) / 100;

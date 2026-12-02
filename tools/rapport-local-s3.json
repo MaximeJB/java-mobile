@@ -1,0 +1,564 @@
+{
+ "exercices": [
+  {
+   "id": "ex01",
+   "num": 1,
+   "titre": "Le niveau de la batterie",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 80 % » échoue : attendu : \"plein\", obtenu : \"moyen\"",
+   "ok": true
+  },
+  {
+   "id": "ex02",
+   "num": 2,
+   "titre": "La somme des montants pairs",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « montants négatifs » échoue : attendu : 4, obtenu : 1",
+   "ok": true
+  },
+  {
+   "id": "ex03",
+   "num": 3,
+   "titre": "Le bandeau d'accueil",
+   "type": "code",
+   "ok": true,
+   "note": "Java 15 : non vérifiable avec Java 11"
+  },
+  {
+   "id": "ex04",
+   "num": 4,
+   "titre": "Un identifiant trop long ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 8 caractères tout juste » échoue : attendu : true, obtenu : false",
+   "ok": true
+  },
+  {
+   "id": "ex05",
+   "num": 5,
+   "titre": "Le mot de passe saisi",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « identiques » échoue : attendu : true, obtenu : false",
+   "ok": true
+  },
+  {
+   "id": "ex06",
+   "num": 6,
+   "titre": "L'initiale",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "javac refuse : « incompatible types: char cannot be converted to String »",
+   "erreur_compile": "src/AppProgression.java:5: error: incompatible types: char cannot be converted to String\n        String initiale = prenom.charAt(0);\n                                       ^\nsrc/AppProgression.java:7: error: incompatible types: String cannot be converted to char\n        return initiale;\n               ^\n2 errors\n",
+   "ok": true
+  },
+  {
+   "id": "ex07",
+   "num": 7,
+   "titre": "La position de l'arobase",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « adresse complète » échoue : attendu : 11, obtenu : -1",
+   "ok": true
+  },
+  {
+   "id": "ex08",
+   "num": 8,
+   "titre": "Le département d'un code postal",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « Toulouse » échoue : attendu : \"31\", obtenu : \"1\"",
+   "ok": true
+  },
+  {
+   "id": "ex09",
+   "num": 9,
+   "titre": "Le nom en majuscules",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « espaces autour » échoue : attendu : \"DUPONT\", obtenu : \"  DUPONT \"",
+   "ok": true
+  },
+  {
+   "id": "ex10",
+   "num": 10,
+   "titre": "Ce que devient une chaîne",
+   "type": "prediction",
+   "ok": true,
+   "sortie": "sip\nSIP\nsip\n[  A-1  ]\n[A1]\n"
+  },
+  {
+   "id": "ex11",
+   "num": 11,
+   "titre": "Le libellé de virement",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « facture » échoue : attendu : \"VIR 150 EUR FACT-2026-001\", obtenu : \"VIR150EURFACT-2026-001\"",
+   "ok": true
+  },
+  {
+   "id": "ex12",
+   "num": 12,
+   "titre": "Compter les voyelles",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « toulouse » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Index 8 out of bounds for length 8 » — dans AppProgression.etape12() (ligne 7)",
+   "ok": true
+  },
+  {
+   "id": "ex13",
+   "num": 13,
+   "titre": "Le domaine d'une adresse",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « adresse simple » échoue : attendu : \"exemple.fr\", obtenu : \"@exemple.fr\"",
+   "ok": true
+  },
+  {
+   "id": "ex14",
+   "num": 14,
+   "titre": "Même commune ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « espaces et majuscules » échoue : attendu : true, obtenu : false",
+   "ok": true
+  },
+  {
+   "id": "ex15",
+   "num": 15,
+   "titre": "L'identifiant de connexion",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « Jean Dupont » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Range [0, 8) out of bounds for length 7 » — dans AppNiveauCours.etape15() (ligne 6)",
+   "ok": true
+  },
+  {
+   "id": "ex16",
+   "num": 16,
+   "titre": "Un code postal bien formé",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « une lettre » échoue : attendu : false, obtenu : true",
+   "ok": true
+  },
+  {
+   "id": "ex17",
+   "num": 17,
+   "titre": "Une série de numéros de dossier",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois dossiers » échoue : attendu : \"SIP-41,SIP-42,SIP-43\", obtenu : \"SIP-410,SIP-411,SIP-412\"",
+   "ok": true
+  },
+  {
+   "id": "ex18",
+   "num": 18,
+   "titre": "La date à la française",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 19 novembre 2026 » échoue : attendu : \"19/11/2026\", obtenu : \"19/-1/2026\"",
+   "ok": true
+  },
+  {
+   "id": "ex19",
+   "num": 19,
+   "titre": "Le mot à l'envers",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « Brest » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Index 5 out of bounds for length 5 » — dans AppNiveauCours.etape19() (ligne 7)",
+   "ok": true
+  },
+  {
+   "id": "ex20",
+   "num": 20,
+   "titre": "Un palindrome ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « Kayak » échoue : attendu : true, obtenu : false",
+   "ok": true
+  },
+  {
+   "id": "ex21",
+   "num": 21,
+   "titre": "Combien de fois ce caractère ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "javac refuse : « char cannot be dereferenced »",
+   "erreur_compile": "src/AppNiveauCours.java:7: error: char cannot be dereferenced\n            if (texte.charAt(i).equals(recherche)) {\n                               ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "ex22",
+   "num": 22,
+   "titre": "Masquer un numéro de téléphone",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 10 chiffres » échoue : attendu : \"******5678\", obtenu : \"******0612\"",
+   "ok": true
+  },
+  {
+   "id": "ex23",
+   "num": 23,
+   "titre": "L'extension d'un fichier",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « deux points » échoue : attendu : \"pdf\", obtenu : \"2026.pdf\"",
+   "ok": true
+  },
+  {
+   "id": "ex24",
+   "num": 24,
+   "titre": "Égalités et concaténations à prévoir",
+   "type": "prediction",
+   "ok": true,
+   "sortie": "true\nfalse\ntrue\n123\n33\nA!\n"
+  },
+  {
+   "id": "ex25",
+   "num": 25,
+   "titre": "Des séparateurs à remplacer",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « avec des points » échoue : attendu : \"19/11/2026\", obtenu : \"19.11.2026\"",
+   "ok": true
+  },
+  {
+   "id": "ex26",
+   "num": 26,
+   "titre": "Une majuscule au début",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « vide » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Range [0, 1) out of bounds for length 0 » — dans AppNiveauCours.etape26() (ligne 5)",
+   "ok": true
+  },
+  {
+   "id": "ex27",
+   "num": 27,
+   "titre": "Le premier dans l'annuaire",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « égaux à la casse près » échoue : attendu : \"leroy\", obtenu : \"LEROY\"",
+   "ok": true
+  },
+  {
+   "id": "ex28",
+   "num": 28,
+   "titre": "Compter les mots",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « espaces multiples » échoue : attendu : 2, obtenu : 7",
+   "ok": true
+  },
+  {
+   "id": "ex29",
+   "num": 29,
+   "titre": "Un tableau lisible",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "javac refuse : « incompatible types: StringBuilder cannot be converted to String »",
+   "erreur_compile": "src/AppDepassement.java:13: error: incompatible types: StringBuilder cannot be converted to String\n        String texte = sb;\n                       ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "ex30",
+   "num": 30,
+   "titre": "Les initiales",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois mots » échoue : Exception StringIndexOutOfBoundsException : position hors de la chaîne (substring ou charAt trop loin ?) — message : « Index -1 out of bounds for length 18 » — dans AppDepassement.etape30() (ligne 7)",
+   "ok": true
+  },
+  {
+   "id": "ex31",
+   "num": 31,
+   "titre": "Un numéro groupé par deux",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 10 chiffres » échoue : attendu : \"06 12 34 56 78\", obtenu : \" 06 12 34 56 78\"",
+   "ok": true
+  },
+  {
+   "id": "ex32",
+   "num": 32,
+   "titre": "Le nom dans une ligne de fichier",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « ligne complète » échoue : attendu : \"Jean\", obtenu : \"31000\"",
+   "ok": true
+  },
+  {
+   "id": "ex33",
+   "num": 33,
+   "titre": "Des champs vides en fin de ligne",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois vides à la fin » échoue : attendu : 3, obtenu : 0",
+   "ok": true
+  },
+  {
+   "id": "ex34",
+   "num": 34,
+   "titre": "Le total d'une ligne de quantités",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois quantités » échoue : attendu : 20, obtenu : 644",
+   "ok": true
+  },
+  {
+   "id": "ex35",
+   "num": 35,
+   "titre": "Une saisie vraiment vide ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « null » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"String.isBlank()\" because \"<parameter1>\" is null » — dans AppDepassement.etape35() (ligne 5)",
+   "ok": true
+  },
+  {
+   "id": "ex36",
+   "num": 36,
+   "titre": "Un titre encadré",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « SIP » échoue : attendu : \"+-----+\n| SIP |\n+-----+\n\", obtenu : \"+---+\n| SIP |\n+---+\n\"",
+   "ok": true
+  },
+  {
+   "id": "ex37",
+   "num": 37,
+   "titre": "Mini-projet : la clé d'un IBAN",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « IBAN français valide » échoue : attendu : true, obtenu : false",
+   "ok": true
+  },
+  {
+   "id": "ex38",
+   "num": 38,
+   "titre": "Masquer un IBAN",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « avec espaces » échoue : attendu : \"FR76********************189\", obtenu : \"FR76**************************189\"",
+   "ok": true
+  },
+  {
+   "id": "ex39",
+   "num": 39,
+   "titre": "Aligner des montants à droite",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « déjà assez long » échoue : Exception IllegalArgumentException : valeur refusée — message : « count is negative: -3 » — dans AppDepassement.etape39() (ligne 5)",
+   "ok": true
+  },
+  {
+   "id": "ex40",
+   "num": 40,
+   "titre": "Mini-projet : un montant à la française",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 5 centimes » échoue : attendu : \"0,05 €\", obtenu : \"0,5 €\"",
+   "ok": true
+  }
+ ],
+ "notions": [
+  {
+   "id": "notion-N1",
+   "titre": "Construire une chaîne de caractères",
+   "exemples_plus": [],
+   "exemple_tourne": false,
+   "exemple_sortie": null,
+   "exemple_detail": {
+    "compile": false,
+    "erreurs": "ChaineDemo.java:5: error: text blocks are not supported in -source 11\n        String menu = \"\"\"\n                      ^\n  (use -source 15 or higher to enable text blocks)\n1 error\n"
+   },
+   "piege_type": "compilation",
+   "piege_detail": "PiegeGuillemets.java:3: error: unclosed character literal\n        String code = 'SIP';\n                      ^\nPiegeGuillemets.java:3: error: unclosed character literal\n        String code = 'SIP';\n                          ^\nPiegeGuillemets.java:3: error: not a statement\n        String code = 'SIP';\n                        ^\n3 errors\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N2",
+   "titre": "Appeler une méthode : length()",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "8\n0\n14\n4\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeLength.java:4: error: cannot find symbol\n        int taille = ville.length;\n                          ^\n  symbol:   variable length\n  location: variable ville of type String\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N3",
+   "titre": "Comparer le contenu de deux chaînes",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "false\ntrue\ntrue\ntrue\n0\n",
+   "piege_type": "silencieux",
+   "piege_detail": "false\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N4",
+   "titre": "Lire un caractère : charAt",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "B\n2\n2 chiffres\n",
+   "piege_type": "execution",
+   "piege_detail": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: Index 3 out of bounds for length 3\n\tat java.base/jdk.internal.util.Preconditions$1.apply(Preconditions.java:55)\n\tat java.base/jdk.internal.util.Preconditions$1.apply(Preconditions.java:52)\n\tat java.base/jdk.internal.util.Preconditions$4.apply(Preconditions.java:213)\n\tat java.base/jdk.internal.util.Preconditions$4.apply(Precondit",
+   "ok": true
+  },
+  {
+   "id": "notion-N5",
+   "titre": "Chercher dans une chaîne",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "4\n15\n16\n-1\ntrue\nfalse\n",
+   "piege_type": "execution",
+   "piege_detail": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: Range [-1, 8) out of bounds for length 8\n\tat java.base/jdk.internal.util.Preconditions$1.apply(Preconditions.java:55)\n\tat java.base/jdk.internal.util.Preconditions$1.apply(Preconditions.java:52)\n\tat java.base/jdk.internal.util.Preconditions$4.apply(Preconditions.java:213)\n\tat java.base/jdk.internal.util.Preconditions$4.apply(Pre",
+   "ok": true
+  },
+  {
+   "id": "notion-N6",
+   "titre": "Extraire un morceau : substring",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "2026\n11\n19\n0\n",
+   "piege_type": "execution",
+   "piege_detail": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: Range [5, 11) out of bounds for length 10\n\tat java.base/jdk.internal.util.Preconditions$1.apply(Preconditions.java:55)\n\tat java.base/jdk.internal.util.Preconditions$1.apply(Preconditions.java:52)\n\tat java.base/jdk.internal.util.Preconditions$4.apply(Preconditions.java:213)\n\tat java.base/jdk.internal.util.Preconditions$4.apply(Pr",
+   "ok": true
+  },
+  {
+   "id": "notion-N7",
+   "titre": "Transformer une chaîne",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "[Rue de la Paix]\nRUE DE LA PAIX\nrue de la paix\n19/11/2026\nabc\n",
+   "piege_type": "silencieux",
+   "piege_detail": "dupont\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N8",
+   "titre": "L'immutabilité des String",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "brest\nBREST\nbrest\n",
+   "piege_type": "silencieux",
+   "piege_detail": "12-11-2026\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N9",
+   "titre": "Concaténer des chaînes",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "Léa a 30 ans\n3 euros\neuros : 3\nA,B\n",
+   "piege_type": "silencieux",
+   "piege_detail": "Total : 23\n",
+   "ok": true
+  },
+  {
+   "id": "notion-H1",
+   "titre": "StringBuilder",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "étape 1 ; étape 2 ; étape 3 ; \nradar\n1 234\n30\n",
+   "piege_type": "silencieux",
+   "piege_detail": "false\n",
+   "ok": true
+  },
+  {
+   "id": "notion-H2",
+   "titre": "Découper une chaîne avec split",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "3\nMARTIN / Paul\n5\n3\n",
+   "piege_type": "silencieux",
+   "piege_detail": "0\n",
+   "ok": true
+  },
+  {
+   "id": "notion-H3",
+   "titre": "isBlank, strip et repeat",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "true\nfalse\n[SIP]\n==========\ntrue\n",
+   "piege_type": "execution",
+   "piege_detail": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"String.isBlank()\" because \"PiegeNull.saisie\" is null\n\tat PiegeNull.main(PiegeNull.java:5)\n",
+   "ok": true
+  }
+ ]
+}

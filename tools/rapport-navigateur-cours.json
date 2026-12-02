@@ -1,0 +1,62 @@
+{
+ "url": "http://localhost:8080/",
+ "moteur": "chromium",
+ "controles": [
+  {
+   "id": "K1-menu-cours",
+   "ok": true,
+   "detail": "7 cours proposés, largeur 375"
+  },
+  {
+   "id": "K2-changer-cours",
+   "ok": false,
+   "detail": "'SÉRIE 5\\nLes packages et les classes enveloppantes\\nChanger de cours ›' / en-tête '· Série 5'"
+  },
+  {
+   "id": "K3-serie5-packages",
+   "ok": true,
+   "detail": "✓ Bravo, exercice réussi : 3/3 tests\n✓\nOutil est dans le package atelier\n✓\nun outil se crée sous son nom complet\n✓\nOutil n'est plus hors package\n\nCompilé et tes"
+  },
+  {
+   "id": "K4-progressions-separees",
+   "ok": true,
+   "detail": "['{\"AppRappels.java\":\"// travail de la série 4\"}', 'reussi', ['ex03']]"
+  },
+  {
+   "id": "K5-cinema-rien-ecrit",
+   "ok": true,
+   "detail": "Tu n'as encore rien écrit pour cette étape\n\nÉcris à l'endroit marqué // TODO étape 1 dans metier/Film.java (onglet marqu"
+  },
+  {
+   "id": "K6-cinema-etape",
+   "ok": true,
+   "detail": "✓ Bravo, étape réussie : 2/2 tests\n✓\nFilm a un attribut private int duree\n✓\nFilm a un attribut private String genre\n\nCom / largeur 375"
+  },
+  {
+   "id": "K7-cinema-remplir-et-lancer",
+   "ok": true,
+   "detail": "Sortie\n5.2 s\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour I"
+  },
+  {
+   "id": "K8-java14-signale",
+   "ok": true,
+   "detail": "Java 14 et plus. Le switch à flèches (case 1 -> …) : c'est arrivé avec Java 14. Le Java de cette app"
+  },
+  {
+   "id": "K9-effacer-un-seul-cours",
+   "ok": true,
+   "detail": "[0, '{\"AppRappels.java\":\"// travail de la série 4\"}', '{\"ex03\":\"reussi\"}']"
+  },
+  {
+   "id": "K10-ancien-lien-serie4",
+   "ok": true,
+   "detail": "serie4"
+  },
+  {
+   "id": "C-erreurs-js",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "mesures": {}
+}

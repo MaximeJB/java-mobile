@@ -1,0 +1,1152 @@
+{
+ "id": "cinema",
+ "type": "projet",
+ "titre": "Le cinéma",
+ "package": "fr.gouv.finances.enfip.cinema",
+ "intro": "Un seul projet qui grandit en 23 petites étapes (environ 1 h 45 en tout) : les étapes 1 à 14 ont la forme du TP-List, les étapes 15 à 23 celle du TP04.\n\n- **Tout existe déjà** : les fichiers, les classes, et toutes les méthodes avec leur première ligne.\n- **Tout compile dès le départ** : « Lancer App » marche à chaque étape.\n- **L'endroit où écrire est marqué** par un commentaire `// TODO étape N`.\n- **Chaque étape a un modèle déjà écrit** dans le projet, de la même forme.\n- Les syntaxes nouvelles arrivent d'abord **en lignes à trous** (`____`), dans l'Aide.\n\nLes fichiers sont partagés par toutes les étapes : ce que tu écris à l'étape 3 est encore là à l'étape 4. Ne modifie pas `service/ListeDAttente.java` : c'est le modèle (il est en lecture seule).",
+ "fichiers": [
+  {
+   "nom": "App.java",
+   "code": "package fr.gouv.finances.enfip.cinema;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\nimport fr.gouv.finances.enfip.cinema.service.Caissier;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\npublic class App {\n\n    public static void main(String[] args) {\n        // ----- Les films -----\n        Film roiLion = new Film(\"Le Roi lion\", 88, \"animation\");\n        Film intouchables = new Film(\"Intouchables\", 112, \"comédie\");\n        // TODO étape 5 : crée la variable chihiro : le film \"Le Voyage de Chihiro\", 125 minutes, genre \"animation\"\n        //   (modèle : les deux lignes au-dessus)\n        System.out.println(roiLion);\n        System.out.println(intouchables);\n        // TODO étape 5 : affiche chihiro (modèle : les deux lignes au-dessus)\n\n        // ----- Le programme -----\n        Programme programme = new Programme();\n        programme.ajouterFilm(roiLion);\n        programme.ajouterFilm(intouchables);\n        // TODO étape 14 : ajoute chihiro au programme (modèle : les deux lignes au-dessus),\n        //   puis affiche le programme (comme on affiche un film)\n        System.out.println(\"Durée totale : \" + programme.dureeTotale() + \" min\");\n\n        // ----- Les séances -----\n        Cinema cinema = new Cinema();\n        cinema.ajouterSeance(new Seance(roiLion, 50));\n        cinema.ajouterSeance(new Seance(intouchables, 4));\n        Caissier caissier = new Caissier();\n        System.out.println(\"Intouchables disponible : \" + caissier.filmDisponible(\"Intouchables\", cinema));\n        System.out.println(\"Vente de 3 places pour Intouchables : \" + caissier.vendre(\"Intouchables\", 3, cinema));\n        System.out.println(\"Vente de 3 places pour Intouchables : \" + caissier.vendre(\"Intouchables\", 3, cinema));\n        System.out.println(\"Vente de 2 places pour Dune : \" + caissier.vendre(\"Dune\", 2, cinema));\n        // TODO étape 23 : quand placesRestantes existe, décommente la ligne suivante\n        // System.out.println(\"Places restantes : \" + cinema.placesRestantes());\n    }\n}\n",
+   "modifiable": true
+  },
+  {
+   "nom": "metier/Film.java",
+   "code": "package fr.gouv.finances.enfip.cinema.metier;\n\n/**\n * Un film a un titre, une durée (en minutes) et un genre.\n *\n * MODÈLE : tout ce qui concerne le titre est déjà écrit.\n * Fais pareil pour la durée et le genre, aux endroits marqués TODO.\n */\npublic class Film {\n\n    // ===== Attributs =====\n    private String titre;\n    // TODO étape 1 : déclare ici l'attribut duree (un int) et l'attribut genre (un String),\n    //   tous les deux private, comme titre juste au-dessus\n\n    // ===== Constructeur =====\n    public Film(String titre, int duree, String genre) {\n        this.titre = titre;\n        // TODO étape 2 : range duree et genre dans les attributs, comme la ligne au-dessus\n    }\n\n    // ===== Getters =====\n    public String getTitre() {\n        return titre;\n    }\n\n    public int getDuree() {\n        // TODO étape 3 : renvoie la durée, comme getTitre renvoie le titre (remplace le 0)\n        return 0;\n    }\n\n    public String getGenre() {\n        // TODO étape 3 : renvoie le genre (remplace le null)\n        return null;\n    }\n\n    // ===== Affichage =====\n    @Override\n    public String toString() {\n        // TODO étape 4 : renvoie le texte du film, par exemple \"Le Roi lion - 88 min - animation\"\n        //   (remplace le return titre)\n        return titre;\n    }\n}\n",
+   "modifiable": true
+  },
+  {
+   "nom": "service/ListeDAttente.java",
+   "code": "package fr.gouv.finances.enfip.cinema.service;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\n/**\n * MODÈLE, DÉJÀ ÉCRIT : la liste d'attente devant le cinéma. À lire, ne pas modifier.\n *\n * Elle range des prénoms (des String) dans une liste. Programme.java a exactement la\n * même forme, avec des Film à la place des String : chaque méthode d'ici a sa jumelle là-bas.\n */\npublic class ListeDAttente {\n\n    // Une liste de prénoms, private.\n    private List<String> prenoms;\n\n    // Le constructeur crée la liste vide : chaque liste d'attente reçoit la sienne.\n    public ListeDAttente() {\n        prenoms = new ArrayList<>();\n    }\n\n    // Ajouter un élément à la fin de la liste.\n    public void ajouterPrenom(String prenom) {\n        prenoms.add(prenom);\n    }\n\n    // Compter les éléments.\n    public int nombreDePrenoms() {\n        return prenoms.size();\n    }\n\n    // Réutiliser une méthode de la même classe : on l'appelle par son nom, sans rien devant.\n    public boolean estVide() {\n        return nombreDePrenoms() == 0;\n    }\n\n    // Cet élément-là est-il dans la liste ?\n    public boolean contientPrenom(String prenom) {\n        return prenoms.contains(prenom);\n    }\n\n    // Y a-t-il un élément qui vérifie une condition ?\n    // On répond true dès qu'on trouve, et false seulement APRÈS la boucle.\n    public boolean contientPrenomCommencantPar(String debut) {\n        for (String prenom : prenoms) {\n            if (prenom.startsWith(debut)) {\n                return true;\n            }\n        }\n        return false;\n    }\n\n    // Retirer UN élément qui vérifie une condition, et le renvoyer (null si aucun).\n    // Boucle avec indice : remove(i) retire la case i ET renvoie ce qu'elle contenait.\n    public String retirerPrenomCommencantPar(String debut) {\n        for (int i = 0; i < prenoms.size(); i++) {\n            if (prenoms.get(i).startsWith(debut)) {\n                return prenoms.remove(i);\n            }\n        }\n        return null;\n    }\n\n    // Filtrer : une NOUVELLE liste avec les éléments qui vérifient une condition.\n    public List<String> prenomsCommencantPar(String debut) {\n        List<String> resultat = new ArrayList<>();\n        for (String prenom : prenoms) {\n            if (prenom.startsWith(debut)) {\n                resultat.add(prenom);\n            }\n        }\n        return resultat;\n    }\n\n    // Additionner : un total qui grossit à chaque tour de boucle.\n    public int nombreTotalDeLettres() {\n        int total = 0;\n        for (String prenom : prenoms) {\n            total = total + prenom.length();\n        }\n        return total;\n    }\n\n    // Le texte : une première ligne, puis une ligne par élément.\n    @Override\n    public String toString() {\n        String texte = \"Liste d'attente : \" + prenoms.size() + \" personnes\";\n        for (String prenom : prenoms) {\n            texte = texte + \"\\n\" + prenom;\n        }\n        return texte;\n    }\n}\n",
+   "modifiable": false
+  },
+  {
+   "nom": "service/Programme.java",
+   "code": "package fr.gouv.finances.enfip.cinema.service;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\n\n/**\n * Le programme du cinéma : la liste des films à l'affiche.\n *\n * Même forme que ListeDAttente.java (le modèle), avec des Film à la place des String.\n */\npublic class Programme {\n\n    // TODO étape 6 : déclare ici l'attribut films : une liste de Film, private\n    //   (modèle : l'attribut prenoms de ListeDAttente)\n\n    public Programme() {\n        // TODO étape 6 : crée la liste vide (modèle : le constructeur de ListeDAttente)\n    }\n\n    public void ajouterFilm(Film film) {\n        // TODO étape 7 : range le film dans la liste (modèle : ajouterPrenom)\n    }\n\n    public int nombreDeFilms() {\n        // TODO étape 7 : renvoie le nombre de films (modèle : nombreDePrenoms), à la place du 0\n        return 0;\n    }\n\n    public boolean contientFilm(Film film) {\n        // TODO étape 8 : renvoie vrai si ce film-là est dans la liste (modèle : contientPrenom)\n        return false;\n    }\n\n    public boolean contientTitre(String titre) {\n        // TODO étape 9 : décommente les 5 lignes ci-dessous et remplace les ____\n        //   (modèle : contientPrenomCommencantPar)\n        // for (Film film : ____) {\n        //     if (____) {\n        //         return true;\n        //     }\n        // }\n        return false;\n    }\n\n    public Film retirerFilmParTitre(String titre) {\n        // TODO étape 10 : décommente les 5 lignes ci-dessous et remplace les ____\n        //   (modèle : retirerPrenomCommencantPar)\n        // for (int i = 0; i < ____; i++) {\n        //     if (____) {\n        //         return ____;\n        //     }\n        // }\n        return null;\n    }\n\n    public List<Film> filmsDeGenre(String genre) {\n        // TODO étape 11 : décommente les 7 lignes ci-dessous, remplace les ____, et supprime le dernier return\n        //   (modèle : prenomsCommencantPar)\n        // List<Film> resultat = new ArrayList<>();\n        // for (Film film : films) {\n        //     if (____) {\n        //         ____;\n        //     }\n        // }\n        // return resultat;\n        return new ArrayList<>();\n    }\n\n    public int dureeTotale() {\n        // TODO étape 12 : décommente les 2 lignes ci-dessous, et écris entre elles la boucle qui additionne\n        //   la durée de chaque film (modèle : nombreTotalDeLettres). Supprime le return 0.\n        // int total = 0;\n        // return total;\n        return 0;\n    }\n\n    @Override\n    public String toString() {\n        // TODO étape 13 : décommente les 2 lignes ci-dessous, remplace le ____, et écris entre elles la boucle\n        //   qui ajoute une ligne par film (modèle : le toString de ListeDAttente). Supprime le return \"\".\n        // String texte = \"Programme : \" + ____ + \" films\";\n        // return texte;\n        return \"\";\n    }\n}\n",
+   "modifiable": true
+  },
+  {
+   "nom": "metier/Seance.java",
+   "code": "package fr.gouv.finances.enfip.cinema.metier;\n\n/**\n * Une séance : un film, et le nombre de places encore libres.\n */\npublic class Seance {\n\n    private int places;\n    // TODO étape 15 : déclare l'attribut film, de type Film (une de tes classes !), private\n\n    public Seance(Film film, int places) {\n        this.places = places;\n        // TODO étape 15 : range le film dans l'attribut, comme la ligne au-dessus\n    }\n\n    public int getPlaces() {\n        return places;\n    }\n\n    public Film getFilm() {\n        // TODO étape 16 : renvoie le film, comme getPlaces renvoie les places (remplace le null)\n        return null;\n    }\n\n    /**\n     * Réserve des places s'il en reste assez : enlève nombre aux places libres, puis renvoie true.\n     * S'il n'en reste pas assez, ne change rien et renvoie false.\n     */\n    public boolean reserver(int nombre) {\n        // TODO étape 17 : décommente les 4 lignes ci-dessous et remplace les ____\n        // if (places >= ____) {\n        //     places = ____;\n        //     return true;\n        // }\n        return false;\n    }\n}\n",
+   "modifiable": true
+  },
+  {
+   "nom": "metier/Cinema.java",
+   "code": "package fr.gouv.finances.enfip.cinema.metier;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\n/**\n * Le cinéma : la liste de ses séances.\n *\n * Même forme que ton Programme, avec des Seance à la place des Film.\n */\npublic class Cinema {\n\n    // TODO étape 18 : déclare l'attribut seances : une liste de Seance, private (modèle : films dans Programme)\n\n    public Cinema() {\n        // TODO étape 18 : crée la liste vide (modèle : le constructeur de Programme)\n    }\n\n    public void ajouterSeance(Seance seance) {\n        // TODO étape 19 : range la séance dans la liste (modèle : ajouterFilm)\n    }\n\n    public List<Seance> getSeances() {\n        // TODO étape 19 : renvoie la liste des séances : un getter (remplace le return)\n        return new ArrayList<>();\n    }\n\n    // TODO étape 23 : écris ici, toi-même, la méthode placesRestantes (voir le README)\n}\n",
+   "modifiable": true
+  },
+  {
+   "nom": "service/Caissier.java",
+   "code": "package fr.gouv.finances.enfip.cinema.service;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\n\n/**\n * Le caissier : il renseigne les spectateurs et vend les places.\n *\n * Il n'a pas d'attribut : on lui donne le cinéma en paramètre, et il travaille dessus.\n */\npublic class Caissier {\n\n    /**\n     * Renvoie la séance dont le film porte ce titre, ou null s'il n'y en a pas.\n     */\n    public Seance seanceDuFilm(String titre, Cinema cinema) {\n        // TODO étape 20 : décommente les 5 lignes ci-dessous et remplace les ____\n        //   (modèle : contientTitre de ton Programme ; ici on renvoie la séance trouvée)\n        // for (Seance seance : cinema.____) {\n        //     if (seance.getFilm().____.equals(titre)) {\n        //         return ____;\n        //     }\n        // }\n        return null;\n    }\n\n    /**\n     * Indique si un film de ce titre a une séance.\n     */\n    public boolean filmDisponible(String titre, Cinema cinema) {\n        // TODO étape 21 : une seule ligne, qui réutilise seanceDuFilm : le film est disponible\n        //   si seanceDuFilm ne renvoie pas null (remplace le return false)\n        return false;\n    }\n\n    /**\n     * Vend des places pour le film de ce titre. Renvoie true si la vente a eu lieu :\n     * le film a une séance ET cette séance a assez de places.\n     */\n    public boolean vendre(String titre, int nombre, Cinema cinema) {\n        // TODO étape 22 : décommente les 5 lignes ci-dessous, remplace les ____, et supprime le dernier return\n        // Seance seance = seanceDuFilm(____, ____);\n        // if (seance == null) {\n        //     return false;\n        // }\n        // return ____;\n        return false;\n    }\n}\n",
+   "modifiable": true
+  }
+ ],
+ "solution_finale": [
+  {
+   "nom": "App.java",
+   "code": "package fr.gouv.finances.enfip.cinema;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\nimport fr.gouv.finances.enfip.cinema.service.Caissier;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\npublic class App {\n\n    public static void main(String[] args) {\n        // ----- Les films -----\n        Film roiLion = new Film(\"Le Roi lion\", 88, \"animation\");\n        Film intouchables = new Film(\"Intouchables\", 112, \"comédie\");\n        Film chihiro = new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n        System.out.println(roiLion);\n        System.out.println(intouchables);\n        System.out.println(chihiro);\n\n        // ----- Le programme -----\n        Programme programme = new Programme();\n        programme.ajouterFilm(roiLion);\n        programme.ajouterFilm(intouchables);\n        programme.ajouterFilm(chihiro);\n        System.out.println(programme);\n        System.out.println(\"Durée totale : \" + programme.dureeTotale() + \" min\");\n\n        // ----- Les séances -----\n        Cinema cinema = new Cinema();\n        cinema.ajouterSeance(new Seance(roiLion, 50));\n        cinema.ajouterSeance(new Seance(intouchables, 4));\n        Caissier caissier = new Caissier();\n        System.out.println(\"Intouchables disponible : \" + caissier.filmDisponible(\"Intouchables\", cinema));\n        System.out.println(\"Vente de 3 places pour Intouchables : \" + caissier.vendre(\"Intouchables\", 3, cinema));\n        System.out.println(\"Vente de 3 places pour Intouchables : \" + caissier.vendre(\"Intouchables\", 3, cinema));\n        System.out.println(\"Vente de 2 places pour Dune : \" + caissier.vendre(\"Dune\", 2, cinema));\n        System.out.println(\"Places restantes : \" + cinema.placesRestantes());\n    }\n}\n"
+  },
+  {
+   "nom": "metier/Film.java",
+   "code": "package fr.gouv.finances.enfip.cinema.metier;\n\n/**\n * Un film a un titre, une durée (en minutes) et un genre.\n *\n * MODÈLE : tout ce qui concerne le titre est déjà écrit.\n * Fais pareil pour la durée et le genre, aux endroits marqués TODO.\n */\npublic class Film {\n\n    // ===== Attributs =====\n    private String titre;\n    private int duree;\n    private String genre;\n\n    // ===== Constructeur =====\n    public Film(String titre, int duree, String genre) {\n        this.titre = titre;\n        this.duree = duree;\n        this.genre = genre;\n    }\n\n    // ===== Getters =====\n    public String getTitre() {\n        return titre;\n    }\n\n    public int getDuree() {\n        return duree;\n    }\n\n    public String getGenre() {\n        return genre;\n    }\n\n    // ===== Affichage =====\n    @Override\n    public String toString() {\n        return titre + \" - \" + duree + \" min - \" + genre;\n    }\n}\n"
+  },
+  {
+   "nom": "service/ListeDAttente.java",
+   "code": "package fr.gouv.finances.enfip.cinema.service;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\n/**\n * MODÈLE, DÉJÀ ÉCRIT : la liste d'attente devant le cinéma. À lire, ne pas modifier.\n *\n * Elle range des prénoms (des String) dans une liste. Programme.java a exactement la\n * même forme, avec des Film à la place des String : chaque méthode d'ici a sa jumelle là-bas.\n */\npublic class ListeDAttente {\n\n    // Une liste de prénoms, private.\n    private List<String> prenoms;\n\n    // Le constructeur crée la liste vide : chaque liste d'attente reçoit la sienne.\n    public ListeDAttente() {\n        prenoms = new ArrayList<>();\n    }\n\n    // Ajouter un élément à la fin de la liste.\n    public void ajouterPrenom(String prenom) {\n        prenoms.add(prenom);\n    }\n\n    // Compter les éléments.\n    public int nombreDePrenoms() {\n        return prenoms.size();\n    }\n\n    // Réutiliser une méthode de la même classe : on l'appelle par son nom, sans rien devant.\n    public boolean estVide() {\n        return nombreDePrenoms() == 0;\n    }\n\n    // Cet élément-là est-il dans la liste ?\n    public boolean contientPrenom(String prenom) {\n        return prenoms.contains(prenom);\n    }\n\n    // Y a-t-il un élément qui vérifie une condition ?\n    // On répond true dès qu'on trouve, et false seulement APRÈS la boucle.\n    public boolean contientPrenomCommencantPar(String debut) {\n        for (String prenom : prenoms) {\n            if (prenom.startsWith(debut)) {\n                return true;\n            }\n        }\n        return false;\n    }\n\n    // Retirer UN élément qui vérifie une condition, et le renvoyer (null si aucun).\n    // Boucle avec indice : remove(i) retire la case i ET renvoie ce qu'elle contenait.\n    public String retirerPrenomCommencantPar(String debut) {\n        for (int i = 0; i < prenoms.size(); i++) {\n            if (prenoms.get(i).startsWith(debut)) {\n                return prenoms.remove(i);\n            }\n        }\n        return null;\n    }\n\n    // Filtrer : une NOUVELLE liste avec les éléments qui vérifient une condition.\n    public List<String> prenomsCommencantPar(String debut) {\n        List<String> resultat = new ArrayList<>();\n        for (String prenom : prenoms) {\n            if (prenom.startsWith(debut)) {\n                resultat.add(prenom);\n            }\n        }\n        return resultat;\n    }\n\n    // Additionner : un total qui grossit à chaque tour de boucle.\n    public int nombreTotalDeLettres() {\n        int total = 0;\n        for (String prenom : prenoms) {\n            total = total + prenom.length();\n        }\n        return total;\n    }\n\n    // Le texte : une première ligne, puis une ligne par élément.\n    @Override\n    public String toString() {\n        String texte = \"Liste d'attente : \" + prenoms.size() + \" personnes\";\n        for (String prenom : prenoms) {\n            texte = texte + \"\\n\" + prenom;\n        }\n        return texte;\n    }\n}\n"
+  },
+  {
+   "nom": "service/Programme.java",
+   "code": "package fr.gouv.finances.enfip.cinema.service;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\n\n/**\n * Le programme du cinéma : la liste des films à l'affiche.\n *\n * Même forme que ListeDAttente.java (le modèle), avec des Film à la place des String.\n */\npublic class Programme {\n\n    private List<Film> films;\n\n    public Programme() {\n        films = new ArrayList<>();\n    }\n\n    public void ajouterFilm(Film film) {\n        films.add(film);\n    }\n\n    public int nombreDeFilms() {\n        return films.size();\n    }\n\n    public boolean contientFilm(Film film) {\n        return films.contains(film);\n    }\n\n    public boolean contientTitre(String titre) {\n        for (Film film : films) {\n            if (film.getTitre().equals(titre)) {\n                return true;\n            }\n        }\n        return false;\n    }\n\n    public Film retirerFilmParTitre(String titre) {\n        for (int i = 0; i < films.size(); i++) {\n            if (films.get(i).getTitre().equals(titre)) {\n                return films.remove(i);\n            }\n        }\n        return null;\n    }\n\n    public List<Film> filmsDeGenre(String genre) {\n        List<Film> resultat = new ArrayList<>();\n        for (Film film : films) {\n            if (film.getGenre().equals(genre)) {\n                resultat.add(film);\n            }\n        }\n        return resultat;\n    }\n\n    public int dureeTotale() {\n        int total = 0;\n        for (Film film : films) {\n            total = total + film.getDuree();\n        }\n        return total;\n    }\n\n    @Override\n    public String toString() {\n        String texte = \"Programme : \" + films.size() + \" films\";\n        for (Film film : films) {\n            texte = texte + \"\\n\" + film;\n        }\n        return texte;\n    }\n}\n"
+  },
+  {
+   "nom": "metier/Seance.java",
+   "code": "package fr.gouv.finances.enfip.cinema.metier;\n\n/**\n * Une séance : un film, et le nombre de places encore libres.\n */\npublic class Seance {\n\n    private int places;\n    private Film film;\n\n    public Seance(Film film, int places) {\n        this.places = places;\n        this.film = film;\n    }\n\n    public int getPlaces() {\n        return places;\n    }\n\n    public Film getFilm() {\n        return film;\n    }\n\n    /**\n     * Réserve des places s'il en reste assez : enlève nombre aux places libres, puis renvoie true.\n     * S'il n'en reste pas assez, ne change rien et renvoie false.\n     */\n    public boolean reserver(int nombre) {\n        if (places >= nombre) {\n            places = places - nombre;\n            return true;\n        }\n        return false;\n    }\n}\n"
+  },
+  {
+   "nom": "metier/Cinema.java",
+   "code": "package fr.gouv.finances.enfip.cinema.metier;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\n/**\n * Le cinéma : la liste de ses séances.\n *\n * Même forme que ton Programme, avec des Seance à la place des Film.\n */\npublic class Cinema {\n\n    private List<Seance> seances;\n\n    public Cinema() {\n        seances = new ArrayList<>();\n    }\n\n    public void ajouterSeance(Seance seance) {\n        seances.add(seance);\n    }\n\n    public List<Seance> getSeances() {\n        return seances;\n    }\n\n    public int placesRestantes() {\n        int total = 0;\n        for (Seance seance : seances) {\n            total = total + seance.getPlaces();\n        }\n        return total;\n    }\n}\n"
+  },
+  {
+   "nom": "service/Caissier.java",
+   "code": "package fr.gouv.finances.enfip.cinema.service;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\n\n/**\n * Le caissier : il renseigne les spectateurs et vend les places.\n *\n * Il n'a pas d'attribut : on lui donne le cinéma en paramètre, et il travaille dessus.\n */\npublic class Caissier {\n\n    /**\n     * Renvoie la séance dont le film porte ce titre, ou null s'il n'y en a pas.\n     */\n    public Seance seanceDuFilm(String titre, Cinema cinema) {\n        for (Seance seance : cinema.getSeances()) {\n            if (seance.getFilm().getTitre().equals(titre)) {\n                return seance;\n            }\n        }\n        return null;\n    }\n\n    /**\n     * Indique si un film de ce titre a une séance.\n     */\n    public boolean filmDisponible(String titre, Cinema cinema) {\n        return seanceDuFilm(titre, cinema) != null;\n    }\n\n    /**\n     * Vend des places pour le film de ce titre. Renvoie true si la vente a eu lieu :\n     * le film a une séance ET cette séance a assez de places.\n     */\n    public boolean vendre(String titre, int nombre, Cinema cinema) {\n        Seance seance = seanceDuFilm(titre, cinema);\n        if (seance == null) {\n            return false;\n        }\n        return seance.reserver(nombre);\n    }\n}\n"
+  }
+ ],
+ "caches": [
+  {
+   "nom": "outils/Outils.java",
+   "code": "package fr.gouv.finances.enfip.cinema.outils;\n\nimport static org.junit.jupiter.api.Assertions.fail;\n\nimport java.io.ByteArrayOutputStream;\nimport java.io.PrintStream;\nimport java.lang.reflect.Field;\nimport java.lang.reflect.InvocationTargetException;\nimport java.lang.reflect.Method;\nimport java.lang.reflect.Modifier;\nimport java.nio.charset.StandardCharsets;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.List;\n\n/**\n * Outil des tests. NE PAS MODIFIER.\n */\npublic final class Outils {\n\n    private Outils() {\n    }\n\n    /** Vérifie qu'un attribut existe, avec ce type, et qu'il est private. */\n    public static void attribut(Class<?> c, String nom, Class<?> type, String ou) {\n        Field f;\n        try {\n            f = c.getDeclaredField(nom);\n        } catch (NoSuchFieldException e) {\n            fail(ou + \" : il manque l'attribut \" + nom + \" (\" + type.getSimpleName() + \", private).\");\n            return;\n        }\n        if (!type.isAssignableFrom(f.getType())) {\n            fail(ou + \" : l'attribut \" + nom + \" doit être de type \" + type.getSimpleName() + \", pas \"\n                    + f.getType().getSimpleName() + \".\");\n        }\n        if (Modifier.isStatic(f.getModifiers())) {\n            fail(ou + \" : l'attribut \" + nom + \" ne doit pas être static (il serait partagé par tous les objets).\");\n        }\n        if (!Modifier.isPrivate(f.getModifiers())) {\n            fail(ou + \" : l'attribut \" + nom + \" doit être private.\");\n        }\n    }\n\n    /** La valeur d'un attribut, même private. */\n    public static Object valeur(Object objet, String nom, String ou) {\n        try {\n            Field f = objet.getClass().getDeclaredField(nom);\n            f.setAccessible(true);\n            return f.get(objet);\n        } catch (NoSuchFieldException e) {\n            fail(ou + \" : il manque l'attribut \" + nom + \".\");\n        } catch (IllegalAccessException e) {\n            fail(\"Impossible de lire l'attribut \" + nom + \".\");\n        }\n        return null;\n    }\n\n    /** Appelle une méthode sans paramètre par son nom (pour une méthode que tu écris toi-même). */\n    public static Object appeler(Object objet, String nom, Class<?> retour, String ou) {\n        Method m;\n        try {\n            m = objet.getClass().getDeclaredMethod(nom);\n        } catch (NoSuchMethodException e) {\n            fail(ou + \" : il manque la méthode public \" + retour.getSimpleName() + \" \" + nom + \"().\");\n            return null;\n        }\n        if (!Modifier.isPublic(m.getModifiers())) {\n            fail(ou + \" : la méthode \" + nom + \" doit être public.\");\n        }\n        if (Modifier.isStatic(m.getModifiers())) {\n            fail(ou + \" : la méthode \" + nom + \" ne doit pas être static.\");\n        }\n        if (!m.getReturnType().equals(retour)) {\n            fail(ou + \" : la méthode \" + nom + \" doit renvoyer un \" + retour.getSimpleName() + \", pas un \"\n                    + m.getReturnType().getSimpleName() + \".\");\n        }\n        try {\n            return m.invoke(objet);\n        } catch (InvocationTargetException e) {\n            fail(ou + \" : \" + nom + \"() s'est arrêtée sur une erreur : \" + e.getCause());\n        } catch (IllegalAccessException e) {\n            fail(\"Impossible d'appeler \" + nom + \".\");\n        }\n        return null;\n    }\n\n    /** Lance App et renvoie ses lignes. */\n    public static List<String> lignesApp(String ou) {\n        PrintStream avant = System.out;\n        ByteArrayOutputStream tampon = new ByteArrayOutputStream();\n        System.setOut(new PrintStream(tampon, true, StandardCharsets.UTF_8));\n        try {\n            Class.forName(\"fr.gouv.finances.enfip.cinema.App\").getMethod(\"main\", String[].class)\n                    .invoke(null, (Object) new String[0]);\n        } catch (InvocationTargetException e) {\n            System.setOut(avant);\n            fail(ou + \" : App s'est arrêté sur une erreur : \" + e.getCause()\n                    + \"\\nCe qu'il avait affiché avant :\\n\" + tampon.toString(StandardCharsets.UTF_8));\n        } catch (ReflectiveOperationException e) {\n            System.setOut(avant);\n            fail(ou + \" : impossible de lancer App : \" + e);\n        } finally {\n            System.setOut(avant);\n        }\n        return lignes(tampon.toString(StandardCharsets.UTF_8));\n    }\n\n    /** Vérifie que App affiche ces lignes, les unes à la suite des autres. */\n    public static void appAffiche(String ou, String... attendues) {\n        List<String> l = lignesApp(ou);\n        List<String> a = Arrays.asList(attendues);\n        for (int i = 0; i + a.size() <= l.size(); i++) {\n            if (l.subList(i, i + a.size()).equals(a)) {\n                return;\n            }\n        }\n        fail(ou + \"\\nApp devrait afficher :\\n  \" + String.join(\"\\n  \", a)\n                + \"\\nApp affiche :\\n  \" + String.join(\"\\n  \", l));\n    }\n\n    /** Ce qu'une action affiche avec System.out. */\n    public static String capturer(Runnable action) {\n        PrintStream avant = System.out;\n        ByteArrayOutputStream tampon = new ByteArrayOutputStream();\n        System.setOut(new PrintStream(tampon, true, StandardCharsets.UTF_8));\n        try {\n            action.run();\n        } finally {\n            System.setOut(avant);\n        }\n        return tampon.toString(StandardCharsets.UTF_8);\n    }\n\n    /** Découpe un texte en lignes (sans \\r, sans lignes vides à la fin). */\n    public static List<String> lignes(String texte) {\n        List<String> l = new ArrayList<>(Arrays.asList(texte.replace(\"\\r\\n\", \"\\n\").split(\"\\n\", -1)));\n        for (int i = 0; i < l.size(); i++) {\n            l.set(i, l.get(i).replaceAll(\"\\\\s+$\", \"\"));\n        }\n        while (!l.isEmpty() && l.get(l.size() - 1).isEmpty()) {\n            l.remove(l.size() - 1);\n        }\n        return l;\n    }\n}\n"
+  }
+ ],
+ "parties": [
+  {
+   "id": "p1",
+   "num": 1,
+   "titre": "Le film",
+   "titre_complet": "Partie 1 · Le film",
+   "intro": "Une seule classe, `metier/Film.java`, puis `App.java`. Environ 17 minutes."
+  },
+  {
+   "id": "p2",
+   "num": 2,
+   "titre": "Le programme",
+   "titre_complet": "Partie 2 · Le programme",
+   "intro": "Une classe, `service/Programme.java`, qui range des films dans une liste. Son **modèle** est `service/ListeDAttente.java`, déjà écrit : il range des prénoms, et chacune de ses méthodes a une jumelle dans `Programme`. Garde-le ouvert à côté (clic droit sur l'onglet, *Fractionner à droite*). Environ 45 minutes.",
+   "apres": "**→ Refais maintenant le TP-List (la boîte à livres).** Ce sont les mêmes gestes ; à côté de chaque morceau, l'étape du cinéma qui a la même forme :\n\n**TP-List → Cinéma :**\n- `Livre` : attributs, constructeur, getters, `toString` → étapes 1 à 4\n- `App` : créer un livre et l'afficher → étape 5\n- l'attribut `stock` et le constructeur de `Boite` → étape 6\n- `ajouterLivre`, `obtenirNombreDeLivre` → étape 7\n- `contientLivre` → étape 8\n- `retirerLivreParIsbn` → étape 10\n- `obtenirLivresParGenre` → étape 11\n- `toString` de `Boite` → étape 13\n- `App` : ajouter les livres à la boîte et l'afficher → étape 14\n\nCe que le TP-List demande en plus : écrire toi-même la première ligne de chaque méthode, d'après le README (doc, section 6). La partie « sans doublon » est pour aller plus loin : doc, section 10."
+  },
+  {
+   "id": "p3",
+   "num": 3,
+   "titre": "Les séances et la caisse",
+   "titre_complet": "Partie 3 · Les séances et la caisse",
+   "intro": "Trois classes : `metier/Seance.java`, `metier/Cinema.java` et `service/Caissier.java`. C'est la forme du TP04 : des objets dans des objets, et un service qui reçoit le cinéma en paramètre. Environ 43 minutes.",
+   "apres": "**→ Refais maintenant le TP04 (la pâtisserie).** Commence par mettre chaque fichier dans le bon package (doc, section 9), puis avance classe par classe, dans le même ordre que le cinéma :\n\n**Cinéma → TP04 (MIAM) :**\n- `Film` : attributs, constructeur, getters (étapes 1 à 3) → `Ingredient` (nom, allergene ; le getter d'un `boolean` s'appelle `isAllergene`)\n- `Seance` : un objet et un nombre (étapes 15 et 16) → `LigneCommande` : un `Gateau` et une quantité\n- `Programme` : une liste dans un objet (étapes 6 et 7) → `Gateau` (nom, liste d'ingrédients), `Commande` (`lignesCommande`, `ajouterLigneVente`)\n- `Cinema` : liste, `ajouterSeance`, `getSeances` (étapes 18 et 19) → `Patisserie` : `catalogue`, `caisse`, `ajouterGateau`, `ajouterCommande`, et leurs getters\n- `Caissier` reçoit le cinéma en paramètre (étape 20) → `Patissier` et `Vendeur` reçoivent la pâtisserie en paramètre\n- `seanceDuFilm` + `filmDisponible` (étapes 20 et 21) → `verifierGateauDisponible`\n- `filmsDeGenre` (étape 11), en passant par la séance (étape 20) → `allergenesPourGateau`\n- `reserver` : un `if` sur un nombre (étape 17) → `Patissier.ajouterGateau` : pas plus de 10 ingrédients\n- `vendre` : chercher, vérifier, agir (étape 22) → `vendreGateaux`\n- `placesRestantes`, écrite seul (étape 23) → chaque méthode du TP04\n\nCe que le TP04 demande en plus, et que le cinéma t'a épargné : créer les fichiers dans les bons packages (doc, section 9), écrire toi-même la première ligne de chaque méthode d'après le README (doc, section 6), et faire passer `App` du rouge au vert (doc, section 5). Fais-le dans cet ordre : packages, puis classes `metier`, puis `service`. À chaque classe, regarde ce que `App` lui demande.\n\nQuand tout le cinéma marche, `App` affiche :\n\n```text\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : true\nVente de 3 places pour Intouchables : true\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\nPlaces restantes : 51\n```"
+  }
+ ],
+ "items": [
+  {
+   "kind": "etape",
+   "id": "e01",
+   "num": 1,
+   "titre": "Les attributs duree et genre",
+   "minutes": 3,
+   "palier": "p1",
+   "ou": "`metier/Film.java`, au commentaire `TODO étape 1`",
+   "modele": "la ligne `private String titre;`, juste au-dessus du TODO.",
+   "sujet": "Un `Film` a un titre (`titre`), une durée en minutes (`duree`) et un genre (`genre`).",
+   "clair": "« Un film **a** un titre » veut dire : un attribut. Le titre est déjà déclaré. Écris deux lignes de la même forme : `duree` est un nombre entier (`int`), `genre` est un texte (`String`).",
+   "indice": "Une ligne = `private` + le type + le nom + `;`. Doc : section 6 (« a un » = un attribut).",
+   "aide": "private ____ duree;\nprivate ____ genre;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Film.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Film.java",
+     "avant": "    // TODO étape 1 : déclare ici l'attribut duree (un int) et l'attribut genre (un String),\n    //   tous les deux private, comme titre juste au-dessus\n",
+     "apres": "    private int duree;\n    private String genre;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Film.java",
+     "code": "private int duree;\nprivate String genre;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 1. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape01Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape01Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\n\n/** Tests de l'étape 01. NE PAS MODIFIER. */\n@DisplayName(\"Étape 01 · Les attributs duree et genre\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape01Test {\n\n    static final String OU = \"Film.java, TODO étape 1\";\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Film a un attribut private int duree\")\n    void duree() {\n        attribut(Film.class, \"duree\", int.class, OU);\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Film a un attribut private String genre\")\n    void genre() {\n        attribut(Film.class, \"genre\", String.class, OU);\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Film a un attribut private int duree",
+    "Film a un attribut private String genre"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e02",
+   "num": 2,
+   "titre": "Le constructeur",
+   "minutes": 3,
+   "palier": "p1",
+   "ou": "`metier/Film.java`, au commentaire `TODO étape 2`",
+   "modele": "la ligne `this.titre = titre;`, juste au-dessus du TODO.",
+   "sujet": "Pour créer un film, on utilise un constructeur qui reçoit le titre, la durée et le genre.",
+   "clair": "Le constructeur existe déjà et reçoit déjà les trois valeurs entre ses parenthèses, mais il ne range que le titre. Range aussi la durée et le genre : deux lignes de la même forme.",
+   "indice": "À gauche du `=`, `this.duree` : l'attribut de l'objet. À droite, `duree` : la valeur reçue entre les parenthèses. Doc : section 3, exemple 2.",
+   "aide": "this.____ = ____;\nthis.____ = ____;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Film.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Film.java",
+     "avant": "        // TODO étape 2 : range duree et genre dans les attributs, comme la ligne au-dessus\n",
+     "apres": "        this.duree = duree;\n        this.genre = genre;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Film.java",
+     "code": "this.duree = duree;\nthis.genre = genre;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 2. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape02Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape02Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\n\n/** Tests de l'étape 02. NE PAS MODIFIER. */\n@DisplayName(\"Étape 02 · Le constructeur\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape02Test {\n\n    static final String OU = \"Film.java, TODO étape 2\";\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Le constructeur range la durée dans l'attribut duree\")\n    void duree() {\n        Film f = new Film(\"Le Roi lion\", 88, \"animation\");\n        assertEquals(88, valeur(f, \"duree\", OU),\n                OU + \" : écris this.duree = duree; (comme this.titre = titre; juste au-dessus)\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Le constructeur range le genre dans l'attribut genre\")\n    void genre() {\n        Film f = new Film(\"Le Roi lion\", 88, \"animation\");\n        assertEquals(\"animation\", valeur(f, \"genre\", OU), OU + \" : range aussi le genre, de la même façon\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Le constructeur range la durée dans l'attribut duree",
+    "Le constructeur range le genre dans l'attribut genre"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e03",
+   "num": 3,
+   "titre": "Les getters",
+   "minutes": 3,
+   "palier": "p1",
+   "ou": "`metier/Film.java` (2 endroits), au commentaire `TODO étape 3`",
+   "modele": "la méthode `getTitre()`, juste au-dessus.",
+   "sujet": "On doit pouvoir obtenir la durée et le genre d'un film.",
+   "clair": "« Obtenir » veut dire : un getter. Les méthodes `getDuree()` et `getGenre()` sont déjà écrites, mais elles renvoient une fausse valeur (`0` et `null`) pour que tout compile. Remplace chaque fausse valeur par le bon attribut.",
+   "indice": "`getTitre()` fait `return titre;`. Doc : section 8.",
+   "aide": "return ____;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Film.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Film.java",
+     "avant": "        // TODO étape 3 : renvoie la durée, comme getTitre renvoie le titre (remplace le 0)\n        return 0;\n",
+     "apres": "        return duree;\n"
+    },
+    {
+     "nom": "metier/Film.java",
+     "avant": "        // TODO étape 3 : renvoie le genre (remplace le null)\n        return null;\n",
+     "apres": "        return genre;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Film.java",
+     "code": "return duree;"
+    },
+    {
+     "nom": "metier/Film.java",
+     "code": "return genre;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 3. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape03Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape03Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\n\n/** Tests de l'étape 03. NE PAS MODIFIER. */\n@DisplayName(\"Étape 03 · Les getters\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape03Test {\n\n    static final String OU = \"Film.java, TODO étape 3\";\n\n    @Test\n    @Order(1)\n    @DisplayName(\"getDuree() renvoie la durée\")\n    void getDuree() {\n        assertEquals(112, new Film(\"Intouchables\", 112, \"comédie\").getDuree(),\n                OU + \" : getDuree doit renvoyer l'attribut duree, comme getTitre renvoie titre\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"getGenre() renvoie le genre\")\n    void getGenre() {\n        assertEquals(\"comédie\", new Film(\"Intouchables\", 112, \"comédie\").getGenre(),\n                OU + \" : getGenre doit renvoyer l'attribut genre\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "getDuree() renvoie la durée",
+    "getGenre() renvoie le genre"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e04",
+   "num": 4,
+   "titre": "toString",
+   "minutes": 5,
+   "palier": "p1",
+   "ou": "`metier/Film.java`, au commentaire `TODO étape 4`",
+   "modele": "la première ligne du `toString` de `service/ListeDAttente.java` : du texte entre guillemets, une valeur, du texte, collés avec `+`.",
+   "sujet": "Un film dispose d'une méthode `toString` qui retourne une String contenant ses informations : `Le Roi lion - 88 min - animation`",
+   "clair": "`toString` est déjà là et renvoie seulement le titre. Fais-lui renvoyer le titre, la durée et le genre, séparés par ` - ` et ` min - `. Une seule ligne à changer.",
+   "indice": "Le texte fixe va entre guillemets, les attributs sans guillemets, et `+` colle les morceaux. Attention aux espaces autour des tirets. Doc : section 2 (renvoyer, ce n'est pas afficher).",
+   "aide": "return titre + \"____\" + duree + \"____\" + genre;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Film.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Film.java",
+     "avant": "        // TODO étape 4 : renvoie le texte du film, par exemple \"Le Roi lion - 88 min - animation\"\n        //   (remplace le return titre)\n        return titre;\n",
+     "apres": "        return titre + \" - \" + duree + \" min - \" + genre;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Film.java",
+     "code": "return titre + \" - \" + duree + \" min - \" + genre;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 4. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape04Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape04Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\n\n/** Tests de l'étape 04. NE PAS MODIFIER. */\n@DisplayName(\"Étape 04 · toString\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape04Test {\n\n    static final String OU = \"Film.java, TODO étape 4\";\n\n    @Test\n    @Order(1)\n    @DisplayName(\"toString renvoie \\\"Le Roi lion - 88 min - animation\\\"\")\n    void texte() {\n        assertEquals(\"Le Roi lion - 88 min - animation\", new Film(\"Le Roi lion\", 88, \"animation\").toString(),\n                OU + \" : assemble titre, \\\" - \\\", duree, \\\" min - \\\" et genre avec des +\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"toString renvoie le texte sans rien afficher\")\n    void nAffichePas() {\n        String affiche = capturer(() -> new Film(\"Le Roi lion\", 88, \"animation\").toString());\n        assertTrue(affiche.isEmpty(), OU + \" : toString doit RENVOYER le texte avec return, pas l'afficher avec println\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "toString renvoie \"Le Roi lion - 88 min - animation\"",
+    "toString renvoie le texte sans rien afficher"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e05",
+   "num": 5,
+   "titre": "Le troisième film dans App",
+   "minutes": 3,
+   "palier": "p1",
+   "ou": "`App.java` (2 endroits), au commentaire `TODO étape 5`",
+   "modele": "les lignes `Film roiLion = new Film(...);` et `System.out.println(roiLion);`, juste au-dessus de chaque TODO.",
+   "sujet": "Dans `App`, créez le film « Le Voyage de Chihiro » (125 minutes, animation), puis affichez-le.",
+   "clair": "Deux lignes à écrire, chacune copiée sur celle du dessus : une qui crée l'objet `chihiro`, une qui l'affiche. `println` appelle tout seul le `toString` de l'étape 4.",
+   "indice": "`Film chihiro = new Film(...);` : le type, le nom de la variable, `new`, puis les trois valeurs dans l'ordre du constructeur. Doc : sections 2 et 5.",
+   "aide": "Film ____ = new Film(\"____\", ____, \"____\");\nSystem.out.println(____);",
+   "pour_verifier": "Appuie sur « Lancer App » (sous l'éditeur). Les trois premières lignes affichées sont tes trois films.",
+   "fichiers_etape": [
+    "App.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "App.java",
+     "avant": "        // TODO étape 5 : crée la variable chihiro : le film \"Le Voyage de Chihiro\", 125 minutes, genre \"animation\"\n        //   (modèle : les deux lignes au-dessus)\n",
+     "apres": "        Film chihiro = new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n"
+    },
+    {
+     "nom": "App.java",
+     "avant": "        // TODO étape 5 : affiche chihiro (modèle : les deux lignes au-dessus)\n",
+     "apres": "        System.out.println(chihiro);\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "App.java",
+     "code": "Film chihiro = new Film(\"Le Voyage de Chihiro\", 125, \"animation\");"
+    },
+    {
+     "nom": "App.java",
+     "code": "System.out.println(chihiro);"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 5. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape05Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape05Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\n/** Tests de l'étape 05. NE PAS MODIFIER. */\n@DisplayName(\"Étape 05 · Le troisième film dans App\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape05Test {\n\n    static final String OU = \"App.java, TODO étape 5\";\n\n    @Test\n    @Order(1)\n    @DisplayName(\"App affiche les trois films\")\n    void troisFilms() {\n        appAffiche(OU + \" : crée chihiro avec new Film(...), puis affiche-le avec System.out.println(chihiro);\",\n                \"Le Roi lion - 88 min - animation\", \"Intouchables - 112 min - comédie\",\n                \"Le Voyage de Chihiro - 125 min - animation\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "App affiche les trois films"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e06",
+   "num": 6,
+   "titre": "La liste de films",
+   "minutes": 4,
+   "palier": "p2",
+   "ou": "`service/Programme.java` (2 endroits), au commentaire `TODO étape 6`",
+   "modele": "dans `ListeDAttente.java`, l'attribut `prenoms` et la ligne du constructeur.",
+   "sujet": "Le programme est composé d'une liste de films (`films`).",
+   "clair": "« Est composé d'une liste » veut dire : un attribut de type liste, créé vide dans le constructeur. Deux lignes : la déclaration en haut, la création dans le constructeur. Les `import` de `List` et `ArrayList` sont déjà là.",
+   "indice": "Copie les deux lignes du modèle en remplaçant `String` par `Film` et `prenoms` par `films`. Doc : section 10.",
+   "aide": "private List<____> films;\n\nfilms = new ____<>();",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Programme.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Programme.java",
+     "avant": "    // TODO étape 6 : déclare ici l'attribut films : une liste de Film, private\n    //   (modèle : l'attribut prenoms de ListeDAttente)\n",
+     "apres": "    private List<Film> films;\n"
+    },
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 6 : crée la liste vide (modèle : le constructeur de ListeDAttente)\n",
+     "apres": "        films = new ArrayList<>();\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Programme.java",
+     "code": "private List<Film> films;"
+    },
+    {
+     "nom": "service/Programme.java",
+     "code": "films = new ArrayList<>();"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 6. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape06Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape06Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport java.util.List;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\n/** Tests de l'étape 06. NE PAS MODIFIER. */\n@DisplayName(\"Étape 06 · La liste de films\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape06Test {\n\n    static final String OU = \"Programme.java, TODO étape 6\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Programme a un attribut private List films\")\n    void attributFilms() {\n        attribut(Programme.class, \"films\", List.class, OU);\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Juste après new Programme(), la liste existe et elle est vide\")\n    void listeCreee() {\n        Object films = valeur(new Programme(), \"films\", OU);\n        assertNotNull(films, OU + \" : la liste vaut null. Dans le constructeur, écris films = new ArrayList<>();\");\n        assertEquals(0, ((List<?>) films).size(), OU + \" : la liste d'un programme neuf doit être vide\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Programme a un attribut private List films",
+    "Juste après new Programme(), la liste existe et elle est vide"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e07",
+   "num": 7,
+   "titre": "Ajouter et compter",
+   "minutes": 3,
+   "palier": "p2",
+   "ou": "`service/Programme.java` (2 endroits), au commentaire `TODO étape 7`",
+   "modele": "`ajouterPrenom` et `nombreDePrenoms`.",
+   "sujet": "On peut ajouter un film au programme, et obtenir le nombre de films.",
+   "clair": "Les méthodes `ajouterFilm` et `nombreDeFilms` sont déjà là. Une ligne dans chacune.",
+   "indice": "`add` range un élément dans la liste, `size()` compte les éléments.",
+   "aide": "films.____(film);\n\nreturn films.____();",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Programme.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 7 : range le film dans la liste (modèle : ajouterPrenom)\n",
+     "apres": "        films.add(film);\n"
+    },
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 7 : renvoie le nombre de films (modèle : nombreDePrenoms), à la place du 0\n        return 0;\n",
+     "apres": "        return films.size();\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Programme.java",
+     "code": "films.add(film);"
+    },
+    {
+     "nom": "service/Programme.java",
+     "code": "return films.size();"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 7. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape07Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape07Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\n/** Tests de l'étape 07. NE PAS MODIFIER. */\n@DisplayName(\"Étape 07 · Ajouter et compter\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape07Test {\n\n    static final String OU = \"Programme.java, TODO étape 7\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Un programme neuf contient 0 film\")\n    void neuf() {\n        assertEquals(0, new Programme().nombreDeFilms(), OU);\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Après deux ajouts, nombreDeFilms() renvoie 2\")\n    void deuxAjouts() {\n        Programme p = new Programme();\n        p.ajouterFilm(roiLion());\n        p.ajouterFilm(intouchables());\n        assertEquals(2, p.nombreDeFilms(),\n                OU + \" : ajouterFilm doit faire films.add(film) et nombreDeFilms doit renvoyer films.size()\");\n    }\n\n    @Test\n    @Order(3)\n    @DisplayName(\"Deux programmes ont chacun leur liste\")\n    void deuxProgrammes() {\n        Programme a = new Programme();\n        Programme b = new Programme();\n        a.ajouterFilm(roiLion());\n        assertEquals(0, b.nombreDeFilms(), OU + \" : l'autre programme doit rester vide (films serait-il static ?)\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Un programme neuf contient 0 film",
+    "Après deux ajouts, nombreDeFilms() renvoie 2",
+    "Deux programmes ont chacun leur liste"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e08",
+   "num": 8,
+   "titre": "Ce film-là est-il au programme ?",
+   "minutes": 2,
+   "palier": "p2",
+   "ou": "`service/Programme.java`, au commentaire `TODO étape 8`",
+   "modele": "`contientPrenom`.",
+   "sujet": "On peut savoir si un film est au programme.",
+   "clair": "`contientFilm` reçoit un objet `Film` et répond `true` ou `false`. Une ligne.",
+   "indice": "`contains` répond à la question « cet objet-là est-il dans la liste ? ».",
+   "aide": "return films.____(film);",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Programme.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 8 : renvoie vrai si ce film-là est dans la liste (modèle : contientPrenom)\n        return false;\n",
+     "apres": "        return films.contains(film);\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Programme.java",
+     "code": "return films.contains(film);"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 8. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape08Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape08Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\n/** Tests de l'étape 08. NE PAS MODIFIER. */\n@DisplayName(\"Étape 08 · Ce film-là est-il au programme ?\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape08Test {\n\n    static final String OU = \"Programme.java, TODO étape 8\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un programme : Le Roi lion, Intouchables, Chihiro, puis Le Roi lion une deuxième fois (le même objet). */\n    static Object[] programmeDeTest() {\n        Film roiLion = roiLion();\n        Film intouchables = intouchables();\n        Film chihiro = chihiro();\n        Programme p = new Programme();\n        p.ajouterFilm(roiLion);\n        p.ajouterFilm(intouchables);\n        p.ajouterFilm(chihiro);\n        p.ajouterFilm(roiLion);\n        return new Object[] {p, roiLion, intouchables, chihiro};\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"contientFilm renvoie true pour un film ajouté\")\n    void present() {\n        Object[] t = programmeDeTest();\n        assertTrue(((Programme) t[0]).contientFilm((Film) t[3]), OU + \" : renvoie films.contains(film)\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"contientFilm renvoie false pour un film jamais ajouté\")\n    void absent() {\n        assertFalse(((Programme) programmeDeTest()[0]).contientFilm(new Film(\"Dune\", 155, \"science-fiction\")), OU);\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "contientFilm renvoie true pour un film ajouté",
+    "contientFilm renvoie false pour un film jamais ajouté"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e09",
+   "num": 9,
+   "titre": "Chercher un film par son titre",
+   "minutes": 6,
+   "palier": "p2",
+   "ou": "`service/Programme.java`, au commentaire `TODO étape 9`",
+   "modele": "`contientPrenomCommencantPar`.",
+   "sujet": "On peut savoir si un film portant un titre donné est au programme.",
+   "clair": "Cette fois on reçoit un **titre** (un texte), pas un objet `Film` : `contains` ne suffit plus. Il faut regarder les films un par un et comparer leur titre. Les lignes sont déjà écrites, en commentaire : **décommente-les** (sélectionne-les, puis `Ctrl+:` sur un clavier français, ou `Ctrl+/`), puis remplace les deux `____`. Laisse `return false;` en dessous de la boucle : on ne peut dire « non » qu'après avoir tout regardé.",
+   "indice": "Premier trou : la liste qu'on parcourt. Deuxième trou : « le titre de ce film est égal au titre reçu ». Deux textes se comparent avec `equals`, jamais avec `==`. Doc : section 11.",
+   "aide": "for (Film film : films) {\n    if (film.____().equals(____)) {\n        return true;\n    }\n}\nreturn false;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Programme.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 9 : décommente les 5 lignes ci-dessous et remplace les ____\n        //   (modèle : contientPrenomCommencantPar)\n        // for (Film film : ____) {\n        //     if (____) {\n        //         return true;\n        //     }\n        // }\n        return false;\n",
+     "apres": "        for (Film film : films) {\n            if (film.getTitre().equals(titre)) {\n                return true;\n            }\n        }\n        return false;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Programme.java",
+     "code": "for (Film film : films) {\n    if (film.getTitre().equals(titre)) {\n        return true;\n    }\n}\nreturn false;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 9. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape09Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape09Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\n/** Tests de l'étape 09. NE PAS MODIFIER. */\n@DisplayName(\"Étape 09 · Chercher un film par son titre\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape09Test {\n\n    static final String OU = \"Programme.java, TODO étape 9\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un programme : Le Roi lion, Intouchables, Chihiro, puis Le Roi lion une deuxième fois (le même objet). */\n    static Object[] programmeDeTest() {\n        Film roiLion = roiLion();\n        Film intouchables = intouchables();\n        Film chihiro = chihiro();\n        Programme p = new Programme();\n        p.ajouterFilm(roiLion);\n        p.ajouterFilm(intouchables);\n        p.ajouterFilm(chihiro);\n        p.ajouterFilm(roiLion);\n        return new Object[] {p, roiLion, intouchables, chihiro};\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"contientTitre renvoie true quand un film porte ce titre\")\n    void present() {\n        assertTrue(((Programme) programmeDeTest()[0]).contientTitre(new String(\"Intouchables\")),\n                OU + \" : 1er trou = films ; 2e trou = film.getTitre().equals(titre). Compare avec equals, pas ==\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"contientTitre regarde tous les films, pas seulement le premier\")\n    void tous() {\n        assertTrue(((Programme) programmeDeTest()[0]).contientTitre(\"Le Voyage de Chihiro\"),\n                OU + \" : Chihiro est le 3e film ; le return false doit rester APRÈS la boucle\");\n    }\n\n    @Test\n    @Order(3)\n    @DisplayName(\"contientTitre renvoie false quand aucun film ne porte ce titre\")\n    void absent() {\n        assertFalse(((Programme) programmeDeTest()[0]).contientTitre(\"Dune\"), OU);\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "contientTitre renvoie true quand un film porte ce titre",
+    "contientTitre regarde tous les films, pas seulement le premier",
+    "contientTitre renvoie false quand aucun film ne porte ce titre"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e10",
+   "num": 10,
+   "titre": "Retirer un film par son titre",
+   "minutes": 6,
+   "palier": "p2",
+   "ou": "`service/Programme.java`, au commentaire `TODO étape 10`",
+   "modele": "`retirerPrenomCommencantPar`.",
+   "sujet": "On peut retirer un film du programme à partir de son titre (attention, on ne retire qu'un film à la fois). La méthode retourne le film retiré, ou `null` si aucun film ne porte ce titre.",
+   "clair": "La même recherche qu'à l'étape 9, mais avec un numéro de case `i`, parce que `remove(i)` a besoin du numéro. Et dès qu'on a retiré un film, on s'arrête (`return`) : c'est ce qui garantit qu'on n'en retire qu'un. Décommente, puis remplace les trois `____`.",
+   "indice": "Trou 1 : combien de films ? Trou 2 : le titre du film de la case `i` est égal à `titre`. Trou 3 : retire la case `i` ; `remove(i)` renvoie le film qu'elle contenait. Doc : section 10.",
+   "aide": "for (int i = 0; i < films.____(); i++) {\n    if (films.get(i).____().equals(titre)) {\n        return films.____(i);\n    }\n}\nreturn null;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Programme.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 10 : décommente les 5 lignes ci-dessous et remplace les ____\n        //   (modèle : retirerPrenomCommencantPar)\n        // for (int i = 0; i < ____; i++) {\n        //     if (____) {\n        //         return ____;\n        //     }\n        // }\n        return null;\n",
+     "apres": "        for (int i = 0; i < films.size(); i++) {\n            if (films.get(i).getTitre().equals(titre)) {\n                return films.remove(i);\n            }\n        }\n        return null;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Programme.java",
+     "code": "for (int i = 0; i < films.size(); i++) {\n    if (films.get(i).getTitre().equals(titre)) {\n        return films.remove(i);\n    }\n}\nreturn null;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 10. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape10Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape10Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\n/** Tests de l'étape 10. NE PAS MODIFIER. */\n@DisplayName(\"Étape 10 · Retirer un film par son titre\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape10Test {\n\n    static final String OU = \"Programme.java, TODO étape 10\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un programme : Le Roi lion, Intouchables, Chihiro, puis Le Roi lion une deuxième fois (le même objet). */\n    static Object[] programmeDeTest() {\n        Film roiLion = roiLion();\n        Film intouchables = intouchables();\n        Film chihiro = chihiro();\n        Programme p = new Programme();\n        p.ajouterFilm(roiLion);\n        p.ajouterFilm(intouchables);\n        p.ajouterFilm(chihiro);\n        p.ajouterFilm(roiLion);\n        return new Object[] {p, roiLion, intouchables, chihiro};\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"retirerFilmParTitre renvoie le film retiré\")\n    void renvoie() {\n        Object[] t = programmeDeTest();\n        assertSame(t[2], ((Programme) t[0]).retirerFilmParTitre(\"Intouchables\"),\n                OU + \" : les trous sont films.size(), films.get(i).getTitre().equals(titre), et films.remove(i)\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Un seul film est retiré, même s'il est deux fois au programme\")\n    void unSeul() {\n        Object[] t = programmeDeTest();\n        Programme p = (Programme) t[0];\n        p.retirerFilmParTitre(\"Le Roi lion\");\n        assertEquals(3, p.nombreDeFilms(), OU + \" : il y avait 4 films, il doit en rester 3\");\n        assertTrue(p.contientFilm((Film) t[1]), OU + \" : il doit rester un exemplaire du Roi lion\");\n    }\n\n    @Test\n    @Order(3)\n    @DisplayName(\"Titre absent : rien n'est retiré, et la méthode renvoie null\")\n    void absent() {\n        Programme p = (Programme) programmeDeTest()[0];\n        assertNull(p.retirerFilmParTitre(\"Dune\"), OU);\n        assertEquals(4, p.nombreDeFilms(), OU + \" : aucun film ne doit être retiré\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "retirerFilmParTitre renvoie le film retiré",
+    "Un seul film est retiré, même s'il est deux fois au programme",
+    "Titre absent : rien n'est retiré, et la méthode renvoie null"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e11",
+   "num": 11,
+   "titre": "Les films d'un genre",
+   "minutes": 6,
+   "palier": "p2",
+   "ou": "`service/Programme.java`, au commentaire `TODO étape 11`",
+   "modele": "`prenomsCommencantPar`.",
+   "sujet": "On peut obtenir la collection des films du programme qui correspondent à un genre donné.",
+   "clair": "On fabrique une **nouvelle** liste, `resultat`, et on y range les films du bon genre. Le programme lui-même ne change pas. Décommente les 7 lignes, remplace les deux `____`, puis supprime le `return new ArrayList<>();` du bas : Java refuse une ligne placée après un `return` (« Unreachable code »).",
+   "indice": "Trou 1 : le genre de ce film est égal à `genre`. Trou 2 : ajoute `film` dans `resultat`.",
+   "aide": "List<Film> resultat = new ArrayList<>();\nfor (Film film : films) {\n    if (film.____().equals(genre)) {\n        resultat.____(film);\n    }\n}\nreturn resultat;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Programme.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 11 : décommente les 7 lignes ci-dessous, remplace les ____, et supprime le dernier return\n        //   (modèle : prenomsCommencantPar)\n        // List<Film> resultat = new ArrayList<>();\n        // for (Film film : films) {\n        //     if (____) {\n        //         ____;\n        //     }\n        // }\n        // return resultat;\n        return new ArrayList<>();\n",
+     "apres": "        List<Film> resultat = new ArrayList<>();\n        for (Film film : films) {\n            if (film.getGenre().equals(genre)) {\n                resultat.add(film);\n            }\n        }\n        return resultat;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Programme.java",
+     "code": "List<Film> resultat = new ArrayList<>();\nfor (Film film : films) {\n    if (film.getGenre().equals(genre)) {\n        resultat.add(film);\n    }\n}\nreturn resultat;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 11. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape11Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape11Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport java.util.List;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\n/** Tests de l'étape 11. NE PAS MODIFIER. */\n@DisplayName(\"Étape 11 · Les films d'un genre\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape11Test {\n\n    static final String OU = \"Programme.java, TODO étape 11\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un programme : Le Roi lion, Intouchables, Chihiro, puis Le Roi lion une deuxième fois (le même objet). */\n    static Object[] programmeDeTest() {\n        Film roiLion = roiLion();\n        Film intouchables = intouchables();\n        Film chihiro = chihiro();\n        Programme p = new Programme();\n        p.ajouterFilm(roiLion);\n        p.ajouterFilm(intouchables);\n        p.ajouterFilm(chihiro);\n        p.ajouterFilm(roiLion);\n        return new Object[] {p, roiLion, intouchables, chihiro};\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"filmsDeGenre(\\\"animation\\\") renvoie les bons films, dans l'ordre\")\n    void animation() {\n        Object[] t = programmeDeTest();\n        List<Film> r = ((Programme) t[0]).filmsDeGenre(\"animation\");\n        assertNotNull(r, OU + \" : la méthode renvoie null\");\n        assertEquals(List.of(t[1], t[3], t[1]), r,\n                OU + \" : 1er trou = film.getGenre().equals(genre) ; 2e trou = resultat.add(film)\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Aucun film de ce genre : une liste vide, pas null\")\n    void vide() {\n        List<Film> r = ((Programme) programmeDeTest()[0]).filmsDeGenre(\"western\");\n        assertNotNull(r, OU + \" : renvoie une liste vide, pas null\");\n        assertEquals(0, r.size(), OU);\n    }\n\n    @Test\n    @Order(3)\n    @DisplayName(\"Le programme ne change pas\")\n    void inchange() {\n        Programme p = (Programme) programmeDeTest()[0];\n        p.filmsDeGenre(\"animation\");\n        assertEquals(4, p.nombreDeFilms(), OU + \" : on ajoute dans resultat, on ne retire rien de films\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "filmsDeGenre(\"animation\") renvoie les bons films, dans l'ordre",
+    "Aucun film de ce genre : une liste vide, pas null",
+    "Le programme ne change pas"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e12",
+   "num": 12,
+   "titre": "La durée totale",
+   "minutes": 7,
+   "palier": "p2",
+   "ou": "`service/Programme.java`, au commentaire `TODO étape 12`",
+   "modele": "`nombreTotalDeLettres`.",
+   "sujet": "On peut obtenir la durée totale du programme, en minutes.",
+   "clair": "Additionner : un `total` qui part de 0 et grossit à chaque film. La première et la dernière ligne sont données en commentaire : décommente-les, supprime le `return 0;`, et écris **toi-même** la boucle entre les deux. C'est la première fois que tu l'écris sans trous, mais tu l'as déjà vue aux étapes 9 et 11.",
+   "indice": "La boucle de l'étape 9 : `for (Film film : films) { ... }`. Dedans, une seule ligne : `total = total + ...`, avec la durée du film.",
+   "aide": "int total = 0;\nfor (Film film : films) {\n    total = total + film.____();\n}\nreturn total;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Programme.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 12 : décommente les 2 lignes ci-dessous, et écris entre elles la boucle qui additionne\n        //   la durée de chaque film (modèle : nombreTotalDeLettres). Supprime le return 0.\n        // int total = 0;\n        // return total;\n        return 0;\n",
+     "apres": "        int total = 0;\n        for (Film film : films) {\n            total = total + film.getDuree();\n        }\n        return total;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Programme.java",
+     "code": "int total = 0;\nfor (Film film : films) {\n    total = total + film.getDuree();\n}\nreturn total;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 12. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape12Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape12Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\n/** Tests de l'étape 12. NE PAS MODIFIER. */\n@DisplayName(\"Étape 12 · La durée totale\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape12Test {\n\n    static final String OU = \"Programme.java, TODO étape 12\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un programme : Le Roi lion, Intouchables, Chihiro, puis Le Roi lion une deuxième fois (le même objet). */\n    static Object[] programmeDeTest() {\n        Film roiLion = roiLion();\n        Film intouchables = intouchables();\n        Film chihiro = chihiro();\n        Programme p = new Programme();\n        p.ajouterFilm(roiLion);\n        p.ajouterFilm(intouchables);\n        p.ajouterFilm(chihiro);\n        p.ajouterFilm(roiLion);\n        return new Object[] {p, roiLion, intouchables, chihiro};\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"dureeTotale() additionne les durées\")\n    void total() {\n        assertEquals(88 + 112 + 125 + 88, ((Programme) programmeDeTest()[0]).dureeTotale(),\n                OU + \" : entre les deux lignes, une boucle sur films avec total = total + film.getDuree();\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Un programme vide dure 0 minute\")\n    void vide() {\n        assertEquals(0, new Programme().dureeTotale(), OU);\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "dureeTotale() additionne les durées",
+    "Un programme vide dure 0 minute"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e13",
+   "num": 13,
+   "titre": "Le texte du programme",
+   "minutes": 7,
+   "palier": "p2",
+   "ou": "`service/Programme.java`, au commentaire `TODO étape 13`",
+   "modele": "le `toString` de `ListeDAttente`.",
+   "sujet": "Le programme dispose d'une méthode `toString` qui retourne une String contenant le nombre de films, puis un film par ligne :\n\n```text\nProgramme : 2 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\n```",
+   "clair": "Décommente les 2 lignes, remplace le `____`, supprime le `return \"\";`, et écris la boucle entre les deux. Pour passer à la ligne dans un texte, on écrit `\"\\n\"`.",
+   "indice": "Le trou : le nombre de films (étape 7). La boucle a la même forme qu'à l'étape 12, mais c'est `texte` qui grossit au lieu de `total`. `texte + film` appelle tout seul le `toString` du film (étape 4).",
+   "aide": "String texte = \"Programme : \" + films.____() + \" films\";\nfor (Film film : films) {\n    texte = texte + \"\\n\" + ____;\n}\nreturn texte;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Programme.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Programme.java",
+     "avant": "        // TODO étape 13 : décommente les 2 lignes ci-dessous, remplace le ____, et écris entre elles la boucle\n        //   qui ajoute une ligne par film (modèle : le toString de ListeDAttente). Supprime le return \"\".\n        // String texte = \"Programme : \" + ____ + \" films\";\n        // return texte;\n        return \"\";\n",
+     "apres": "        String texte = \"Programme : \" + films.size() + \" films\";\n        for (Film film : films) {\n            texte = texte + \"\\n\" + film;\n        }\n        return texte;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Programme.java",
+     "code": "String texte = \"Programme : \" + films.size() + \" films\";\nfor (Film film : films) {\n    texte = texte + \"\\n\" + film;\n}\nreturn texte;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 13. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape13Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape13Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport java.util.List;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.service.Programme;\n\n/** Tests de l'étape 13. NE PAS MODIFIER. */\n@DisplayName(\"Étape 13 · Le texte du programme\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape13Test {\n\n    static final String OU = \"Programme.java, TODO étape 13\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un programme : Le Roi lion, Intouchables, Chihiro, puis Le Roi lion une deuxième fois (le même objet). */\n    static Object[] programmeDeTest() {\n        Film roiLion = roiLion();\n        Film intouchables = intouchables();\n        Film chihiro = chihiro();\n        Programme p = new Programme();\n        p.ajouterFilm(roiLion);\n        p.ajouterFilm(intouchables);\n        p.ajouterFilm(chihiro);\n        p.ajouterFilm(roiLion);\n        return new Object[] {p, roiLion, intouchables, chihiro};\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"toString d'un programme de 2 films\")\n    void deuxFilms() {\n        Programme p = new Programme();\n        p.ajouterFilm(roiLion());\n        p.ajouterFilm(intouchables());\n        assertEquals(List.of(\"Programme : 2 films\", \"Le Roi lion - 88 min - animation\", \"Intouchables - 112 min - comédie\"),\n                lignes(p.toString()),\n                OU + \" : le trou = films.size() ; puis une boucle avec texte = texte + \\\"\\\\n\\\" + film;\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"toString d'un programme vide\")\n    void vide() {\n        assertEquals(List.of(\"Programme : 0 films\"), lignes(new Programme().toString()), OU);\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "toString d'un programme de 2 films",
+    "toString d'un programme vide"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e14",
+   "num": 14,
+   "titre": "Le programme dans App",
+   "minutes": 3,
+   "palier": "p2",
+   "ou": "`App.java`, au commentaire `TODO étape 14`",
+   "modele": "les deux lignes `programme.ajouterFilm(...)` et `System.out.println(roiLion);`.",
+   "sujet": "Dans `App`, ajoutez « Le Voyage de Chihiro » au programme, puis affichez le programme.",
+   "clair": "Deux lignes. On affiche un programme exactement comme un film : `println` appelle son `toString` (étape 13).",
+   "indice": "Le film s'appelle `chihiro` (étape 5), le programme s'appelle `programme`.",
+   "aide": "programme.____(chihiro);\nSystem.out.println(____);",
+   "pour_verifier": "Appuie sur « Lancer App » : tu dois voir `Programme : 3 films`, les trois films, puis `Durée totale : 325 min`.",
+   "fichiers_etape": [
+    "App.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "App.java",
+     "avant": "        // TODO étape 14 : ajoute chihiro au programme (modèle : les deux lignes au-dessus),\n        //   puis affiche le programme (comme on affiche un film)\n",
+     "apres": "        programme.ajouterFilm(chihiro);\n        System.out.println(programme);\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "App.java",
+     "code": "programme.ajouterFilm(chihiro);\nSystem.out.println(programme);"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 14. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape14Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape14Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\n/** Tests de l'étape 14. NE PAS MODIFIER. */\n@DisplayName(\"Étape 14 · Le programme dans App\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape14Test {\n\n    static final String OU = \"App.java, TODO étape 14\";\n\n    @Test\n    @Order(1)\n    @DisplayName(\"App affiche le programme de 3 films\")\n    void programme() {\n        appAffiche(OU + \" : programme.ajouterFilm(chihiro); puis System.out.println(programme);\",\n                \"Programme : 3 films\", \"Le Roi lion - 88 min - animation\", \"Intouchables - 112 min - comédie\",\n                \"Le Voyage de Chihiro - 125 min - animation\", \"Durée totale : 325 min\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "App affiche le programme de 3 films"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e15",
+   "num": 15,
+   "titre": "Une séance a un film",
+   "minutes": 4,
+   "palier": "p3",
+   "ou": "`metier/Seance.java` (2 endroits), au commentaire `TODO étape 15`",
+   "modele": "l'attribut `places` et la ligne `this.places = places;`, juste au-dessus des TODO.",
+   "sujet": "Une `Seance` a un film (`film`) et un nombre de places libres (`places`).",
+   "clair": "Les places sont déjà faites. Fais pareil pour le film : son type est `Film`, ta classe de la partie 1. Un attribut peut avoir pour type une de tes classes, exactement comme `String`. Pas besoin d'`import` : `Film` et `Seance` sont dans le même package, `metier`.",
+   "indice": "Même forme qu'aux étapes 1 et 2 : seul le type change. Doc : section 11 (l'objet rangé dans la séance est le film lui-même, pas une copie).",
+   "aide": "private ____ film;\n\nthis.____ = ____;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Seance.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Seance.java",
+     "avant": "    // TODO étape 15 : déclare l'attribut film, de type Film (une de tes classes !), private\n",
+     "apres": "    private Film film;\n"
+    },
+    {
+     "nom": "metier/Seance.java",
+     "avant": "        // TODO étape 15 : range le film dans l'attribut, comme la ligne au-dessus\n",
+     "apres": "        this.film = film;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Seance.java",
+     "code": "private Film film;"
+    },
+    {
+     "nom": "metier/Seance.java",
+     "code": "this.film = film;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 15. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape15Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape15Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\n\n/** Tests de l'étape 15. NE PAS MODIFIER. */\n@DisplayName(\"Étape 15 · Une séance a un film\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape15Test {\n\n    static final String OU = \"Seance.java, TODO étape 15\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Seance a un attribut private Film film\")\n    void attributFilm() {\n        attribut(Seance.class, \"film\", Film.class, OU);\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Le constructeur range le film dans l'attribut\")\n    void constructeur() {\n        Film f = roiLion();\n        assertSame(f, valeur(new Seance(f, 50), \"film\", OU), OU + \" : écris this.film = film; comme this.places = places;\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Seance a un attribut private Film film",
+    "Le constructeur range le film dans l'attribut"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e16",
+   "num": 16,
+   "titre": "getFilm",
+   "minutes": 2,
+   "palier": "p3",
+   "ou": "`metier/Seance.java`, au commentaire `TODO étape 16`",
+   "modele": "`getPlaces()`, juste au-dessus.",
+   "sujet": "On doit pouvoir obtenir le film d'une séance.",
+   "clair": "Un getter, comme à l'étape 3. Ensuite on pourra enchaîner : `seance.getFilm().getTitre()` donne le titre du film de la séance.",
+   "indice": "`getPlaces()` fait `return places;`. Doc : section 8.",
+   "aide": "return ____;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Seance.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Seance.java",
+     "avant": "        // TODO étape 16 : renvoie le film, comme getPlaces renvoie les places (remplace le null)\n        return null;\n",
+     "apres": "        return film;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Seance.java",
+     "code": "return film;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 16. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape16Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape16Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\n\n/** Tests de l'étape 16. NE PAS MODIFIER. */\n@DisplayName(\"Étape 16 · getFilm\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape16Test {\n\n    static final String OU = \"Seance.java, TODO étape 16\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"getFilm() renvoie le film de la séance\")\n    void getFilm() {\n        Film f = roiLion();\n        assertSame(f, new Seance(f, 50).getFilm(), OU + \" : renvoie l'attribut film, comme getPlaces renvoie places\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"On peut enchaîner : seance.getFilm().getTitre()\")\n    void chaine() {\n        Film f = new Seance(roiLion(), 50).getFilm();\n        assertNotNull(f, OU + \" : getFilm renvoie null. Remplace return null; par return film;\");\n        assertEquals(\"Le Roi lion\", f.getTitre(), OU);\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "getFilm() renvoie le film de la séance",
+    "On peut enchaîner : seance.getFilm().getTitre()"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e17",
+   "num": 17,
+   "titre": "Réserver des places",
+   "minutes": 5,
+   "palier": "p3",
+   "ou": "`metier/Seance.java`, au commentaire `TODO étape 17`",
+   "modele": "dans `ListeDAttente.java`, `contientPrenomCommencantPar` : un `if` qui renvoie `true`, et `return false;` après.",
+   "sujet": "Une séance permet de réserver un nombre de places. La réservation n'a lieu que s'il reste assez de places ; la méthode retourne `true` si la réservation a eu lieu, `false` sinon.",
+   "clair": "S'il reste au moins `nombre` places : on enlève `nombre` aux places, et on renvoie `true`. Sinon on ne touche à rien, et on renvoie `false` (cette ligne est déjà là, en bas). Décommente les 4 lignes et remplace les deux `____`.",
+   "indice": "Trou 1 : ce qu'on compare aux places. Trou 2 : les places moins le nombre réservé. `>=` veut dire « supérieur ou égal » : s'il reste 4 places, on peut en réserver 4.",
+   "aide": "if (places >= nombre) {\n    places = places - ____;\n    return true;\n}\nreturn false;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Seance.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Seance.java",
+     "avant": "        // TODO étape 17 : décommente les 4 lignes ci-dessous et remplace les ____\n        // if (places >= ____) {\n        //     places = ____;\n        //     return true;\n        // }\n        return false;\n",
+     "apres": "        if (places >= nombre) {\n            places = places - nombre;\n            return true;\n        }\n        return false;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Seance.java",
+     "code": "if (places >= nombre) {\n    places = places - nombre;\n    return true;\n}\nreturn false;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 17. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape17Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape17Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\n\n/** Tests de l'étape 17. NE PAS MODIFIER. */\n@DisplayName(\"Étape 17 · Réserver des places\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape17Test {\n\n    static final String OU = \"Seance.java, TODO étape 17\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Assez de places : reserver renvoie true et enlève les places\")\n    void assez() {\n        Seance s = new Seance(intouchables(), 4);\n        assertTrue(s.reserver(3), OU + \" : 1er trou = nombre ; 2e trou = places - nombre\");\n        assertEquals(1, s.getPlaces(), OU + \" : il restait 4 places, on en a réservé 3\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Exactement le nombre de places restantes : la réservation passe\")\n    void juste() {\n        Seance s = new Seance(intouchables(), 4);\n        assertTrue(s.reserver(4), OU + \" : la condition est places >= nombre (avec le =)\");\n        assertEquals(0, s.getPlaces(), OU);\n    }\n\n    @Test\n    @Order(3)\n    @DisplayName(\"Pas assez de places : reserver renvoie false et ne change rien\")\n    void pasAssez() {\n        Seance s = new Seance(intouchables(), 4);\n        assertFalse(s.reserver(5), OU);\n        assertEquals(4, s.getPlaces(), OU + \" : sans assez de places, rien ne doit changer\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Assez de places : reserver renvoie true et enlève les places",
+    "Exactement le nombre de places restantes : la réservation passe",
+    "Pas assez de places : reserver renvoie false et ne change rien"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e18",
+   "num": 18,
+   "titre": "La liste des séances",
+   "minutes": 3,
+   "palier": "p3",
+   "ou": "`metier/Cinema.java` (2 endroits), au commentaire `TODO étape 18`",
+   "modele": "ton `Programme` de l'étape 6.",
+   "sujet": "Le `Cinema` est composé d'une liste de séances (`seances`).",
+   "clair": "Exactement l'étape 6, dans `Cinema.java`, avec `Seance` à la place de `Film`.",
+   "indice": "Une déclaration en haut, une création dans le constructeur. Doc : section 10.",
+   "aide": "private List<____> seances;\n\nseances = new ____<>();",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Cinema.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Cinema.java",
+     "avant": "    // TODO étape 18 : déclare l'attribut seances : une liste de Seance, private (modèle : films dans Programme)\n",
+     "apres": "    private List<Seance> seances;\n"
+    },
+    {
+     "nom": "metier/Cinema.java",
+     "avant": "        // TODO étape 18 : crée la liste vide (modèle : le constructeur de Programme)\n",
+     "apres": "        seances = new ArrayList<>();\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Cinema.java",
+     "code": "private List<Seance> seances;"
+    },
+    {
+     "nom": "metier/Cinema.java",
+     "code": "seances = new ArrayList<>();"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 18. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape18Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape18Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport java.util.List;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\n\n/** Tests de l'étape 18. NE PAS MODIFIER. */\n@DisplayName(\"Étape 18 · La liste des séances\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape18Test {\n\n    static final String OU = \"Cinema.java, TODO étape 18\";\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Cinema a un attribut private List seances\")\n    void attributSeances() {\n        attribut(Cinema.class, \"seances\", List.class, OU);\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Juste après new Cinema(), la liste existe et elle est vide\")\n    void listeCreee() {\n        Object seances = valeur(new Cinema(), \"seances\", OU);\n        assertNotNull(seances, OU + \" : la liste vaut null. Dans le constructeur, écris seances = new ArrayList<>();\");\n        assertEquals(0, ((List<?>) seances).size(), OU);\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Cinema a un attribut private List seances",
+    "Juste après new Cinema(), la liste existe et elle est vide"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e19",
+   "num": 19,
+   "titre": "Ajouter et lire les séances",
+   "minutes": 3,
+   "palier": "p3",
+   "ou": "`metier/Cinema.java` (2 endroits), au commentaire `TODO étape 19`",
+   "modele": "`ajouterFilm` de ton `Programme` (étape 7), et `getPlaces()` de `Seance` pour le getter.",
+   "sujet": "On peut ajouter une séance au cinéma, et obtenir la liste de ses séances.",
+   "clair": "`ajouterSeance` : comme `ajouterFilm`. `getSeances` : un getter qui renvoie la liste entière. Le `Caissier` en aura besoin à l'étape 20 : il est dans une autre classe, il ne peut pas toucher l'attribut `private` du cinéma, alors il demande la liste par ce getter.",
+   "indice": "Doc : section 8, exemple 1 (`getCatalogue()` dans le TP04, c'est ce getter-là).",
+   "aide": "seances.____(seance);\n\nreturn ____;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "metier/Cinema.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Cinema.java",
+     "avant": "        // TODO étape 19 : range la séance dans la liste (modèle : ajouterFilm)\n",
+     "apres": "        seances.add(seance);\n"
+    },
+    {
+     "nom": "metier/Cinema.java",
+     "avant": "        // TODO étape 19 : renvoie la liste des séances : un getter (remplace le return)\n        return new ArrayList<>();\n",
+     "apres": "        return seances;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Cinema.java",
+     "code": "seances.add(seance);"
+    },
+    {
+     "nom": "metier/Cinema.java",
+     "code": "return seances;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 19. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape19Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape19Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport java.util.List;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\n\n/** Tests de l'étape 19. NE PAS MODIFIER. */\n@DisplayName(\"Étape 19 · Ajouter et lire les séances\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape19Test {\n\n    static final String OU = \"Cinema.java, TODO étape 19\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"ajouterSeance range les séances, et getSeances les renvoie dans l'ordre\")\n    void ajouter() {\n        Cinema c = new Cinema();\n        Seance s1 = new Seance(roiLion(), 50);\n        Seance s2 = new Seance(intouchables(), 4);\n        c.ajouterSeance(s1);\n        c.ajouterSeance(s2);\n        assertEquals(List.of(s1, s2), c.getSeances(),\n                OU + \" : ajouterSeance fait seances.add(seance) ; getSeances renvoie seances\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Deux cinémas ont chacun leurs séances\")\n    void deuxCinemas() {\n        Cinema a = new Cinema();\n        Cinema b = new Cinema();\n        a.ajouterSeance(new Seance(roiLion(), 50));\n        assertEquals(0, b.getSeances().size(), OU + \" : l'autre cinéma doit rester vide\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "ajouterSeance range les séances, et getSeances les renvoie dans l'ordre",
+    "Deux cinémas ont chacun leurs séances"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e20",
+   "num": 20,
+   "titre": "Trouver la séance d'un film",
+   "minutes": 7,
+   "palier": "p3",
+   "ou": "`service/Caissier.java`, au commentaire `TODO étape 20`",
+   "modele": "`contientTitre` de ton `Programme` (étape 9).",
+   "sujet": "Le `Caissier` peut retrouver la séance d'un film à partir de son titre. La méthode prend en paramètre le titre et le `Cinema`, et retourne la séance, ou `null` s'il n'y en a pas.",
+   "clair": "Le caissier n'a pas les séances : c'est le cinéma qui les a. Il reçoit donc le cinéma en paramètre, et lui demande sa liste avec le getter de l'étape 19. Ensuite, c'est l'étape 9, sauf qu'on renvoie la séance trouvée au lieu de `true`. Décommente, puis remplace les trois `____`.",
+   "indice": "Trou 1 : la méthode du cinéma qui donne les séances. Trou 2 : la méthode du film qui donne le titre. Trou 3 : ce qu'on a trouvé. Doc : section 7 (pourquoi le service reçoit l'objet en paramètre).",
+   "aide": "for (Seance seance : cinema.____()) {\n    if (seance.getFilm().____().equals(titre)) {\n        return ____;\n    }\n}\nreturn null;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Caissier.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Caissier.java",
+     "avant": "        // TODO étape 20 : décommente les 5 lignes ci-dessous et remplace les ____\n        //   (modèle : contientTitre de ton Programme ; ici on renvoie la séance trouvée)\n        // for (Seance seance : cinema.____) {\n        //     if (seance.getFilm().____.equals(titre)) {\n        //         return ____;\n        //     }\n        // }\n        return null;\n",
+     "apres": "        for (Seance seance : cinema.getSeances()) {\n            if (seance.getFilm().getTitre().equals(titre)) {\n                return seance;\n            }\n        }\n        return null;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Caissier.java",
+     "code": "for (Seance seance : cinema.getSeances()) {\n    if (seance.getFilm().getTitre().equals(titre)) {\n        return seance;\n    }\n}\nreturn null;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 20. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape20Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape20Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\nimport fr.gouv.finances.enfip.cinema.service.Caissier;\n\n/** Tests de l'étape 20. NE PAS MODIFIER. */\n@DisplayName(\"Étape 20 · Trouver la séance d'un film\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape20Test {\n\n    static final String OU = \"Caissier.java, TODO étape 20\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un cinéma : une séance du Roi lion (50 places), une d'Intouchables (4 places). */\n    static Cinema cinemaDeTest() {\n        Cinema c = new Cinema();\n        c.ajouterSeance(new Seance(roiLion(), 50));\n        c.ajouterSeance(new Seance(intouchables(), 4));\n        return c;\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"seanceDuFilm renvoie la séance dont le film porte ce titre\")\n    void trouve() {\n        Cinema c = cinemaDeTest();\n        assertSame(c.getSeances().get(1), new Caissier().seanceDuFilm(new String(\"Intouchables\"), c),\n                OU + \" : les trous sont getSeances(), getTitre() et seance\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"seanceDuFilm renvoie null quand aucun film ne porte ce titre\")\n    void absent() {\n        assertNull(new Caissier().seanceDuFilm(\"Dune\", cinemaDeTest()), OU + \" : le return null reste après la boucle\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "seanceDuFilm renvoie la séance dont le film porte ce titre",
+    "seanceDuFilm renvoie null quand aucun film ne porte ce titre"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e21",
+   "num": 21,
+   "titre": "Le film est-il disponible ?",
+   "minutes": 3,
+   "palier": "p3",
+   "ou": "`service/Caissier.java`, au commentaire `TODO étape 21`",
+   "modele": "`estVide()` dans `ListeDAttente.java` : une ligne qui réutilise une autre méthode de la même classe.",
+   "sujet": "Le `Caissier` peut indiquer si un film a une séance, à partir de son titre.",
+   "clair": "Pas besoin d'une deuxième boucle : `seanceDuFilm` (étape 20) fait déjà la recherche. Le film est disponible si elle ne renvoie pas `null`. Une seule ligne, à la place du `return false;`.",
+   "indice": "Dans la même classe, on appelle une méthode par son nom, sans rien devant : `seanceDuFilm(titre, cinema)`. « Différent de » s'écrit `!=`. Doc : section 7.",
+   "aide": "return seanceDuFilm(____, ____) != null;",
+   "pour_verifier": "",
+   "fichiers_etape": [
+    "service/Caissier.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Caissier.java",
+     "avant": "        // TODO étape 21 : une seule ligne, qui réutilise seanceDuFilm : le film est disponible\n        //   si seanceDuFilm ne renvoie pas null (remplace le return false)\n        return false;\n",
+     "apres": "        return seanceDuFilm(titre, cinema) != null;\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Caissier.java",
+     "code": "return seanceDuFilm(titre, cinema) != null;"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 21. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape21Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape21Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\nimport fr.gouv.finances.enfip.cinema.service.Caissier;\n\n/** Tests de l'étape 21. NE PAS MODIFIER. */\n@DisplayName(\"Étape 21 · Le film est-il disponible ?\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape21Test {\n\n    static final String OU = \"Caissier.java, TODO étape 21\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un cinéma : une séance du Roi lion (50 places), une d'Intouchables (4 places). */\n    static Cinema cinemaDeTest() {\n        Cinema c = new Cinema();\n        c.ajouterSeance(new Seance(roiLion(), 50));\n        c.ajouterSeance(new Seance(intouchables(), 4));\n        return c;\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"filmDisponible renvoie true pour un film qui a une séance\")\n    void disponible() {\n        assertTrue(new Caissier().filmDisponible(\"Le Roi lion\", cinemaDeTest()),\n                OU + \" : return seanceDuFilm(titre, cinema) != null;\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"filmDisponible renvoie false pour un film sans séance\")\n    void absent() {\n        assertFalse(new Caissier().filmDisponible(\"Dune\", cinemaDeTest()), OU);\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "filmDisponible renvoie true pour un film qui a une séance",
+    "filmDisponible renvoie false pour un film sans séance"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e22",
+   "num": 22,
+   "titre": "Vendre des places",
+   "minutes": 6,
+   "palier": "p3",
+   "ou": "`service/Caissier.java`, au commentaire `TODO étape 22`",
+   "modele": "`filmDisponible` (étape 21) pour l'appel à `seanceDuFilm`, et `reserver` (étape 17).",
+   "sujet": "Le `Caissier` peut vendre un nombre de places pour un film. La vente n'a lieu que si le film a une séance et que cette séance a assez de places ; la méthode retourne `true` si la vente a eu lieu.",
+   "clair": "Trois temps : trouver la séance (étape 20) ; s'il n'y en a pas, renvoyer `false` ; sinon, demander à la séance de réserver (étape 17), et renvoyer sa réponse. Décommente les 5 lignes, remplace les `____`, et supprime le dernier `return false;`.",
+   "indice": "Trous 1 et 2 : les deux valeurs que `vendre` a reçues et dont `seanceDuFilm` a besoin. Trou 3 : on demande à `seance` de réserver `nombre` places ; `reserver` renvoie déjà `true` ou `false`.",
+   "aide": "Seance seance = seanceDuFilm(titre, cinema);\nif (seance == null) {\n    return false;\n}\nreturn seance.____(nombre);",
+   "pour_verifier": "Appuie sur « Lancer App » : tu dois voir `Intouchables disponible : true`, une vente à `true`, puis deux à `false` (plus assez de places, puis un film sans séance).",
+   "fichiers_etape": [
+    "service/Caissier.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "service/Caissier.java",
+     "avant": "        // TODO étape 22 : décommente les 5 lignes ci-dessous, remplace les ____, et supprime le dernier return\n        // Seance seance = seanceDuFilm(____, ____);\n        // if (seance == null) {\n        //     return false;\n        // }\n        // return ____;\n        return false;\n",
+     "apres": "        Seance seance = seanceDuFilm(titre, cinema);\n        if (seance == null) {\n            return false;\n        }\n        return seance.reserver(nombre);\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "service/Caissier.java",
+     "code": "Seance seance = seanceDuFilm(titre, cinema);\nif (seance == null) {\n    return false;\n}\nreturn seance.reserver(nombre);"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 22. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape22Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape22Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\nimport fr.gouv.finances.enfip.cinema.service.Caissier;\n\n/** Tests de l'étape 22. NE PAS MODIFIER. */\n@DisplayName(\"Étape 22 · Vendre des places\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape22Test {\n\n    static final String OU = \"Caissier.java, TODO étape 22\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un cinéma : une séance du Roi lion (50 places), une d'Intouchables (4 places). */\n    static Cinema cinemaDeTest() {\n        Cinema c = new Cinema();\n        c.ajouterSeance(new Seance(roiLion(), 50));\n        c.ajouterSeance(new Seance(intouchables(), 4));\n        return c;\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Assez de places : la vente a lieu et les places diminuent\")\n    void vente() {\n        Cinema c = cinemaDeTest();\n        assertTrue(new Caissier().vendre(\"Intouchables\", 3, c),\n                OU + \" : les trous sont titre, cinema, puis seance.reserver(nombre)\");\n        assertEquals(1, c.getSeances().get(1).getPlaces(), OU + \" : il restait 4 places, on en a vendu 3\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Pas assez de places : pas de vente\")\n    void pasAssez() {\n        Cinema c = cinemaDeTest();\n        assertFalse(new Caissier().vendre(\"Intouchables\", 5, c), OU);\n        assertEquals(4, c.getSeances().get(1).getPlaces(), OU);\n    }\n\n    @Test\n    @Order(3)\n    @DisplayName(\"Film sans séance : pas de vente, et pas d'erreur\")\n    void sansSeance() {\n        assertFalse(new Caissier().vendre(\"Dune\", 2, cinemaDeTest()), OU + \" : si seance vaut null, on renvoie false\");\n    }\n\n    @Test\n    @Order(4)\n    @DisplayName(\"App vend les places comme prévu\")\n    void app() {\n        appAffiche(OU, \"Intouchables disponible : true\", \"Vente de 3 places pour Intouchables : true\",\n                \"Vente de 3 places pour Intouchables : false\", \"Vente de 2 places pour Dune : false\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Assez de places : la vente a lieu et les places diminuent",
+    "Pas assez de places : pas de vente",
+    "Film sans séance : pas de vente, et pas d'erreur",
+    "App vend les places comme prévu"
+   ]
+  },
+  {
+   "kind": "etape",
+   "id": "e23",
+   "num": 23,
+   "titre": "La marche vers le TP",
+   "minutes": 10,
+   "palier": "p3",
+   "ou": "`metier/Cinema.java` puis `App.java`, au commentaire `TODO étape 23`",
+   "modele": "`dureeTotale` de ton `Programme` (étape 12).",
+   "sujet": "Le `Cinema` dispose d'une méthode `placesRestantes` qui retourne le nombre total de places encore libres, toutes séances confondues.",
+   "clair": "Cette fois, tu écris **tout**, la première ligne de la méthode comprise : c'est ce que le TP te demandera. Elle s'appelle `placesRestantes`, elle est `public`, ne reçoit rien, et renvoie un `int`. Écris-la à l'endroit du TODO, dans `Cinema.java`. Son corps a la forme de `dureeTotale`, avec les séances et `getPlaces()`. Ensuite, dans `App.java`, décommente la ligne marquée « étape 23 ».\n\nPourquoi cette ligne de `App` était en commentaire : elle appelle `placesRestantes`, qui n'existait pas. C'est pour cette raison que l'`App` du TP est rouge au départ : il appelle des méthodes que tu n'as pas encore écrites. Le rouge disparaît au fur et à mesure que tu les écris.",
+   "indice": "La première ligne : `public` + le type renvoyé + le nom + `()` + `{`. Puis les lignes de `dureeTotale`. Doc : section 13 (comment se lit une méthode).",
+   "aide": "public int placesRestantes() {\n    int total = 0;\n    for (Seance seance : ____) {\n        total = total + seance.____();\n    }\n    return total;\n}",
+   "pour_verifier": "Appuie sur « Lancer App » : la dernière ligne est `Places restantes : 51`.",
+   "fichiers_etape": [
+    "metier/Cinema.java",
+    "App.java"
+   ],
+   "morceaux": [
+    {
+     "nom": "metier/Cinema.java",
+     "avant": "\n    // TODO étape 23 : écris ici, toi-même, la méthode placesRestantes (voir le README)\n",
+     "apres": "\n    public int placesRestantes() {\n        int total = 0;\n        for (Seance seance : seances) {\n            total = total + seance.getPlaces();\n        }\n        return total;\n    }\n"
+    },
+    {
+     "nom": "App.java",
+     "avant": "        // TODO étape 23 : quand placesRestantes existe, décommente la ligne suivante\n        // System.out.println(\"Places restantes : \" + cinema.placesRestantes());\n",
+     "apres": "        System.out.println(\"Places restantes : \" + cinema.placesRestantes());\n"
+    }
+   ],
+   "corrige": [
+    {
+     "nom": "metier/Cinema.java",
+     "code": "public int placesRestantes() {\n    int total = 0;\n    for (Seance seance : seances) {\n        total = total + seance.getPlaces();\n    }\n    return total;\n}"
+    },
+    {
+     "nom": "App.java",
+     "code": "System.out.println(\"Places restantes : \" + cinema.placesRestantes());"
+    }
+   ],
+   "tests_java": "package fr.gouv.finances.enfip.cinema;\n\n/** Lance les tests de l'étape 23. */\npublic class Tests {\n    public static void main(String[] args) {\n        jm.JUnit.lancer(args, Etape23Test.class);\n    }\n}\n",
+   "tests_fichiers": [
+    {
+     "nom": "Etape23Test.java",
+     "code": "package fr.gouv.finances.enfip.cinema;\n\nimport static fr.gouv.finances.enfip.cinema.outils.Outils.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.MethodOrderer;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.TestMethodOrder;\n\nimport fr.gouv.finances.enfip.cinema.metier.Cinema;\nimport fr.gouv.finances.enfip.cinema.metier.Film;\nimport fr.gouv.finances.enfip.cinema.metier.Seance;\n\n/** Tests de l'étape 23. NE PAS MODIFIER. */\n@DisplayName(\"Étape 23 · La marche vers le TP\")\n@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\nclass Etape23Test {\n\n    static final String OU = \"Cinema.java, TODO étape 23\";\n\n    static Film roiLion() {\n        return new Film(\"Le Roi lion\", 88, \"animation\");\n    }\n\n    static Film intouchables() {\n        return new Film(\"Intouchables\", 112, \"comédie\");\n    }\n\n    static Film chihiro() {\n        return new Film(\"Le Voyage de Chihiro\", 125, \"animation\");\n    }\n\n    /** Un cinéma : une séance du Roi lion (50 places), une d'Intouchables (4 places). */\n    static Cinema cinemaDeTest() {\n        Cinema c = new Cinema();\n        c.ajouterSeance(new Seance(roiLion(), 50));\n        c.ajouterSeance(new Seance(intouchables(), 4));\n        return c;\n    }\n\n    @Test\n    @Order(1)\n    @DisplayName(\"Cinema a une méthode public int placesRestantes() qui additionne les places\")\n    void placesRestantes() {\n        assertEquals(54, appeler(cinemaDeTest(), \"placesRestantes\", int.class, OU),\n                OU + \" : 50 places pour Le Roi lion + 4 pour Intouchables\");\n    }\n\n    @Test\n    @Order(2)\n    @DisplayName(\"Un cinéma sans séance n'a aucune place\")\n    void vide() {\n        assertEquals(0, appeler(new Cinema(), \"placesRestantes\", int.class, OU), OU);\n    }\n\n    @Test\n    @Order(3)\n    @DisplayName(\"App affiche les places restantes\")\n    void app() {\n        appAffiche(\"App.java, TODO étape 23 : décommente la dernière ligne de App\", \"Places restantes : 51\");\n    }\n}\n"
+    }
+   ],
+   "tests_noms": [
+    "Cinema a une méthode public int placesRestantes() qui additionne les places",
+    "Un cinéma sans séance n'a aucune place",
+    "App affiche les places restantes"
+   ]
+  }
+ ]
+}

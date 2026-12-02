@@ -1,0 +1,543 @@
+{
+ "exercices": [
+  {
+   "id": "ex01",
+   "num": 1,
+   "titre": "La remise de quantité",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 10 articles à 2 € » échoue : attendu : 18.0, obtenu : 20.0",
+   "ok": true
+  },
+  {
+   "id": "ex02",
+   "num": 2,
+   "titre": "L'écart entre le premier et le dernier relevé",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois relevés » échoue : Exception ArrayIndexOutOfBoundsException : case de tableau inexistante (les indices vont de 0 à length - 1) — message : « Index 3 out of bounds for length 3 » — dans AppRappels.etape2() (ligne 5)",
+   "ok": true
+  },
+  {
+   "id": "ex03",
+   "num": 3,
+   "titre": "Les frais des petits montants",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 50 € tout juste » échoue : attendu : 50.0, obtenu : 52.5",
+   "ok": true
+  },
+  {
+   "id": "ex04",
+   "num": 4,
+   "titre": "La prime d'ancienneté",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "javac refuse : « cannot find symbol »",
+   "erreur_compile": "src/AppProgression.java:11: error: cannot find symbol\n        return prime;\n               ^\n  symbol:   variable prime\n  location: class AppProgression\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "ex05",
+   "num": 5,
+   "titre": "La saison d'un mois",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "javac refuse : « variable saison might not have been initialized »",
+   "erreur_compile": "src/AppProgression.java:16: error: variable saison might not have been initialized\n        return saison;\n               ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "ex06",
+   "num": 6,
+   "titre": "Les versements croissants",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 1 mois » échoue : attendu : 1, obtenu : 0",
+   "ok": true
+  },
+  {
+   "id": "ex07",
+   "num": 7,
+   "titre": "Le total du panier",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois articles » échoue : Exception ArrayIndexOutOfBoundsException : case de tableau inexistante (les indices vont de 0 à length - 1) — message : « Index 3 out of bounds for length 3 » — dans AppProgression.etape7() (ligne 7)",
+   "ok": true
+  },
+  {
+   "id": "ex08",
+   "num": 8,
+   "titre": "Le temps de doubler",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 1 000 € à 10 % » échoue : Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'y a pas de « ; » juste après « while (...) »).",
+   "ok": true
+  },
+  {
+   "id": "ex09",
+   "num": 9,
+   "titre": "Combien de chiffres ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 0 » échoue : attendu : 1, obtenu : 0",
+   "ok": true
+  },
+  {
+   "id": "ex10",
+   "num": 10,
+   "titre": "Les jours de pluie",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « une semaine » échoue : attendu : 3, obtenu : 5",
+   "ok": true
+  },
+  {
+   "id": "ex11",
+   "num": 11,
+   "titre": "Le meilleur score",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « que des négatifs » échoue : attendu : -2, obtenu : 0",
+   "ok": true
+  },
+  {
+   "id": "ex12",
+   "num": 12,
+   "titre": "Cinq boucles à prévoir",
+   "type": "prediction",
+   "ok": true,
+   "sortie": "10\n10\n11\n6\n9\n"
+  },
+  {
+   "id": "ex13",
+   "num": 13,
+   "titre": "La suite de Syracuse",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 2 » échoue : attendu : 1, obtenu : 0",
+   "ok": true
+  },
+  {
+   "id": "ex14",
+   "num": 14,
+   "titre": "Les points de fidélité",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois achats » échoue : attendu : 11, obtenu : 7",
+   "ok": true
+  },
+  {
+   "id": "ex15",
+   "num": 15,
+   "titre": "Les places de la salle",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « box, et deux if au maximum » échoue : trop de if : 4 — la condition vérifiée est fausse",
+   "ok": true
+  },
+  {
+   "id": "ex16",
+   "num": 16,
+   "titre": "La cuve qui se remplit",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 7 minutes : la cuve déborde » échoue : attendu : 1000, obtenu : 1050",
+   "ok": true
+  },
+  {
+   "id": "ex17",
+   "num": 17,
+   "titre": "La table de multiplication",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « table de 3 » échoue : case 0 : attendu 3, obtenu 0 — attendu : {3, 6, 9, 12, 15, 18, 21, 24, 27, 30}, obtenu : {0, 3, 6, 9, 12, 15, 18, 21, 24, 27}",
+   "ok": true
+  },
+  {
+   "id": "ex18",
+   "num": 18,
+   "titre": "Combien de nombres pairs ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « de 1 à 10 » échoue : attendu : 5, obtenu : 4",
+   "ok": true
+  },
+  {
+   "id": "ex19",
+   "num": 19,
+   "titre": "La moyenne des notes au-dessus de 10",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « aucune note au-dessus » échoue : attendu : 0.0, obtenu : NaN",
+   "ok": true
+  },
+  {
+   "id": "ex20",
+   "num": 20,
+   "titre": "Le tableau à l'envers",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois éléments » échoue : Exception ArrayIndexOutOfBoundsException : case de tableau inexistante (les indices vont de 0 à length - 1) — message : « Index 3 out of bounds for length 3 » — dans AppNiveauCours.etape20() (ligne 7)",
+   "ok": true
+  },
+  {
+   "id": "ex21",
+   "num": 21,
+   "titre": "La factorielle",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 0 » échoue : attendu : 1L, obtenu : 0L",
+   "ok": true
+  },
+  {
+   "id": "ex22",
+   "num": 22,
+   "titre": "Le plus grand diviseur commun",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 12 et 18 » échoue : attendu : 6, obtenu : 18",
+   "ok": true
+  },
+  {
+   "id": "ex23",
+   "num": 23,
+   "titre": "Un nombre premier ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 1 » échoue : attendu : false, obtenu : true",
+   "ok": true
+  },
+  {
+   "id": "ex24",
+   "num": 24,
+   "titre": "Six lignes et une indentation trompeuse",
+   "type": "prediction",
+   "ok": true,
+   "sortie": "admis\nfélicitations\nassez bien\n2\n3\nfélicitations\n"
+  },
+  {
+   "id": "ex25",
+   "num": 25,
+   "titre": "La facture d'eau par tranches",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 45 m³ » échoue : attendu : 150.0, obtenu : 180.0",
+   "ok": true
+  },
+  {
+   "id": "ex26",
+   "num": 26,
+   "titre": "Le taux marginal",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 9 000 € » échoue : attendu : 0, obtenu : 41",
+   "ok": true
+  },
+  {
+   "id": "ex27",
+   "num": 27,
+   "titre": "Le compte à rebours",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « depuis 3 » échoue : le tableau devait avoir 4 case(s), il en a 3 — attendu : {3, 2, 1, 0}, obtenu : {3, 2, 1}",
+   "ok": true
+  },
+  {
+   "id": "ex28",
+   "num": 28,
+   "titre": "La plus longue période sèche",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « deux périodes » échoue : attendu : 3, obtenu : 5",
+   "ok": true
+  },
+  {
+   "id": "ex29",
+   "num": 29,
+   "titre": "Un âge impossible",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « âge négatif » échoue : exception attendue : IllegalArgumentException, mais aucune exception n'a été levée",
+   "ok": true
+  },
+  {
+   "id": "ex30",
+   "num": 30,
+   "titre": "Une remise qui a du sens",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « remise de 150 % » échoue : exception attendue : IllegalArgumentException, mais aucune exception n'a été levée",
+   "ok": true
+  },
+  {
+   "id": "ex31",
+   "num": 31,
+   "titre": "Des relevés cohérents",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « relevés croissants » échoue : Exception ArrayIndexOutOfBoundsException : case de tableau inexistante (les indices vont de 0 à length - 1) — message : « Index -1 out of bounds for length 4 » — dans AppDepassement.etape31() (ligne 6)",
+   "ok": true
+  },
+  {
+   "id": "ex32",
+   "num": 32,
+   "titre": "Le nombre de jours du mois",
+   "type": "code",
+   "ok": true,
+   "note": "Java 14 : non vérifiable avec Java 11"
+  },
+  {
+   "id": "ex33",
+   "num": 33,
+   "titre": "Le taux de TVA d'un produit",
+   "type": "code",
+   "ok": true,
+   "note": "Java 14 : non vérifiable avec Java 11"
+  },
+  {
+   "id": "ex34",
+   "num": 34,
+   "titre": "Les frais d'envoi par zone",
+   "type": "code",
+   "ok": true,
+   "note": "Java 14 : non vérifiable avec Java 11"
+  },
+  {
+   "id": "ex35",
+   "num": 35,
+   "titre": "Le mois du dépassement",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « dépassement au 3e mois » échoue : attendu : 3, obtenu : 4",
+   "ok": true
+  },
+  {
+   "id": "ex36",
+   "num": 36,
+   "titre": "Ignorer les relevés manquants",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « une panne » échoue : attendu : 13.0, obtenu : 8.666666666666666",
+   "ok": true
+  },
+  {
+   "id": "ex37",
+   "num": 37,
+   "titre": "La clé d'un numéro SIREN",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 732 829 320 » échoue : attendu : true, obtenu : false",
+   "ok": true
+  },
+  {
+   "id": "ex38",
+   "num": 38,
+   "titre": "Les jours ouvrés du mois",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 30 jours, commence un lundi » échoue : attendu : 22, obtenu : 5",
+   "ok": true
+  },
+  {
+   "id": "ex39",
+   "num": 39,
+   "titre": "Mini-projet : l'impôt par tranches",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 20 000 € » échoue : attendu : 1100L, obtenu : 2200L",
+   "ok": true
+  },
+  {
+   "id": "ex40",
+   "num": 40,
+   "titre": "Mini-projet : la durée d'un prêt",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « mensualité égale aux intérêts » échoue : Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'y a pas de « ; » juste après « while (...) »).",
+   "ok": true
+  }
+ ],
+ "notions": [
+  {
+   "id": "notion-N1",
+   "titre": "L'instruction if",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "plan canicule\nfin du bulletin\n",
+   "piege_type": "silencieux",
+   "piege_detail": "plan canicule\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N2",
+   "titre": "if avec else",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "solde insuffisant\nsolde : 80\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeBloc.java:9: error: cannot find symbol\n        System.out.println(message);\n                           ^\n  symbol:   variable message\n  location: class PiegeBloc\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N3",
+   "titre": "Les conditions imbriquées avec else if",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "orange\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeElse.java:10: error: variable alerte might not have been initialized\n        System.out.println(alerte);\n                           ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N4",
+   "titre": "La boucle for",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "étage 3\nétage 2\nétage 1\n2 puissance 5 = 32\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeFor.java:4: error: cannot find symbol\n            System.out.println(i);\n                               ^\n  symbol:   variable i\n  location: class PiegeFor\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N5",
+   "titre": "Parcourir un tableau",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "1. Toulouse\n2. Versailles\n3. Lille\n8 0 14\n",
+   "piege_type": "execution",
+   "piege_detail": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3\n\tat PiegeParcours.main(PiegeParcours.java:5)\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N6",
+   "titre": "La boucle while",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "1\n3\n9\n27\n81\narrêt à 243\n",
+   "piege_type": "execution",
+   "piege_detail": "boucle sans fin (arrêté après 10 s)",
+   "ok": true
+  },
+  {
+   "id": "notion-N7",
+   "titre": "La boucle do / while",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "3 tours, total 12\ninventaire fait, stock 0\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeDo.java:6: error: ';' expected\n        } while (total < 10)\n                            ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-H1",
+   "titre": "Refuser une valeur invalide avec une exception",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "calcul des parts\n",
+   "exemple_detail": {
+    "compile": true,
+    "code": 1,
+    "sortie": "calcul des parts\n",
+    "stderr": "Exception in thread \"main\" java.lang.IllegalArgumentException: nombre de personnes invalide : 0\n\tat ExceptionDemo.main(ExceptionDemo.java:7)\n"
+   },
+   "piege_type": "compilation",
+   "piege_detail": "PiegeThrow.java:6: error: unreachable statement\n            System.out.println(\"jamais affiché\");\n            ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-H2",
+   "titre": "Le switch à flèches",
+   "exemples_plus": [],
+   "exemple_tourne": false,
+   "exemple_sortie": null,
+   "exemple_detail": {
+    "compile": false,
+    "erreurs": "SwitchDemo.java:4: error: switch expressions are not supported in -source 11\n        String type = switch (jour) {\n                      ^\n  (use -source 14 or higher to enable switch expressions)\nSwitchDemo.java:5: error: multiple case labels are not supported in -source 11\n            case 1, 2, 3, 4, 5 -> \"semaine\";\n                  ^\n  (use -source 14 or higher to enable multiple case labels)\nSwitchDemo.java:5: error: switch rules are not supported in -source 11\n            case 1, 2, 3, 4, 5 -> \"semaine\";\n                               ^\n  (use -source 14 or higher to enable switch rules)\n3 errors\n"
+   },
+   "piege_type": "compilation",
+   "piege_detail": "PiegeSwitch.java:4: error: switch expressions are not supported in -source 11\n        String type = switch (jour) {\n                      ^\n  (use -source 14 or higher to enable switch expressions)\nPiegeSwitch.java:5: error: multiple case labels are not supported in -source 11\n            case 1, 2, 3, 4, 5 -> \"semaine\";\n                  ^\n  (use -source 14 or higher to enable multiple case label",
+   "ok": true
+  },
+  {
+   "id": "notion-H3",
+   "titre": "Interrompre une boucle avec break et continue",
+   "exemples_plus": [],
+   "exemple_tourne": true,
+   "exemple_sortie": "premier zéro en position 2\nsomme sans les 9 : 14\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeBreak.java:5: error: break outside switch or loop\n            break;\n            ^\n1 error\n",
+   "ok": true
+  }
+ ]
+}

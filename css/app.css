@@ -299,3 +299,25 @@ details[open] > summary::before { transform: rotate(90deg); }
 .bandeau-java p { margin: 0 0 6px; font-size: 15px; }
 .bandeau-java .actions { margin: 4px 0 0; }
 @media (prefers-reduced-motion: reduce) { .progres-java span { transition: none; } }
+
+/* ------------------------------------------------------------ choix du cours */
+a.brand { color: inherit; text-decoration: none; display: inline-flex; align-items: baseline; gap: 4px; min-height: 44px; align-items: center; }
+.brand .fleche-cours { font-size: 12px; opacity: 0.8; }
+.changer-cours { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; color: inherit;
+  background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; min-height: 48px; }
+.changer-cours .cc-txt { display: flex; flex-direction: column; min-width: 0; }
+.changer-cours .cc-s { font-size: 12px; color: var(--doux); text-transform: uppercase; letter-spacing: 0.4px; }
+.changer-cours .cc-t { font-weight: 600; line-height: 1.25; }
+.changer-cours .cc-b { flex: none; color: var(--bleu); font-size: 14px; font-weight: 600; }
+button.item { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.cours-item.actif { border-color: var(--bleu); box-shadow: 0 0 0 1px var(--bleu) inset; }
+.cours-item .txt { flex: 1; min-width: 0; }
+.jauge.mini { height: 5px; margin-top: 6px; }
+
+/* ------------------------------------------------------------ projet guidé */
+.etape-page .sujet { border-left: 4px solid var(--bleu); padding: 2px 0 2px 12px; margin-bottom: 8px; font-style: italic; }
+.note-etapes { border: 1px solid var(--ambre); background: var(--ambre-clair); }
+.note-etapes p { margin: 0 0 8px; }
+.fichiers button.a-faire { color: var(--encre); }
+.apres-partie { border-top: 1px dashed var(--trait); padding-top: 8px; }
+.intro-projet ul { margin: 6px 0; padding-left: 20px; }

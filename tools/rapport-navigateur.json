@@ -1,5 +1,5 @@
 {
- "url": "https://maximejb.github.io/java-mobile/",
+ "url": "http://localhost:8080/",
  "moteur": "chromium",
  "controles": [
   {
@@ -20,12 +20,12 @@
   {
    "id": "B5-etat-visible",
    "ok": true,
-   "detail": "Java se prépare… 0 s"
+   "detail": "Java 2 %"
   },
   {
    "id": "B5-java-pret",
    "ok": true,
-   "detail": "Java prêt après 16.7 s (depuis l'ouverture)"
+   "detail": "Java prêt après 13.2 s (depuis l'ouverture)"
   },
   {
    "id": "B2-clavier",
@@ -50,12 +50,12 @@
   {
    "id": "A4-test-rate",
    "ok": true,
-   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 6.4 s"
+   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 5.6 s"
   },
   {
    "id": "A4-test-reussi",
    "ok": true,
-   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 6.2 s\n\nContinuer : "
+   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 5.7 s\n\nContinuer : "
   },
   {
    "id": "C2-pas-de-cache",
@@ -65,7 +65,7 @@
   {
    "id": "B6-temps",
    "ok": true,
-   "detail": "vérification en 6.2 s une fois Java prêt"
+   "detail": "vérification en 5.7 s une fois Java prêt"
   },
   {
    "id": "A10-sauvegarde",
@@ -100,12 +100,12 @@
   {
    "id": "A11-scanner",
    "ok": true,
-   "detail": "Sortie\n7.0 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n5.1 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "C3-accents",
    "ok": true,
-   "detail": "Sortie\n7.0 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n5.1 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "A5-code-libre",
@@ -115,17 +115,17 @@
   {
    "id": "B7-boucle-infinie",
    "ok": true,
-   "detail": "arrêtée en 9.7 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'"
+   "detail": "arrêtée en 9.6 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'"
   },
   {
    "id": "C4-exception",
    "ok": true,
-   "detail": "⚠ Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — dans Main.main()\n\nSortie\n5.4 s\n(rien "
+   "detail": "⚠ Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — dans Main.main()\n\nSortie\n5.1 s\n(rien "
   },
   {
    "id": "C1-java11",
    "ok": true,
-   "detail": "Sortie\n5.6 s\nV-1 2 abab\n"
+   "detail": "Sortie\n5.0 s\nV-1 2 abab\n"
   },
   {
    "id": "C1-version",
@@ -160,22 +160,22 @@
   {
    "id": "M1-while-point-virgule",
    "ok": true,
-   "detail": "9.3 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait "
+   "detail": "8.9 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait "
   },
   {
    "id": "M2-sortie-sans-fin",
    "ok": true,
-   "detail": "8.1 s, 60126 caractères, 1re ligne : ⚠ Ton code affiche beaucoup trop de texte : probablement une boucle qui ne s'arrête jamais autour d'un println."
+   "detail": "7.9 s, 60126 caractères, 1re ligne : ⚠ Ton code affiche beaucoup trop de texte : probablement une boucle qui ne s'arrête jamais autour d'un println."
   },
   {
    "id": "M3-package",
    "ok": true,
-   "detail": "Sortie\n5.2 s\nok avec package\n"
+   "detail": "Sortie\n4.9 s\nok avec package\n"
   },
   {
    "id": "M8-libre-deux-fichiers",
    "ok": true,
-   "detail": "['App.java', 'Livre.java'] : Sortie\n5.0 s\nDune\n"
+   "detail": "['App.java', 'Livre.java'] : Sortie\n4.7 s\nDune\n"
   },
   {
    "id": "M4-oubli-new",
@@ -210,7 +210,7 @@
   {
    "id": "M11-boucle-dans-test",
    "ok": true,
-   "detail": "8.7 s : 0/4 tests réussis | ✗ | Centre Des Finances | Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait év"
+   "detail": "7.6 s : 0/4 tests réussis | ✗ | Centre Des Finances | Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait év"
   },
   {
    "id": "M12-notions-exemples",
@@ -233,15 +233,65 @@
    "detail": "\"▸\""
   },
   {
+   "id": "K1-menu-cours",
+   "ok": true,
+   "detail": "7 cours proposés, largeur 375"
+  },
+  {
+   "id": "K2-changer-cours",
+   "ok": true,
+   "detail": "'SÉRIE 5\\nLes packages et les classes enveloppantes\\nChanger de cours ›' / en-tête '· Série 5'"
+  },
+  {
+   "id": "K3-serie5-packages",
+   "ok": true,
+   "detail": "✓ Bravo, exercice réussi : 3/3 tests\n✓\nOutil est dans le package atelier\n✓\nun outil se crée sous son nom complet\n✓\nOutil n'est plus hors package\n\nCompilé et tes"
+  },
+  {
+   "id": "K4-progressions-separees",
+   "ok": true,
+   "detail": "['{\"AppRappels.java\":\"// travail de la série 4\"}', 'reussi', ['ex03']]"
+  },
+  {
+   "id": "K5-cinema-rien-ecrit",
+   "ok": true,
+   "detail": "Tu n'as encore rien écrit pour cette étape\n\nÉcris à l'endroit marqué // TODO étape 1 dans metier/Film.java (onglet marqu"
+  },
+  {
+   "id": "K6-cinema-etape",
+   "ok": true,
+   "detail": "✓ Bravo, étape réussie : 2/2 tests\n✓\nFilm a un attribut private int duree\n✓\nFilm a un attribut private String genre\n\nCom / largeur 375"
+  },
+  {
+   "id": "K7-cinema-remplir-et-lancer",
+   "ok": true,
+   "detail": "Sortie\n5.5 s\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour I"
+  },
+  {
+   "id": "K8-java14-signale",
+   "ok": true,
+   "detail": "Java 14 et plus. Le switch à flèches (case 1 -> …) : c'est arrivé avec Java 14. Le Java de cette app"
+  },
+  {
+   "id": "K9-effacer-un-seul-cours",
+   "ok": true,
+   "detail": "[0, '{\"AppRappels.java\":\"// travail de la série 4\"}', '{\"ex03\":\"reussi\"}']"
+  },
+  {
+   "id": "K10-ancien-lien-serie4",
+   "ok": true,
+   "detail": "serie4"
+  },
+  {
    "id": "C-erreurs-js",
    "ok": true,
    "detail": "[]"
   }
  ],
  "mesures": {
-  "preparation_java_s": 16.7,
-  "verifier_ex01_point_virgule_s": 4.1,
-  "verifier_ex01_faute_s": 6.7,
-  "verifier_ex01_solution_s": 6.2
+  "preparation_java_s": 13.2,
+  "verifier_ex01_point_virgule_s": 3.6,
+  "verifier_ex01_faute_s": 5.7,
+  "verifier_ex01_solution_s": 5.7
  }
 }

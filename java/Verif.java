@@ -1,3 +1,5 @@
+package jm;
+
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
@@ -101,7 +103,7 @@ public class Verif {
         ligne("FIN", reussis + "/" + (reussis + rates), "");
     }
 
-    private static void ligne(String statut, String nom, String message) {
+    static void ligne(String statut, String nom, String message) {
         vraie.print("\n@@R\t" + statut + "\t" + propre(nom) + "\t" + propre(message) + "\n");
         vraie.flush();
     }
@@ -155,12 +157,14 @@ public class Verif {
     private static String premiereLigneEleve(Throwable t) {
         for (StackTraceElement e : t.getStackTrace()) {
             String c = e.getClassName();
+            String simple = c.substring(c.lastIndexOf('.') + 1);
             if (c.startsWith("java.") || c.startsWith("javax.") || c.startsWith("jdk.") || c.startsWith("sun.")
-                    || c.startsWith("Verif") || c.startsWith("Tests") || c.startsWith("_G") || c.startsWith("Lanceur")) {
+                    || c.startsWith("jm.") || c.startsWith("org.junit.") || simple.startsWith("Tests")
+                    || simple.startsWith("Outils") || simple.matches("Etape\\d+Test.*")) {
                 continue;
             }
             String m = e.getMethodName();
-            String classe = c.replace('$', '.');
+            String classe = simple.replace('$', '.');
             String ligne = e.getLineNumber() > 0 ? " (ligne " + e.getLineNumber() + ")" : "";
             if (m.equals("<init>")) return "le constructeur de " + classe + ligne;
             if (m.equals("<clinit>")) return "l'initialisation de " + classe + ligne;
@@ -295,8 +299,8 @@ public class Verif {
         if (a == b) echouer(message, "c'est le même objet, il en faut deux différents");
     }
 
-    public static void fail() { throw new Echec("échec"); }
-    public static void fail(String message) { throw new Echec(message); }
+    public static <V> V fail() { throw new Echec("échec"); }
+    public static <V> V fail(String message) { throw new Echec(message); }
 
     public static <T extends Throwable> T assertThrows(Class<T> attendue, Bloc bloc) { return assertThrows(attendue, bloc, null); }
     public static <T extends Throwable> T assertThrows(Class<T> attendue, Bloc bloc, String message) {
@@ -309,6 +313,61 @@ public class Verif {
         }
         echouer(message, "exception attendue : " + attendue.getSimpleName() + ", mais aucune exception n'a été levée");
         return null;
+    }
+
+
+    // ------------------------------------------------------------------ tableaux (comme JUnit 5)
+
+    public static void assertArrayEquals(int[] attendu, int[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(int[] attendu, int[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+    public static void assertArrayEquals(long[] attendu, long[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(long[] attendu, long[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+    public static void assertArrayEquals(double[] attendu, double[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(double[] attendu, double[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+    public static void assertArrayEquals(float[] attendu, float[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(float[] attendu, float[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+    public static void assertArrayEquals(char[] attendu, char[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(char[] attendu, char[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+    public static void assertArrayEquals(boolean[] attendu, boolean[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(boolean[] attendu, boolean[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+    public static void assertArrayEquals(byte[] attendu, byte[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(byte[] attendu, byte[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+    public static void assertArrayEquals(short[] attendu, short[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(short[] attendu, short[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+    public static void assertArrayEquals(Object[] attendu, Object[] obtenu) { tableaux(attendu, obtenu, null); }
+    public static void assertArrayEquals(Object[] attendu, Object[] obtenu, String message) { tableaux(attendu, obtenu, message); }
+
+    static void tableaux(Object attendu, Object obtenu, String message) {
+        if (attendu == null && obtenu == null) return;
+        if (attendu == null || obtenu == null) {
+            echouer(message, "attendu : " + texteTableau(attendu) + ", obtenu : " + texteTableau(obtenu));
+        }
+        int na = java.lang.reflect.Array.getLength(attendu);
+        int no = java.lang.reflect.Array.getLength(obtenu);
+        if (na != no) {
+            echouer(message, "le tableau devait avoir " + na + " case(s), il en a " + no + " — attendu : " + texteTableau(attendu) + ", obtenu : " + texteTableau(obtenu));
+        }
+        for (int i = 0; i < na; i++) {
+            Object a = java.lang.reflect.Array.get(attendu, i);
+            Object o = java.lang.reflect.Array.get(obtenu, i);
+            boolean pareil = (a != null && a.getClass().isArray() && o != null && o.getClass().isArray())
+                    ? java.util.Objects.deepEquals(a, o) : Objects.equals(a, o);
+            if (!pareil) {
+                echouer(message, "case " + i + " : attendu " + montrer(a) + ", obtenu " + montrer(o) + " — attendu : " + texteTableau(attendu) + ", obtenu : " + texteTableau(obtenu));
+            }
+        }
+    }
+
+    static String texteTableau(Object t) {
+        if (t == null) return "null";
+        StringBuilder sb = new StringBuilder("{");
+        int n = java.lang.reflect.Array.getLength(t);
+        for (int i = 0; i < n; i++) {
+            if (i > 0) sb.append(", ");
+            Object x = java.lang.reflect.Array.get(t, i);
+            sb.append(x != null && x.getClass().isArray() ? texteTableau(x) : montrer(x));
+        }
+        return sb.append("}").toString();
     }
 
     // ------------------------------------------------------------------ aides des tests
@@ -358,10 +417,57 @@ public class Verif {
         return new String(tampon.toByteArray(), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
-    /** Le texte d'un fichier source, tel que tu l'as écrit. */
+    /** Le texte d'un fichier source, tel que tu l'as écrit (« Livre.java », ou « atelier/Outil.java »). */
     public static String fichier(String nom) throws Exception {
         String dossier = System.getProperty("verif.src", "/str/src_");
-        Path p = Paths.get(dossier + nom);
+        Path p = Paths.get(dossier + nom.replace('/', '_'));
+        if (!Files.exists(p) && nom.contains("/")) p = Paths.get(dossier + nom.substring(nom.lastIndexOf('/') + 1));
         return new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+    }
+
+    /** Le code d'une méthode (entre ses accolades), sans les commentaires. */
+    public static String extraire(String code, String methode) {
+        String sans = sansCommentaires(code);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b" + java.util.regex.Pattern.quote(methode) + "\\s*\\([^)]*\\)[^{;]*\\{").matcher(sans);
+        if (!m.find()) throw new Echec("la méthode " + methode + " est introuvable dans le fichier (ne change pas sa première ligne)");
+        int debut = m.end();
+        int profondeur = 1;
+        int i = debut;
+        while (i < sans.length() && profondeur > 0) {
+            char ch = sans.charAt(i);
+            if (ch == '"' || ch == '\'') {
+                i++;
+                while (i < sans.length() && sans.charAt(i) != ch) { if (sans.charAt(i) == '\\') i++; i++; }
+            } else if (ch == '{') profondeur++;
+            else if (ch == '}') profondeur--;
+            i++;
+        }
+        return sans.substring(debut, Math.max(debut, i - 1));
+    }
+
+    /** Le code sans ses commentaires (les textes entre guillemets sont gardés). */
+    public static String sansCommentaires(String code) {
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        int n = code.length();
+        while (i < n) {
+            char ch = code.charAt(i);
+            if (ch == '"' || ch == '\'') {
+                int j = i + 1;
+                while (j < n && code.charAt(j) != ch && code.charAt(j) != '\n') { if (code.charAt(j) == '\\') j++; j++; }
+                sb.append(code, i, Math.min(n, j + 1));
+                i = j + 1;
+            } else if (ch == '/' && i + 1 < n && code.charAt(i + 1) == '/') {
+                while (i < n && code.charAt(i) != '\n') i++;
+            } else if (ch == '/' && i + 1 < n && code.charAt(i + 1) == '*') {
+                int f = code.indexOf("*/", i + 2);
+                i = f < 0 ? n : f + 2;
+                sb.append(' ');
+            } else {
+                sb.append(ch);
+                i++;
+            }
+        }
+        return sb.toString();
     }
 }

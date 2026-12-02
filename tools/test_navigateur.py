@@ -19,6 +19,8 @@ COMPLET = '--complet' in sys.argv
 MOTEUR = sys.argv[sys.argv.index('--moteur') + 1] if '--moteur' in sys.argv else 'chromium'
 PLAGE = sys.argv[sys.argv.index('--plage') + 1] if '--plage' in sys.argv else None
 SANS_BASE = '--sans-base' in sys.argv
+COURS = sys.argv[sys.argv.index('--cours') + 1] if '--cours' in sys.argv else None
+SEULEMENT_COURS = '--seulement-cours' in sys.argv
 CAPT = Path('/tmp/jm-captures')
 CAPT.mkdir(exist_ok=True)
 rapport = {'url': URL, 'moteur': MOTEUR, 'controles': [], 'mesures': {}}
@@ -307,8 +309,125 @@ def ameliorations(page):
     ctrl('M15-fleches-details', '▸' in fleche, fleche)
 
 
+def cours_ui(page):
+    """Le menu des cours, la séparation des progressions, une série avec packages et le projet du cinéma."""
+    page.goto(URL + '#liste')
+    page.wait_for_selector('.liste')
+    page.evaluate("""() => { localStorage.setItem('jm1:code:ex01', JSON.stringify({'AppRappels.java': '// travail de la série 4'}));
+        const e = JSON.parse(localStorage.getItem('jm1:etat') || '{}'); e.ex01 = 'reussi'; localStorage.setItem('jm1:etat', JSON.stringify(e)); }""")
+    page.goto(URL + '#cours')
+    page.wait_for_selector('.cours-page')
+    n = page.evaluate("document.querySelectorAll('.cours-page [data-c]').length")
+    sw = page.evaluate("document.documentElement.scrollWidth")
+    page.screenshot(path=str(CAPT / '30-cours.png'), full_page=True)
+    ctrl('K1-menu-cours', n == 7 and sw <= 375, f'{n} cours proposés, largeur {sw}')
+    page.click('[data-c="serie5"]')
+    page.wait_for_selector('.liste .changer-cours')
+    titre = page.inner_text('.changer-cours')
+    marque = page.inner_text('#marqueCours')
+    ctrl('K2-changer-cours', 'série 5' in titre.lower() and 'Série 5' in marque and page.evaluate('location.hash') == '#liste', f'{titre!r} / en-tête {marque!r}')
+    # un exercice de la série 5 avec packages, par l'interface
+    sol = page.evaluate("window.__jm.items.find(i => i.id === 'ex03').solution.map(f => f.code)")
+    modif = page.evaluate("window.__jm.items.find(i => i.id === 'ex03').fichiers.map(f => f.modifiable)")
+    page.goto(URL + '#s5:ex03')
+    page.wait_for_selector('.panneau textarea')
+    for i, (c, m) in enumerate(zip(sol, modif)):
+        if m:
+            poser_code(page, i, c)
+    cliquer_verifier(page)
+    txt = page.inner_text('.zone-resultats')
+    ctrl('K3-serie5-packages', 'Bravo' in txt, txt[:160])
+    s4 = page.evaluate("[localStorage.getItem('jm1:code:ex01'), JSON.parse(localStorage.getItem('jm1:etat')).ex01, Object.keys(JSON.parse(localStorage.getItem('jm1:s5/etat') || '{}'))]")
+    ctrl('K4-progressions-separees', s4[0] and 'travail de la série 4' in s4[0] and s4[1] == 'reussi' and 'ex03' in s4[2], s4)
+    # le projet du cinéma
+    page.goto(URL + '#cinema:e01')
+    page.wait_for_selector('.etape-page')
+    page.click('[data-attente-java]')
+    time.sleep(0.4)
+    vide = page.inner_text('.zone-resultats')
+    ctrl('K5-cinema-rien-ecrit', 'rien écrit' in vide and 'TODO étape 1' in vide, vide[:120])
+    for _ in range(3):
+        page.click('[data-a="aide"]')
+        time.sleep(0.3)
+        if page.query_selector('.dialogue'):
+            page.click('.dialogue .principal')
+            time.sleep(0.3)
+    page.click('[data-ecrire]')
+    time.sleep(0.3)
+    page.click('.dialogue .principal')
+    cliquer_verifier(page)
+    txt = page.inner_text('.zone-resultats')
+    sw = page.evaluate("document.documentElement.scrollWidth")
+    page.screenshot(path=str(CAPT / '31-cinema-e01.png'), full_page=True)
+    ctrl('K6-cinema-etape', 'Bravo' in txt and '2/2' in txt and sw <= 375, txt[:120] + f' / largeur {sw}')
+    page.goto(URL + '#cinema:e05')
+    page.wait_for_selector('.etape-page')
+    note = page.inner_text('.note-etapes') if page.query_selector('.note-etapes') else ''
+    page.click('.note-etapes button')
+    time.sleep(0.3)
+    apres = page.inner_text('.note-etapes')
+    page.click('[data-a="app"]')
+    attendre(page, "!document.querySelector('[data-a=\"app\"]').classList.contains('occupe') && document.querySelector('.zone-resultats').children.length > 0", 180)
+    sortie = page.inner_text('.zone-resultats')
+    ctrl('K7-cinema-remplir-et-lancer', '2, 3, 4' in note and 'remplis' in apres and 'Le Roi lion - 88 min - animation' in sortie, sortie[:200])
+    # le switch à flèches (Java 14) est signalé
+    page.goto(URL + '#s2:ex32')
+    page.wait_for_selector('.exercice-page')
+    ctrl('K8-java14-signale', 'Java 14' in page.inner_text('.exercice-page'), page.inner_text('.note-etapes')[:100] if page.query_selector('.note-etapes') else '')
+    # tout effacer dans le cinéma ne touche pas la série 4
+    page.goto(URL + '#cinema:liste')
+    page.wait_for_selector('.liste')
+    page.goto(URL + '#aide')
+    page.wait_for_selector('.aide-page')
+    page.click('[data-a="raz"]')
+    page.click('.dialogue .principal')
+    time.sleep(0.5)
+    rest = page.evaluate("[Object.keys(localStorage).filter(k => k.startsWith('jm1:cinema/')).length, localStorage.getItem('jm1:code:ex01'), localStorage.getItem('jm1:s5/etat')]")
+    ctrl('K9-effacer-un-seul-cours', rest[0] == 0 and rest[1] and rest[2], rest)
+    # retour à la série 4 par un ancien lien
+    page.goto(URL + '#ex01')
+    page.wait_for_selector('.panneau textarea')
+    v = page.evaluate("[window.__jm.cours.id, document.querySelector('.panneau textarea').value]")
+    ctrl('K10-ancien-lien-serie4', v[0] == 'serie4' and 'travail de la série 4' in v[1], v[0])
+
+
+def complet_cinema(page):
+    res = page.evaluate("""async () => {
+        const c = window.__jm.serie, J = window.__jm.Java, out = [];
+        const etat = (n) => {
+            const f = {};
+            c.fichiers.forEach(x => { f[x.nom] = x.code; });
+            for (const it of c.items) { if (it.num > n) break; for (const m of it.morceaux) f[m.nom] = f[m.nom].replace(m.avant, () => m.apres); }
+            return Object.keys(f).map(nom => ({nom, code: f[nom]}));
+        };
+        const passe = (r) => r.etape === 'tests' && r.tests.length > 0 && r.tests.every(t => t.statut === 'OK');
+        for (const it of c.items) {
+            const caches = c.caches.concat(it.tests_fichiers);
+            const t0 = performance.now();
+            const ap = await J.verifier(etat(it.num), it.tests_java, caches);
+            const t1 = performance.now();
+            const av = await J.verifier(etat(it.num - 1), it.tests_java, caches);
+            out.push({id: it.id, sol_ok: passe(ap) && ap.tests.length === it.tests_noms.length, sk_echoue: !passe(av), er_echoue: null,
+                      ms_solution: Math.round(t1 - t0), detail: passe(ap) ? '' : JSON.stringify(ap).slice(0, 400)});
+        }
+        return out;
+    }""")
+    for r in res:
+        print('   ', r['id'], 'corrigé OK' if r['sol_ok'] else 'CORRIGÉ KO', 'avant échoue' if r['sk_echoue'] else 'AVANT PASSE', r['ms_solution'], 'ms', r['detail'][:200], flush=True)
+    rapport['complet'] = res
+    ok = sum(1 for r in res if r['sol_ok'] and r['sk_echoue'])
+    ctrl('A7-navigateur-cinema', ok == len(res), f'{ok}/{len(res)} étapes du cinéma vérifiées dans le navigateur')
+    ms = sorted(r['ms_solution'] for r in res)
+    rapport['mesures']['verifier_median_ms'] = ms[len(ms) // 2]
+    rapport['mesures']['verifier_max_ms'] = ms[-1]
+
+
 def complet(page):
-    items = page.evaluate("window.__jm.items.filter(i => i.kind === 'exercice' && i.type === 'code').map(i => i.id)")
+    if COURS:
+        page.evaluate("(id) => window.__jm.chargerCours(id)", COURS)
+        if COURS == 'cinema':
+            return complet_cinema(page)
+    items = page.evaluate("window.__jm.items.filter(i => i.kind === 'exercice' && i.type === 'code' && !i.java_requis).map(i => i.id)")
     if PLAGE:
         a, b = [int(x) for x in PLAGE.split('-')]
         items = items[a:b + 1]
@@ -325,6 +444,7 @@ def complet(page):
             const same = JSON.stringify(ex.variante_erreur) === JSON.stringify(ex.solution);
             const er = same ? null : await J.verifier(f(ex.variante_erreur), ex.tests_java);
             const passe = (r) => r.etape === 'tests' && r.tests.length > 0 && r.tests.every(t => t.statut === 'OK');
+            if (ex.variante_erreur2) { const e2 = await J.verifier(f(ex.variante_erreur2), ex.tests_java); if (passe(e2)) return {id, sol_ok: false, sk_echoue: true, er_echoue: false, ms_solution: 0, detail: 'variante 2 passe'}; }
             return {id, sol_ok: passe(sol) && sol.tests.length === ex.tests_noms.length, sk_echoue: !passe(sk),
                     er_echoue: er === null ? null : !passe(er), ms_solution: Math.round(t1 - t0),
                     detail: passe(sol) ? '' : JSON.stringify(sol).slice(0, 400)};
@@ -353,7 +473,12 @@ def main():
         page.on('pageerror', lambda e: erreurs_js.append(str(e)))
         t0 = time.time()
         page.goto(URL)
-        if SANS_BASE:
+        if SEULEMENT_COURS:
+            page.wait_for_selector('.dialogue', timeout=30000)
+            page.click('.dialogue .principal')
+            attendre(page, "document.querySelector('#javaState').classList.contains('pret')", 300)
+            cours_ui(page)
+        elif SANS_BASE:
             page.wait_for_selector('.dialogue', timeout=30000)
             page.click('.dialogue .principal')
             attendre(page, "document.querySelector('#javaState').classList.contains('pret')", 300)
@@ -361,11 +486,12 @@ def main():
         else:
             base(page, t0)
             ameliorations(page)
+            cours_ui(page)
         if COMPLET:
             complet(page)
         ctrl('C-erreurs-js', not erreurs_js, erreurs_js[:3])
         navigateur.close()
-    suffixe = ('-complet' if COMPLET else '') + ('-' + PLAGE if PLAGE else '') + ('-' + MOTEUR if MOTEUR != 'chromium' else '')
+    suffixe = ('-' + COURS if COURS else '') + ('-cours' if SEULEMENT_COURS else '') + ('-complet' if COMPLET else '') + ('-' + PLAGE if PLAGE else '') + ('-' + MOTEUR if MOTEUR != 'chromium' else '')
     nom = 'rapport-navigateur' + suffixe + '.json'
     (ROOT / 'tools' / nom).write_text(json.dumps(rapport, ensure_ascii=False, indent=1), encoding='utf-8')
     ko = [c for c in rapport['controles'] if not c['ok']]

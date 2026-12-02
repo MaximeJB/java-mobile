@@ -1,0 +1,767 @@
+{
+ "depart_compile": true,
+ "depart_app": 0,
+ "corriges_donnent_la_solution": true,
+ "etapes": [
+  {
+   "id": "e01",
+   "titre": "Les attributs duree et genre",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Film a un attribut private int duree",
+      "message": "Film.java, TODO étape 1 : il manque l'attribut duree (int, private)."
+     },
+     {
+      "statut": "KO",
+      "nom": "Film a un attribut private String genre",
+      "message": "Film.java, TODO étape 1 : il manque l'attribut genre (String, private)."
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion\nIntouchables\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e02",
+   "titre": "Le constructeur",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Le constructeur range la durée dans l'attribut duree",
+      "message": "Film.java, TODO étape 2 : écris this.duree = duree; (comme this.titre = titre; juste au-dessus) — attendu : 88, obtenu : 0"
+     },
+     {
+      "statut": "KO",
+      "nom": "Le constructeur range le genre dans l'attribut genre",
+      "message": "Film.java, TODO étape 2 : range aussi le genre, de la même façon — attendu : \"animation\", obtenu : null"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion\nIntouchables\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e03",
+   "titre": "Les getters",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "getDuree() renvoie la durée",
+      "message": "Film.java, TODO étape 3 : getDuree doit renvoyer l'attribut duree, comme getTitre renvoie titre — attendu : 112, obtenu : 0"
+     },
+     {
+      "statut": "KO",
+      "nom": "getGenre() renvoie le genre",
+      "message": "Film.java, TODO étape 3 : getGenre doit renvoyer l'attribut genre — attendu : \"comédie\", obtenu : null"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion\nIntouchables\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e04",
+   "titre": "toString",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "toString renvoie \"Le Roi lion - 88 min - animation\"",
+      "message": "Film.java, TODO étape 4 : assemble titre, \" - \", duree, \" min - \" et genre avec des + — attendu : \"Le Roi lion - 88 min - animation\", obtenu : \"Le Roi lion\""
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e05",
+   "titre": "Le troisième film dans App",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 1,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "App affiche les trois films",
+      "message": "App.java, TODO étape 5 : crée chihiro avec new Film(...), puis affiche-le avec System.out.println(chihiro);\\nApp devrait afficher :\\n  Le Roi lion - 88 min - animation\\n  Intouchables - 112 min - comédie\\n  Le Voyage de Chihiro - 125 min - animation\\nApp affiche :\\n  Le Roi lion - 88 min - animation\\n  Intouchables - 112 min - comédie\\n  Durée totale : 0 min\\n  Intouchables disponible : false\\n  Vente de 3 places pour Intouchables : false\\n  Vente de 3 places pour Intouchables : false\\n  Vente de 2 places pour Dune : false"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 1,
+    "total": 1,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e06",
+   "titre": "La liste de films",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Programme a un attribut private List films",
+      "message": "Programme.java, TODO étape 6 : il manque l'attribut films (List, private)."
+     },
+     {
+      "statut": "KO",
+      "nom": "Juste après new Programme(), la liste existe et elle est vide",
+      "message": "Programme.java, TODO étape 6 : il manque l'attribut films."
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e07",
+   "titre": "Ajouter et compter",
+   "avant": {
+    "compile": true,
+    "ok": 2,
+    "total": 3,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Après deux ajouts, nombreDeFilms() renvoie 2",
+      "message": "Programme.java, TODO étape 7 : ajouterFilm doit faire films.add(film) et nombreDeFilms doit renvoyer films.size() — attendu : 2, obtenu : 0"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 3,
+    "total": 3,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e08",
+   "titre": "Ce film-là est-il au programme ?",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "contientFilm renvoie true pour un film ajouté",
+      "message": "Programme.java, TODO étape 8 : renvoie films.contains(film) — la condition vérifiée est fausse"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e09",
+   "titre": "Chercher un film par son titre",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 3,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "contientTitre renvoie true quand un film porte ce titre",
+      "message": "Programme.java, TODO étape 9 : 1er trou = films ; 2e trou = film.getTitre().equals(titre). Compare avec equals, pas == — la condition vérifiée est fausse"
+     },
+     {
+      "statut": "KO",
+      "nom": "contientTitre regarde tous les films, pas seulement le premier",
+      "message": "Programme.java, TODO étape 9 : Chihiro est le 3e film ; le return false doit rester APRÈS la boucle — la condition vérifiée est fausse"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 3,
+    "total": 3,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e10",
+   "titre": "Retirer un film par son titre",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 3,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "retirerFilmParTitre renvoie le film retiré",
+      "message": "Programme.java, TODO étape 10 : les trous sont films.size(), films.get(i).getTitre().equals(titre), et films.remove(i) — ce n'est pas le même objet"
+     },
+     {
+      "statut": "KO",
+      "nom": "Un seul film est retiré, même s'il est deux fois au programme",
+      "message": "Programme.java, TODO étape 10 : il y avait 4 films, il doit en rester 3 — attendu : 3, obtenu : 4"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 3,
+    "total": 3,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e11",
+   "titre": "Les films d'un genre",
+   "avant": {
+    "compile": true,
+    "ok": 2,
+    "total": 3,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "filmsDeGenre(\"animation\") renvoie les bons films, dans l'ordre",
+      "message": "Programme.java, TODO étape 11 : 1er trou = film.getGenre().equals(genre) ; 2e trou = resultat.add(film) — attendu : [Le Roi lion - 88 min - animation, Le Voyage de Chihiro - 125 min - animation, Le Roi lion - 88 min - animation], obtenu : []"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 3,
+    "total": 3,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e12",
+   "titre": "La durée totale",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "dureeTotale() additionne les durées",
+      "message": "Programme.java, TODO étape 12 : entre les deux lignes, une boucle sur films avec total = total + film.getDuree(); — attendu : 413, obtenu : 0"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 200 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e13",
+   "titre": "Le texte du programme",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "toString d'un programme de 2 films",
+      "message": "Programme.java, TODO étape 13 : le trou = films.size() ; puis une boucle avec texte = texte + \"\\\\n\" + film; — attendu : [Programme : 2 films, Le Roi lion - 88 min - animation, Intouchables - 112 min - comédie], obtenu : []"
+     },
+     {
+      "statut": "KO",
+      "nom": "toString d'un programme vide",
+      "message": "Programme.java, TODO étape 13 — attendu : [Programme : 0 films], obtenu : []"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "Le Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 200 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e14",
+   "titre": "Le programme dans App",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 1,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "App affiche le programme de 3 films",
+      "message": "App.java, TODO étape 14 : programme.ajouterFilm(chihiro); puis System.out.println(programme);\\nApp devrait afficher :\\n  Programme : 3 films\\n  Le Roi lion - 88 min - animation\\n  Intouchables - 112 min - comédie\\n  Le Voyage de Chihiro - 125 min - animation\\n  Durée totale : 325 min\\nApp affiche :\\n  Le Roi lion - 88 min - animation\\n  Intouchables - 112 min - comédie\\n  Le Voyage de Chihiro - 125 min - animation\\n  Durée totale : 200 min\\n  Intouchables disponible : false\\n  Vente de 3 places pour Intouchables : false\\n  Vente de 3 places pour Intouchables : false\\n  Vente de 2 places pour Dune : false"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 1,
+    "total": 1,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e15",
+   "titre": "Une séance a un film",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Seance a un attribut private Film film",
+      "message": "Seance.java, TODO étape 15 : il manque l'attribut film (Film, private)."
+     },
+     {
+      "statut": "KO",
+      "nom": "Le constructeur range le film dans l'attribut",
+      "message": "Seance.java, TODO étape 15 : il manque l'attribut film."
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e16",
+   "titre": "getFilm",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "getFilm() renvoie le film de la séance",
+      "message": "Seance.java, TODO étape 16 : renvoie l'attribut film, comme getPlaces renvoie places — ce n'est pas le même objet"
+     },
+     {
+      "statut": "KO",
+      "nom": "On peut enchaîner : seance.getFilm().getTitre()",
+      "message": "Seance.java, TODO étape 16 : getFilm renvoie null. Remplace return null; par return film; — obtenu : null (aucun objet)"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e17",
+   "titre": "Réserver des places",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 3,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Assez de places : reserver renvoie true et enlève les places",
+      "message": "Seance.java, TODO étape 17 : 1er trou = nombre ; 2e trou = places - nombre — la condition vérifiée est fausse"
+     },
+     {
+      "statut": "KO",
+      "nom": "Exactement le nombre de places restantes : la réservation passe",
+      "message": "Seance.java, TODO étape 17 : la condition est places >= nombre (avec le =) — la condition vérifiée est fausse"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 3,
+    "total": 3,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e18",
+   "titre": "La liste des séances",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Cinema a un attribut private List seances",
+      "message": "Cinema.java, TODO étape 18 : il manque l'attribut seances (List, private)."
+     },
+     {
+      "statut": "KO",
+      "nom": "Juste après new Cinema(), la liste existe et elle est vide",
+      "message": "Cinema.java, TODO étape 18 : il manque l'attribut seances."
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e19",
+   "titre": "Ajouter et lire les séances",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "ajouterSeance range les séances, et getSeances les renvoie dans l'ordre",
+      "message": "Cinema.java, TODO étape 19 : ajouterSeance fait seances.add(seance) ; getSeances renvoie seances — attendu : [fr.gouv.finances.enfip.cinema.metier.Seance@27bc2616, fr.gouv.finances.enfip.cinema.metier.Seance@3941a79c], obtenu : []"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e20",
+   "titre": "Trouver la séance d'un film",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "seanceDuFilm renvoie la séance dont le film porte ce titre",
+      "message": "Caissier.java, TODO étape 20 : les trous sont getSeances(), getTitre() et seance — ce n'est pas le même objet"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e21",
+   "titre": "Le film est-il disponible ?",
+   "avant": {
+    "compile": true,
+    "ok": 1,
+    "total": 2,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "filmDisponible renvoie true pour un film qui a une séance",
+      "message": "Caissier.java, TODO étape 21 : return seanceDuFilm(titre, cinema) != null; — la condition vérifiée est fausse"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 2,
+    "total": 2,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": " min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : true\nVente de 3 places pour Intouchables : false\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e22",
+   "titre": "Vendre des places",
+   "avant": {
+    "compile": true,
+    "ok": 2,
+    "total": 4,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Assez de places : la vente a lieu et les places diminuent",
+      "message": "Caissier.java, TODO étape 22 : les trous sont titre, cinema, puis seance.reserver(nombre) — la condition vérifiée est fausse"
+     },
+     {
+      "statut": "KO",
+      "nom": "App vend les places comme prévu",
+      "message": "Caissier.java, TODO étape 22\\nApp devrait afficher :\\n  Intouchables disponible : true\\n  Vente de 3 places pour Intouchables : true\\n  Vente de 3 places pour Intouchables : false\\n  Vente de 2 places pour Dune : false\\nApp affiche :\\n  Le Roi lion - 88 min - animation\\n  Intouchables - 112 min - comédie\\n  Le Voyage de Chihiro - 125 min - animation\\n  Programme : 3 films\\n  Le Roi lion - 88 min - animation\\n  Intouchables - 112 min - comédie\\n  Le Voyage de Chihiro - 125 min - animation\\n  Durée totale : 325 min\\n  Intouchables disponible : true\\n  Vente de 3 places pour Intouchables : false\\n  Vente de 3 places pour Intouchables : false\\n  Vente de 2 places pour Dune : false"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 4,
+    "total": 4,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "8 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : true\nVente de 3 places pour Intouchables : true\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  },
+  {
+   "id": "e23",
+   "titre": "La marche vers le TP",
+   "avant": {
+    "compile": true,
+    "ok": 0,
+    "total": 3,
+    "ko": [
+     {
+      "statut": "KO",
+      "nom": "Cinema a une méthode public int placesRestantes() qui additionne les places",
+      "message": "Cinema.java, TODO étape 23 : il manque la méthode public int placesRestantes()."
+     },
+     {
+      "statut": "KO",
+      "nom": "Un cinéma sans séance n'a aucune place",
+      "message": "Cinema.java, TODO étape 23 : il manque la méthode public int placesRestantes()."
+     },
+     {
+      "statut": "KO",
+      "nom": "App affiche les places restantes",
+      "message": "App.java, TODO étape 23 : décommente la dernière ligne de App\\nApp devrait afficher :\\n  Places restantes : 51\\nApp affiche :\\n  Le Roi lion - 88 min - animation\\n  Intouchables - 112 min - comédie\\n  Le Voyage de Chihiro - 125 min - animation\\n  Programme : 3 films\\n  Le Roi lion - 88 min - animation\\n  Intouchables - 112 min - comédie\\n  Le Voyage de Chihiro - 125 min - animation\\n  Durée totale : 325 min\\n  Intouchables disponible : true\\n  Vente de 3 places pour Intouchables : true\\n  Vente de 3 places pour Intouchables : false\\n  Vente de 2 places pour Dune : false"
+     }
+    ]
+   },
+   "apres": {
+    "compile": true,
+    "ok": 3,
+    "total": 3,
+    "ko": []
+   },
+   "app": {
+    "code": 0,
+    "sortie": "uchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nProgramme : 3 films\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nLe Voyage de Chihiro - 125 min - animation\nDurée totale : 325 min\nIntouchables disponible : true\nVente de 3 places pour Intouchables : true\nVente de 3 places pour Intouchables : false\nVente de 2 places pour Dune : false\nPlaces restantes : 51\n"
+   },
+   "etape_a_faire": true,
+   "corrige_passe": true,
+   "app_tourne": true,
+   "ok": true
+  }
+ ]
+}

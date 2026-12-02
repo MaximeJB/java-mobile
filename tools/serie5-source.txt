@@ -1,0 +1,2942 @@
+@@SERIE
+numero: 5
+theme: Les packages et les classes enveloppantes
+chapitre: bases
+chapitre_titre: Les bases du langage
+tester: 3
+>>notions_couvertes
+(cours, chapitres 8 et 9, dans l'ordre du cours) déclarer le package d'une classe · importer une classe d'un autre package · le nom complet d'une classe (conflits de noms) · le modificateur package-private · une seule classe publique par fichier · les classes enveloppantes (un nombre qui peut valoir `null`) · créer un wrapper et lire sa valeur (`valueOf`, `intValue`) · convertir un texte en nombre (`valueOf`) · comparer deux wrappers (`equals`) · l'autoboxing et l'autounboxing · la méthode utilitaire `Character.getNumericValue`. En rappel (palier 1) : les classes et les objets (série 4).
+>>hors_cours
+`parseInt` et les conversions vers le texte · les méthodes de test de `Character` (`isDigit`, `isLetter`) · l'import de tout un package avec `*`.
+>>duree
+préparation 15 min + 14 blocs Notion (environ 1 h 10, exemples compris) + 40 exercices (environ 4 h) = environ 5 h 25. En 6 séances : ① préparation, ex 1 et 2, N1 à N3 et ex 3 à 5 ; ② N4 à N7 et ex 6 à 9 ; ③ N8 à N11 et ex 10 à 14 ; ④ ex 15 à 28 ; ⑤ H1, H2 et ex 29 à 34 ; ⑥ H3 et ex 35 à 40.
+>>explication_bloc4
+La première ligne (le nombre de fichiers Java créés) doit être exactement celle-ci. La suite est le résultat de `./tester.sh Ex01` sur l'étape 1, que tu n'as pas encore codée : la compilation signale que la variable `fiche` n'existe pas (c'est à toi de la créer, comme dans les TP du cours), puis les tests de l'étape échouent (✘), avec le même message. C'est normal : ton travail consiste à les faire passer au vert (✔). Seul le nombre de millisecondes de la ligne `Test run finished` change d'une fois à l'autre. Dans cette série, les classes à compléter sont souvent rangées dans des sous-dossiers, un par package (`atelier/Coffre.java`, `garage/Facture.java`) : `./tester.sh` affiche aussi les problèmes de ces fichiers, et ceux des lignes `import` en haut du fichier de l'étape.
+>>memo
+package fr.gouv.finances.enfip.serie5.atelier; → 1re instruction ; fichier rangé dans serie5/atelier/
+import fr.gouv.finances.enfip.serie5.atelier.Tarif; → utiliser une classe d'un autre package
+fr.gouv.finances.enfip.serie5.banque.Client c  → nom complet : lever un conflit de noms
+void vider() { }                         → package-private : les classes du même package seulement
+public class Stock (dans Stock.java)     → une seule classe publique par fichier, à son nom
+Integer note = null;                     → un wrapper peut valoir null, un int jamais
+Integer.valueOf(12)   note.intValue()    → créer un wrapper ; lire sa valeur primitive
+Integer.valueOf("42")                    → texte vers nombre (NumberFormatException si invalide)
+a.equals(b)   Integer x = 5; int y = x;  → comparer deux wrappers ; autoboxing et autounboxing
+Character.getNumericValue('7')           → 7 : la valeur d'un chiffre (10 pour 'A', -1 sinon)
+>>je_sais
+- [ ] Déclarer le package d'une classe et la ranger dans le bon dossier
+- [ ] Importer une classe d'un autre package
+- [ ] Utiliser le nom complet d'une classe pour lever un conflit de noms
+- [ ] Réserver une méthode aux classes de son package (package-private)
+- [ ] Savoir qu'un fichier ne contient qu'une classe publique, à son nom
+- [ ] Utiliser un `Integer` qui peut valoir `null`, et le comparer avec `equals`
+- [ ] Convertir un texte en nombre, et un caractère chiffre en sa valeur
+- [ ] Profiter de l'autoboxing sans tomber sur un `null`
+- [ ] Utiliser `parseInt`, les tests de `Character` et l'import avec `*`
+
+@@PALIER 1 — Rappels
+>>intro
+On se remet en route avec les classes et les objets de la série 4. Les deux étapes sont dans `AppRappels.java`.
+
+@@EX 01 · P1 · Les emprunts d'un abonné
+app: AppRappels
+signature: public String etape1()
+notions: rappel
+>>consigne
+La classe `Abonne` (fichier `Abonne.java`, déjà écrit, à ne pas modifier) représente un abonné de la médiathèque : son constructeur reçoit le nom, `emprunter()` ajoute un emprunt, et `toString()` donne sa fiche. Crée un abonné nommé `"Durand"`, fais-lui emprunter deux documents, puis crée `fiche` : le résultat de son `toString()`.
+>>solution
+Abonne abonne = new Abonne("Durand");
+abonne.emprunter();
+abonne.emprunter();
+String fiche = abonne.toString();
+>>apres
+return fiche;
+>>fourni Abonne
+package fr.gouv.finances.enfip.serie5;
+
+// Ex 01 : la classe Abonne (déjà écrite, à ne pas modifier)
+public class Abonne {
+
+    private String nom;
+    private int emprunts;
+
+    public Abonne(String nom) {
+        this.nom = nom;
+    }
+
+    public void emprunter() {
+        emprunts++;
+    }
+
+    @Override
+    public String toString() {
+        return nom + " : " + emprunts + " emprunt(s)";
+    }
+}
+>>tests
+ex "Durand, deux emprunts" : etape1() => "Durand : 2 emprunt(s)"
+"deux appels, deux abonnés neufs" {
+    assertEquals("Durand : 2 emprunt(s)", app.etape1());
+    assertEquals("Durand : 2 emprunt(s)", app.etape1());
+}
+"la fiche commence par le nom" : etape1().startsWith("Durand : ") => true
+>>rappel
+Créer un objet et appeler ses méthodes (série 4, Notions N2 et N7) : `new` crée l'objet à partir de sa classe, puis `variable.methode()` l'utilise. Exemple d'une autre forme :
+
+```java
+Thermostat salon = new Thermostat(19.0);
+salon.augmenter(1.5);
+double consigne = salon.getConsigne();
+```
+>>indice
+Combien d'objets `Abonne` faut-il créer ? Dans quel ordre : les emprunts, puis la fiche, ou l'inverse ?
+>>decomposition
+- `new Abonne("Durand")` : un abonné neuf, avec 0 emprunt.
+- Deux appels à `emprunter()` sur le même objet : son attribut `emprunts` passe à 2.
+- `abonne.toString()` est appelé à la fin : la fiche reflète l'état de l'objet à ce moment-là.
+>>erreur
+- Demander la fiche avant les emprunts : elle est calculée tout de suite, avec 0 emprunt, et ne change plus ensuite. {MSG}
+>>erreur_code
+Abonne abonne = new Abonne("Durand");
+String fiche = abonne.toString();
+abonne.emprunter();
+abonne.emprunter();
+
+@@EX 02 · P1 · Une échéance lisible
+app: AppRappels
+signature: public String etape2()
+fichier_classe: Echeance
+notions: rappel
+>>consigne
+Dans `Echeance.java`, écris le constructeur, qui reçoit le mois (`String`) puis le montant (`int`, en euros), et la méthode `toString()`, qui renvoie par exemple `mars : 150 €`. Dans l'étape 2, crée `texte` : le texte de l'échéance de mars, de 150 €.
+>>solution
+Echeance echeance = new Echeance("mars", 150);
+String texte = echeance.toString();
+>>apres
+return texte;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5;
+
+// Ex 02 : la classe Echeance
+public class Echeance {
+
+    private String mois;
+    private int montant;
+
+    // Écris ici le constructeur, puis la méthode toString().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5;
+
+// Ex 02 : la classe Echeance
+public class Echeance {
+
+    private String mois;
+    private int montant;
+
+    public Echeance(String mois, int montant) {
+        this.mois = mois;
+        this.montant = montant;
+    }
+
+    @Override
+    public String toString() {
+        return mois + " : " + montant + " €";
+    }
+}
+>>tests
+ex "mars, 150 €" : etape2() => "mars : 150 €"
+"juin, 80 €" : new Echeance("juin", 80).toString() => "juin : 80 €"
+"la concaténation utilise toString" : "échéance " + new Echeance("mai", 5) => "échéance mai : 5 €"
+>>rappel
+Le constructeur et `toString` (série 4, Notions N3 et N8) : le constructeur porte le nom de la classe, n'a pas de type de retour, et range ses paramètres dans les attributs avec `this` ; `toString`, redéfinie avec l'annotation vue en série 4, renvoie le texte de l'objet. Exemple d'une autre forme, pour le constructeur :
+
+```java
+public Badge(String code, int niveau) {
+    this.code = code;
+    this.niveau = niveau;
+}
+```
+>>indice
+Quel nom et quel type de retour pour un constructeur ? Comment distinguer l'attribut `mois` du paramètre `mois` ? Quelle signature exacte pour `toString` ?
+>>decomposition
+- `public Echeance(String mois, int montant)` : même nom que la classe, aucun type de retour.
+- `this.mois = mois;` : l'attribut (à gauche) reçoit le paramètre (à droite).
+- `@Override public String toString()` : la concaténation `mois + " : " + montant + " €"` donne le texte.
+>>erreur
+- Oublier `this.` dans le constructeur : `mois = mois;` affecte le paramètre à lui-même, et l'attribut reste à sa valeur par défaut. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie5;
+
+// Ex 02 : la classe Echeance
+public class Echeance {
+
+    private String mois;
+    private int montant;
+
+    public Echeance(String mois, int montant) {
+        mois = mois;
+        montant = montant;
+    }
+
+    @Override
+    public String toString() {
+        return mois + " : " + montant + " €";
+    }
+}
+
+@@PALIER 2 — Progression
+>>intro
+Les packages (chapitre 8), puis les classes enveloppantes (chapitre 9). Les étapes sont dans `AppProgression.java` ; les classes à compléter sont rangées dans des sous-dossiers de `src/fr/gouv/finances/enfip/serie5/`, un dossier par package.
+
+@@NOTION N1 · Déclarer le package d'une classe
+fichier: demo/PackageDemo
+piege: ecj
+>>idee
+Un package regroupe des classes qui vont ensemble, et son nom fait partie du nom de la classe : la classe `Outil` du package `fr.gouv.finances.enfip.serie5.atelier` s'appelle en entier `fr.gouv.finances.enfip.serie5.atelier.Outil`. Pour qu'une classe appartienne à un package, son fichier commence par la déclaration `package nom.du.package;`, et il est rangé dans le dossier qui correspond : un dossier par morceau du nom. Les noms de packages s'écrivent en minuscules, sans accent, et commencent par le nom de domaine inversé de l'organisation (`fr.gouv.finances` pour finances.gouv.fr).
+>>syntaxe
+package fr.gouv.finances.enfip.serie5.atelier;   // la première instruction du fichier
+
+public class Outil {
+    // les attributs et les méthodes
+}
+// fichier rangé dans : src/fr/gouv/finances/enfip/serie5/atelier/Outil.java
+>>code
+package demo;
+
+public class PackageDemo {
+    public static void main(String[] args) {
+        System.out.println(PackageDemo.class.getSimpleName());
+        System.out.println(PackageDemo.class.getName());
+        System.out.println(PackageDemo.class.getPackageName());
+    }
+}
+>>retenir
+- `PackageDemo.class` désigne la classe elle-même : son nom simple est `PackageDemo`, son vrai nom, complet, est `demo.PackageDemo`. Ce fichier est rangé dans `exemples/demo/`, d'où `java exemples/demo/PackageDemo.java`.
+- Le cours dit qu'un nom de package doit respecter `^[a-z_]+(\.[a-z_][a-z0-9_])$` ; en réalité, il manque deux `*` à cette expression (`^[a-z_]+(\.[a-z_][a-z0-9_]*)*$` : des morceaux de plusieurs caractères, autant qu'on veut), et ce n'est qu'une convention : le compilateur accepte aussi les majuscules. Seule règle stricte : chaque morceau est un nom Java valide.
+>>piege
+commencer un morceau du nom par un chiffre, comme dans l'exemple refusé du cours `com.monappli.404atelier` : VS Code affiche {PIEGE}.
+>>piege_code
+package com.monappli.404atelier;
+
+public class PiegePackage {
+}
+
+@@EX 03 · P2 · Un outil rangé dans l'atelier
+app: AppProgression
+signature: public void etape3()
+fichier_classe: atelier/Outil
+etape_vide: oui
+notions: N1
+>>consigne
+Le fichier `atelier/Outil.java` est rangé dans le dossier `src/fr/gouv/finances/enfip/serie5/atelier/`, mais il ne déclare pas son package : la classe se retrouve hors de tout package. Ajoute la déclaration qui convient, avant `public class` (le commentaire peut rester au-dessus).
+>>classe_squelette
+// Ex 03 : la classe Outil, du package atelier
+
+public class Outil {
+
+    private String nom;
+
+    public Outil(String nom) {
+        this.nom = nom;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+}
+>>classe_solution
+// Ex 03 : la classe Outil, du package atelier
+package fr.gouv.finances.enfip.serie5.atelier;
+
+public class Outil {
+
+    private String nom;
+
+    public Outil(String nom) {
+        this.nom = nom;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+}
+>>tests
+"Outil est dans le package atelier" {
+    Class<?> c = Class.forName("fr.gouv.finances.enfip.serie5.atelier.Outil");
+    assertEquals("fr.gouv.finances.enfip.serie5.atelier", c.getPackageName());
+}
+"un outil se crée sous son nom complet" {
+    Class<?> c = Class.forName("fr.gouv.finances.enfip.serie5.atelier.Outil");
+    Object marteau = c.getConstructor(String.class).newInstance("marteau");
+    assertEquals("marteau", c.getMethod("getNom").invoke(marteau));
+}
+"Outil n'est plus hors package" {
+    boolean horsPackage;
+    try {
+        Class.forName("Outil");
+        horsPackage = true;
+    } catch (ClassNotFoundException e) {
+        horsPackage = false;
+    }
+    assertFalse(horsPackage, "la classe Outil est encore hors de tout package");
+}
+>>indice
+D'après le dossier où le fichier est rangé, quel est le nom du package ? Par quel mot-clé commence la déclaration, et par quoi se termine-t-elle ?
+>>decomposition
+- Le dossier `src/fr/gouv/finances/enfip/serie5/atelier/` donne le nom : les dossiers après `src/`, séparés par des points.
+- `package fr.gouv.finances.enfip.serie5.atelier;` : avant `public class`, et terminée par un point-virgule ; seuls des commentaires peuvent la précéder.
+- Les tests cherchent la classe par son nom complet (`Class.forName`) : sans la déclaration, elle s'appelle seulement `Outil`.
+>>exactitude
+Dans VS Code, une ligne `package` qui ne correspond pas au dossier du fichier est soulignée en rouge. `./tester.sh` (le compilateur lancé sur la liste des fichiers) ne fait pas ce contrôle : ce sont les tests qui révèlent l'erreur.
+>>erreur
+- Écrire seulement le nom du dossier, `package atelier;` : la classe s'appelle alors `atelier.Outil`, et on ne la trouve pas sous son nom complet. {MSG}
+>>erreur_classe
+// Ex 03 : la classe Outil, du package atelier
+package atelier;
+
+public class Outil {
+
+    private String nom;
+
+    public Outil(String nom) {
+        this.nom = nom;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+}
+
+@@NOTION N2 · Importer une classe d'un autre package
+fichier: ImportDemo
+piege: ecj
+>>idee
+Une classe utilise directement les classes de son propre package. Pour se servir d'une classe d'un autre package, on l'importe avec `import`, placé entre la ligne `package` et la classe : ensuite, son nom simple suffit dans tout le fichier. Les classes fournies par Java sont, elles aussi, rangées en packages (`java.time`, `java.util`) et s'importent de la même façon. Seules les classes publiques peuvent être importées.
+>>syntaxe
+package fr.gouv.finances.enfip.serie5.garage;
+
+import fr.gouv.finances.enfip.serie5.atelier.Tarif;   // nom complet de la classe
+
+public class Facture {
+    // ici, Tarif suffit
+}
+>>code
+import java.time.LocalDate;
+
+public class ImportDemo {
+    public static void main(String[] args) {
+        LocalDate echeance = LocalDate.of(2026, 12, 15);
+        System.out.println(echeance);
+        System.out.println(echeance.plusDays(30));
+    }
+}
+>>retenir
+- `LocalDate` est en réalité `java.time.LocalDate` : sans l'`import`, il faudrait écrire ce nom complet à chaque utilisation.
+- Un `import` ne copie aucun code : il indique seulement au compilateur où trouver la classe.
+>>piege
+oublier l'import : sans la première ligne, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeImport {
+    public static void main(String[] args) {
+        System.out.println(LocalDate.of(2026, 12, 15));
+    }
+}
+
+@@EX 04 · P2 · La facture du garage
+app: AppProgression
+signature: public double etape4()
+fichier_classe: garage/Facture
+imports: fr.gouv.finances.enfip.serie5.garage.Facture
+notions: N2
+>>consigne
+La classe `Facture` (package `garage`) utilise la classe `Tarif` du package `atelier` (fichier `atelier/Tarif.java`, déjà écrit), mais ne l'importe pas : `garage/Facture.java` ne compile pas. Ajoute l'import qui manque. Dans l'étape 4 (où `Facture` est déjà importée, en haut du fichier), crée `montant` : le total d'une facture de 3 heures de main-d'œuvre.
+>>solution
+double montant = new Facture(3).total();
+>>apres
+return montant;
+>>fourni atelier/Tarif
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 04 : la classe Tarif (déjà écrite, à ne pas modifier)
+public class Tarif {
+
+    public double prixHeure() {
+        return 45.0;
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.garage;
+
+// Ex 04 : la classe Facture, du package garage
+// Ajoute ici l'import de la classe Tarif.
+
+public class Facture {
+
+    private int heures;
+
+    public Facture(int heures) {
+        this.heures = heures;
+    }
+
+    public double total() {
+        Tarif tarif = new Tarif();
+        return heures * tarif.prixHeure();
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.garage;
+
+// Ex 04 : la classe Facture, du package garage
+import fr.gouv.finances.enfip.serie5.atelier.Tarif;
+
+public class Facture {
+
+    private int heures;
+
+    public Facture(int heures) {
+        this.heures = heures;
+    }
+
+    public double total() {
+        Tarif tarif = new Tarif();
+        return heures * tarif.prixHeure();
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie5.garage.Facture
+ex "3 heures" : etape4() ~> 135.0
+"une heure" : new Facture(1).total() ~> 45.0
+"aucune heure" : new Facture(0).total() ~> 0.0
+>>indice
+Quel est le nom complet de la classe `Tarif`, d'après la ligne `package` de son fichier ? Où se place un `import` ?
+>>decomposition
+- `import fr.gouv.finances.enfip.serie5.atelier.Tarif;` : le nom complet de la classe, entre la ligne `package` et `public class`.
+- Ensuite, `Tarif` suffit dans tout le fichier `Facture.java`.
+- `new Facture(3).total()` : l'étape utilise `Facture` grâce à l'import déjà écrit en haut de `AppProgression.java`.
+>>erreur
+- Importer le package au lieu de la classe : `import fr.gouv.finances.enfip.serie5.atelier;` est refusé. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie5.garage;
+
+// Ex 04 : la classe Facture, du package garage
+import fr.gouv.finances.enfip.serie5.atelier;
+
+public class Facture {
+
+    private int heures;
+
+    public Facture(int heures) {
+        this.heures = heures;
+    }
+
+    public double total() {
+        Tarif tarif = new Tarif();
+        return heures * tarif.prixHeure();
+    }
+}
+
+@@NOTION N3 · Le nom complet d'une classe
+fichier: NomCompletDemo
+piege: ecj
+>>idee
+Deux classes peuvent porter le même nom dans deux packages différents : c'est justement l'intérêt des packages. Si une classe a besoin des deux, elle ne peut en importer qu'une ; l'autre s'écrit avec son nom complet, package compris, à chaque utilisation. Un nom complet fonctionne d'ailleurs sans aucun import.
+>>syntaxe
+fr.gouv.finances.enfip.serie5.banque.Client c = new fr.gouv.finances.enfip.serie5.banque.Client("Martin");
+>>code
+import java.util.Date;
+
+public class NomCompletDemo {
+    public static void main(String[] args) {
+        Date instant = new Date(0);
+        java.sql.Date jour = java.sql.Date.valueOf("2026-11-19");
+        System.out.println(jour);
+        System.out.println(instant.getClass().getName());
+        System.out.println(jour.getClass().getName());
+    }
+}
+>>retenir
+- `Date` seul désigne la classe importée, `java.util.Date` ; l'autre, `java.sql.Date`, s'écrit en entier.
+- Un nom complet est long à écrire : on le réserve aux conflits de noms, et on importe le reste.
+>>piege
+importer les deux classes de même nom : avec `import java.sql.Date;` sous `import java.util.Date;`, VS Code affiche {PIEGE}.
+>>piege_code
+import java.util.Date;
+import java.sql.Date;
+
+public class PiegeConflit {
+    public static void main(String[] args) {
+        System.out.println(new Date(0));
+    }
+}
+
+@@EX 05 · P2 · Deux clients homonymes
+app: AppProgression
+signature: public String etape5(String nom)
+imports: fr.gouv.finances.enfip.serie5.garage.Client
+notions: N3
+>>consigne
+Il existe deux classes `Client`, déjà écrites : celle du package `garage` (`garage/Client.java`, déjà importée en haut de `AppProgression.java`), dont `getCarte()` renvoie la carte de fidélité, et celle du package `banque` (`banque/Client.java`), dont `getIban()` renvoie l'IBAN. Crée `fiche` : la carte du client du garage nommé `nom`, puis `" / "`, puis l'IBAN du client de la banque de même nom, en écrivant la classe de la banque avec son nom complet.
+>>solution
+Client clientGarage = new Client(nom);
+fr.gouv.finances.enfip.serie5.banque.Client clientBanque = new fr.gouv.finances.enfip.serie5.banque.Client(nom);
+String fiche = clientGarage.getCarte() + " / " + clientBanque.getIban();
+>>apres
+return fiche;
+>>fourni garage/Client
+package fr.gouv.finances.enfip.serie5.garage;
+
+// Ex 05 : le client du garage (déjà écrit, à ne pas modifier)
+public class Client {
+
+    private String nom;
+
+    public Client(String nom) {
+        this.nom = nom;
+    }
+
+    public String getCarte() {
+        return "G-" + nom.toUpperCase();
+    }
+}
+>>fourni banque/Client
+package fr.gouv.finances.enfip.serie5.banque;
+
+// Ex 05 : le client de la banque (déjà écrit, à ne pas modifier)
+public class Client {
+
+    private String nom;
+
+    public Client(String nom) {
+        this.nom = nom;
+    }
+
+    public String getIban() {
+        return "FR76-" + nom.toUpperCase();
+    }
+}
+>>tests
+helper source
+ex "Martin" : etape5("Martin") => "G-MARTIN / FR76-MARTIN"
+ex "Petit" : etape5("Petit") => "G-PETIT / FR76-PETIT"
+"la classe de la banque est écrite en entier" {
+    assertTrue(source("etape5").contains("fr.gouv.finances.enfip.serie5.banque.Client"), "utilise le nom complet de la classe de la banque");
+    assertEquals("G-DURAND / FR76-DURAND", app.etape5("Durand"));
+}
+>>indice
+Laquelle des deux classes `Client` le nom simple désigne-t-il ici ? Quel est le nom complet de l'autre, d'après la ligne `package` de son fichier ?
+>>decomposition
+- `Client` seul désigne `fr.gouv.finances.enfip.serie5.garage.Client`, grâce à l'import.
+- `fr.gouv.finances.enfip.serie5.banque.Client` : le nom complet, écrit à la fois pour le type de la variable et après `new`.
+- Chaque objet a ses propres méthodes : `getCarte()` pour le garage, `getIban()` pour la banque.
+>>erreur
+- Écrire `Client` seul pour les deux : les deux variables sont alors des clients du garage, qui n'ont pas de méthode `getIban()`. {MSG}
+>>erreur_code
+Client clientGarage = new Client(nom);
+Client clientBanque = new Client(nom);
+String fiche = clientGarage.getCarte() + " / " + clientBanque.getIban();
+
+@@NOTION N4 · Le modificateur package-private
+fichier: PackagePriveDemo
+piege: run
+>>idee
+Entre `public` (toutes les classes) et `private` (la classe seule), il existe un niveau intermédiaire : sans aucun modificateur, un attribut ou une méthode est accessible aux classes du même package, et à elles seules. Le cours l'appelle package-private. On s'en sert pour réserver une méthode aux classes qui travaillent ensemble dans un package : dans l'exemple du cours, seule la réception de l'atelier peut retirer une voiture du stock.
+>>syntaxe
+public class Stock {
+    public int getStock() { return stock; }   // toutes les classes
+    void retirerVoiture() { stock--; }        // les classes du package seulement
+}
+>>code
+public class PackagePriveDemo {
+    public static void main(String[] args) {
+        Caisse caisse = new Caisse();
+        caisse.encaisser(300);
+        caisse.remettreAZero();
+        System.out.println(caisse.getMontant());
+    }
+}
+
+class Caisse {
+    private int montant;
+
+    public void encaisser(int somme) {
+        montant = montant + somme;
+    }
+
+    void remettreAZero() {
+        montant = 0;
+    }
+
+    public int getMontant() {
+        return montant;
+    }
+}
+>>retenir
+- Ici, `PackagePriveDemo` et `Caisse` sont dans le même package (le même fichier) : l'appel `caisse.remettreAZero()` est permis. Depuis une classe d'un autre package, il serait refusé.
+- Le tableau du cours, du plus ouvert au plus fermé : `public` (toutes les classes), rien (le package), `protected` (le package et les classes filles ; l'héritage n'est pas au programme de ce module), `private` (la classe seule).
+>>piege
+oublier `private` devant un attribut : il devient package-private, et une autre classe du package peut le modifier directement ; ce programme affiche {PIEGE}.
+>>piege_code
+public class PiegeAttribut {
+    public static void main(String[] args) {
+        Compte compte = new Compte();
+        compte.solde = -500;
+        System.out.println(compte.solde);
+    }
+}
+
+class Compte {
+    int solde;
+}
+
+@@EX 06 · P2 · Un coffre qu'on ne vide pas de l'extérieur
+app: AppProgression
+signature: public int etape6()
+fichier_classe: atelier/Coffre
+imports: fr.gouv.finances.enfip.serie5.atelier.Coffre
+notions: N4
+>>consigne
+Dans `atelier/Coffre.java`, la méthode `vider()` est publique : n'importe quelle classe de l'application peut vider le coffre. Rends-la package-private, pour que seules les classes du package `atelier` puissent l'appeler ; `deposer` et `getContenu` restent publiques. Dans l'étape 6, crée un coffre, dépose 120 puis 80, et crée `contenu` : ce que contient le coffre.
+>>solution
+Coffre coffre = new Coffre();
+coffre.deposer(120);
+coffre.deposer(80);
+int contenu = coffre.getContenu();
+>>apres
+return contenu;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 06 : la classe Coffre, du package atelier
+public class Coffre {
+
+    private int contenu;
+
+    public void deposer(int montant) {
+        contenu = contenu + montant;
+    }
+
+    // Réserve cette méthode aux classes du package atelier.
+    public void vider() {
+        contenu = 0;
+    }
+
+    public int getContenu() {
+        return contenu;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 06 : la classe Coffre, du package atelier
+public class Coffre {
+
+    private int contenu;
+
+    public void deposer(int montant) {
+        contenu = contenu + montant;
+    }
+
+    void vider() {
+        contenu = 0;
+    }
+
+    public int getContenu() {
+        return contenu;
+    }
+}
+>>tests
+import java.lang.reflect.Modifier
+import fr.gouv.finances.enfip.serie5.atelier.Coffre
+ex "120 puis 80" : etape6() => 200
+"deux appels, deux coffres neufs" {
+    assertEquals(200, app.etape6());
+    assertEquals(200, app.etape6());
+}
+"vider est réservée au package, le reste est public" {
+    int m = Coffre.class.getDeclaredMethod("vider").getModifiers();
+    assertFalse(Modifier.isPublic(m) || Modifier.isProtected(m) || Modifier.isPrivate(m), "vider() doit être package-private");
+    assertTrue(Modifier.isPublic(Coffre.class.getDeclaredMethod("deposer", int.class).getModifiers()), "deposer doit rester public");
+    assertTrue(Modifier.isPublic(Coffre.class.getDeclaredMethod("getContenu").getModifiers()), "getContenu doit rester public");
+}
+>>indice
+Quels modificateurs connais-tu, et lequel faut-il écrire pour « le package seulement » ?
+>>decomposition
+- `void vider()` : aucun modificateur, donc package-private ; seules les classes de `fr.gouv.finances.enfip.serie5.atelier` peuvent l'appeler.
+- L'étape est dans le package `fr.gouv.finances.enfip.serie5` : un autre package, même si son nom est le début de celui de l'atelier. Elle peut déposer et lire le contenu, plus vider.
+>>erreur
+- Appeler `vider()` depuis l'étape : `AppProgression` n'est pas dans le package `atelier`. {MSG}
+>>erreur_code
+Coffre coffre = new Coffre();
+coffre.deposer(120);
+coffre.deposer(80);
+coffre.vider();
+int contenu = coffre.getContenu();
+
+@@NOTION N5 · Une seule classe publique par fichier
+fichier: FichierDemo
+piege: ecj
+>>idee
+Un fichier `.java` contient au plus une classe publique, et elle porte le nom du fichier : `Stock.java` contient `public class Stock`. Il peut contenir d'autres classes, écrites sans modificateur : elles sont alors package-private, utilisables seulement dans leur package. C'est ce que font les exemples des notions depuis la série 4 : une classe publique, avec `main`, et une petite classe à côté.
+>>syntaxe
+// fichier Etiquette.java
+public class Etiquette { }   // publique : même nom que le fichier
+class Format { }             // sans modificateur : réservée au package
+>>code
+public class FichierDemo {
+    public static void main(String[] args) {
+        Arrondi arrondi = new Arrondi();
+        System.out.println(arrondi.auCentime(12.3456));
+    }
+}
+
+class Arrondi {
+    double auCentime(double x) {
+        return Math.round(x * 100) / 100.0;
+    }
+}
+>>retenir
+- `Arrondi` n'est pas publique : aucune classe d'un autre package ne peut l'utiliser, ni l'importer.
+- C'est la remarque du tableau du cours : une seule classe publique par fichier, au nom du fichier.
+>>piege
+rendre publique la seconde classe : avec `public class Arrondi`, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeDeuxPubliques {
+    public static void main(String[] args) {
+        System.out.println(new Arrondi().auCentime(12.3456));
+    }
+}
+
+public class Arrondi {
+    double auCentime(double x) {
+        return Math.round(x * 100) / 100.0;
+    }
+}
+
+@@EX 07 · P2 · L'étiquette et son format
+app: AppProgression
+signature: public String etape7()
+fichier_classe: atelier/Etiquette
+imports: fr.gouv.finances.enfip.serie5.atelier.Etiquette
+notions: N5
+>>consigne
+Le fichier `atelier/Etiquette.java` contient deux classes publiques, `Etiquette` et `Format` : il ne compile pas. `Format` ne sert qu'à `Etiquette`, dans le même package : retire-lui son `public`. Dans l'étape 7, crée `texte` : ce qu'imprime l'étiquette du libellé `"dossier 12"`.
+>>solution
+Etiquette etiquette = new Etiquette("dossier 12");
+String texte = etiquette.imprimer();
+>>apres
+return texte;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 07 : le fichier Etiquette.java contient deux classes
+public class Etiquette {
+
+    private String libelle;
+
+    public Etiquette(String libelle) {
+        this.libelle = libelle;
+    }
+
+    public String imprimer() {
+        return new Format().encadrer(libelle.toUpperCase());
+    }
+}
+
+public class Format {
+
+    String encadrer(String texte) {
+        return "[" + texte + "]";
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 07 : le fichier Etiquette.java contient deux classes
+public class Etiquette {
+
+    private String libelle;
+
+    public Etiquette(String libelle) {
+        this.libelle = libelle;
+    }
+
+    public String imprimer() {
+        return new Format().encadrer(libelle.toUpperCase());
+    }
+}
+
+class Format {
+
+    String encadrer(String texte) {
+        return "[" + texte + "]";
+    }
+}
+>>tests
+import java.lang.reflect.Modifier
+import fr.gouv.finances.enfip.serie5.atelier.Etiquette
+ex "dossier 12" : etape7() => "[DOSSIER 12]"
+"un autre libellé" : new Etiquette("courrier").imprimer() => "[COURRIER]"
+"Format n'est plus publique" {
+    Class<?> format = Class.forName("fr.gouv.finances.enfip.serie5.atelier.Format");
+    assertFalse(Modifier.isPublic(format.getModifiers()), "Format ne doit plus être public");
+    assertEquals("[A]", new Etiquette("a").imprimer());
+}
+>>indice
+Laquelle des deux classes doit porter le nom du fichier, et donc rester publique ? Que devient l'autre sans modificateur ?
+>>decomposition
+- `public class Etiquette` reste publique : c'est la classe au nom du fichier, que l'étape utilise depuis un autre package.
+- `class Format` : sans modificateur, elle est package-private ; `Etiquette`, du même package, peut toujours s'en servir.
+>>erreur
+- Retirer le `public` d'`Etiquette` au lieu de celui de `Format` : la classe au nom du fichier doit rester publique, et l'étape, d'un autre package, ne la voit plus. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 07 : le fichier Etiquette.java contient deux classes
+class Etiquette {
+
+    private String libelle;
+
+    public Etiquette(String libelle) {
+        this.libelle = libelle;
+    }
+
+    public String imprimer() {
+        return new Format().encadrer(libelle.toUpperCase());
+    }
+}
+
+public class Format {
+
+    String encadrer(String texte) {
+        return "[" + texte + "]";
+    }
+}
+
+@@NOTION N6 · Les classes enveloppantes
+fichier: EnveloppeDemo
+piege: ecj
+>>idee
+Les types primitifs (`int`, `double`, `boolean`, `char` et les autres) ne sont pas des objets : ils n'ont pas de méthodes, et ne peuvent pas « ne rien valoir ». Java fournit pour chacun une classe enveloppante (le cours dit aussi wrapper), qui range la valeur dans un objet : `Integer` pour `int`, `Double` pour `double`, `Boolean`, `Character`, `Long`, `Float`, `Short` et `Byte`. Comme toute variable objet, une variable `Integer` peut valoir `null` : c'est pratique pour une valeur pas encore connue, comme une note non saisie.
+>>syntaxe
+Integer note = null;     // pas encore de note
+if (note == null) {      // == est le bon outil pour tester null
+    // rien à afficher
+}
+>>code
+public class EnveloppeDemo {
+    public static void main(String[] args) {
+        Integer etage = null;
+        Double taux = null;
+        System.out.println("étage : " + etage);
+        System.out.println(etage == null);
+        System.out.println(taux == null ? "taux inconnu" : "taux connu");
+    }
+}
+>>retenir
+- Une variable `int` vaut toujours un nombre (0 par défaut pour un attribut) ; une variable `Integer` peut en plus valoir `null`, qui veut dire « aucun objet ».
+- Concaténer `null` à un texte écrit simplement `null`.
+>>piege
+donner `null` à un type primitif : avec `int etage = null;`, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeNullPrimitif {
+    public static void main(String[] args) {
+        int etage = null;
+        System.out.println(etage);
+    }
+}
+
+@@EX 08 · P2 · Une note pas encore saisie
+app: AppProgression
+signature: public String etape8(Integer note)
+notions: N6
+>>consigne
+Une note peut ne pas être encore saisie : elle vaut alors `null`. Crée `affichage` : `"non noté"` si `note` vaut `null`, sinon la note suivie de `"/20"` (par exemple `14/20`).
+>>solution
+String affichage;
+if (note == null) {
+    affichage = "non noté";
+} else {
+    affichage = note + "/20";
+}
+>>apres
+return affichage;
+>>tests
+ex "14" : etape8(14) => "14/20"
+ex "pas de note" : etape8(null) => "non noté"
+"zéro est une vraie note" : etape8(0) => "0/20"
+>>rappel
+La condition `if` / `else` (série 2, Notions N1 et N2) : le bloc du `if` s'exécute si la condition est vraie, celui du `else` sinon. Exemple d'une autre forme :
+
+```java
+String tarif;
+if (age < 26) {
+    tarif = "réduit";
+} else {
+    tarif = "plein";
+}
+```
+>>indice
+Comment savoir si une variable objet ne désigne aucun objet ? Que donne la concaténation d'un `Integer` et d'un texte ?
+>>decomposition
+- `note == null` : ici, `==` est le bon outil, car on demande si la variable désigne un objet, et non si deux nombres sont égaux.
+- `note + "/20"` : la concaténation écrit la valeur de l'objet, `14/20`.
+- 0 est une vraie note : seul `null` veut dire « pas de note ».
+>>erreur
+- Tester `note == 0` au lieu de `null` : pour comparer à 0, Java doit lire la valeur de `note` (Notion N10), ce qui est impossible quand elle vaut `null`. {MSG}
+>>erreur_code
+String affichage;
+if (note == 0) {
+    affichage = "non noté";
+} else {
+    affichage = note + "/20";
+}
+
+@@NOTION N7 · Créer un wrapper et lire sa valeur
+fichier: ValeurDemo
+piege: ecj
+>>idee
+Pour ranger une valeur primitive dans un wrapper, on appelle la méthode `valueOf` de la classe : `Integer.valueOf(12)`. Le cours montre aussi le constructeur `new Integer(12)`, mais il est dépassé (voir le piège). Pour récupérer la valeur primitive, on appelle la méthode `typeValue()` du wrapper, comme dit le cours : `intValue()`, `doubleValue()`, `booleanValue()`. Un wrapper de nombre sait donner sa valeur dans les autres types de nombres : un `Integer` répond aussi à `doubleValue()`.
+>>syntaxe
+Integer quantite = Integer.valueOf(12);   // int vers Integer
+int brut = quantite.intValue();           // Integer vers int
+double d = quantite.doubleValue();        // Integer vers double
+>>code
+public class ValeurDemo {
+    public static void main(String[] args) {
+        Double prix = Double.valueOf(19.99);
+        int euros = prix.intValue();
+        long arrondi = Math.round(prix.doubleValue());
+        System.out.println(prix + " " + euros + " " + arrondi);
+    }
+}
+>>retenir
+- `prix.intValue()` sur un `Double` tronque (19), comme le cast `(int)` de la série 1.
+- Le cours dit qu'on crée un wrapper avec `new Integer(12)` ; en réalité ce constructeur est dépassé depuis Java 9, et marqué pour suppression depuis Java 16 : `Integer.valueOf(12)` le remplace.
+>>piege
+utiliser le constructeur du cours : sur `new Integer(12)`, VS Code affiche l'avertissement {PIEGE}.
+>>piege_code
+public class PiegeConstructeur {
+    public static void main(String[] args) {
+        Integer quantite = new Integer(12);
+        System.out.println(quantite);
+    }
+}
+
+@@EX 09 · P2 · La moyenne de deux relevés
+app: AppProgression
+signature: public double etape9(Integer premier, Integer second)
+notions: N7
+>>consigne
+Deux relevés de compteur arrivent sous forme d'`Integer` (jamais `null` ici). Crée `moyenne` : leur moyenne, en `double`, en lisant leurs valeurs avec `doubleValue()`.
+>>solution
+double moyenne = (premier.doubleValue() + second.doubleValue()) / 2;
+>>apres
+return moyenne;
+>>tests
+ex "12 et 13" : etape9(12, 13) ~> 12.5
+ex "40 et 40" : etape9(40, 40) ~> 40.0
+"un relevé négatif" : etape9(-3, 4) ~> 0.5
+>>indice
+Quelle méthode donne la valeur d'un `Integer` sous forme de `double` ? Pourquoi est-ce important avant de diviser par 2 ?
+>>decomposition
+- `premier.doubleValue()` : la valeur du relevé, en `double` (12.0).
+- La somme de deux `double`, divisée par 2 : une division réelle, qui donne 12.5.
+>>erreur
+- Lire les valeurs avec `intValue()` : la somme est un `int`, et la division par 2 est entière. {MSG}
+>>erreur_code
+double moyenne = (premier.intValue() + second.intValue()) / 2;
+
+@@NOTION N8 · Convertir un texte en nombre
+fichier: TexteNombreDemo
+piege: run
+>>idee
+Une saisie dans un formulaire ou une ligne de fichier arrive toujours sous forme de texte. Les wrappers savent convertir un texte en nombre : `Integer.valueOf("42")` renvoie l'`Integer` 42, et `Double.valueOf("12.5")` le `Double` 12.5. Le texte doit être un nombre bien écrit : des chiffres, un signe éventuel, et un point (pas une virgule) pour les décimales ; sinon, la conversion lève une `NumberFormatException`.
+>>syntaxe
+Integer age = Integer.valueOf("42");
+Double taux = Double.valueOf("5.5");
+>>code
+public class TexteNombreDemo {
+    public static void main(String[] args) {
+        Integer code = Integer.valueOf("0075");
+        Double surface = Double.valueOf("-12.50");
+        System.out.println(code + " " + surface);
+        System.out.println(code.intValue() + 1);
+    }
+}
+>>retenir
+- Les zéros de tête disparaissent : le nombre 75 ne garde aucune trace de `"0075"`. Pour un code postal ou un numéro, on garde le texte.
+- `Integer.valueOf` renvoie un objet ; `intValue()` (Notion N7) en tire l'`int`.
+>>piege
+convertir un texte qui contient une unité : `Integer.valueOf("12 €")` arrête le programme sur {PIEGE}.
+>>piege_code
+public class PiegeConversion {
+    public static void main(String[] args) {
+        Integer montant = Integer.valueOf("12 €");
+        System.out.println(montant);
+    }
+}
+
+@@EX 10 · P2 · Un nombre de pièces saisi au clavier
+app: AppProgression
+signature: public int etape10(String saisie)
+notions: N8
+>>consigne
+Le formulaire renvoie le nombre de pièces du logement sous forme de texte, comme `"4"`. Crée `pieces` : ce nombre, en `int`, en utilisant `Integer.valueOf` puis `intValue()`.
+>>solution
+int pieces = Integer.valueOf(saisie).intValue();
+>>apres
+return pieces;
+>>tests
+ex "4" : etape10("4") => 4
+ex "12" : etape10("12") => 12
+"avec un zéro devant" : etape10("07") => 7
+"un texte qui n'est pas un nombre" : etape10("quatre") !> NumberFormatException
+>>indice
+Quelle méthode de `Integer` reçoit un texte ? Que renvoie-t-elle, et comment en tirer un `int` ?
+>>decomposition
+- `Integer.valueOf(saisie)` : le texte `"4"` devient l'objet `Integer` qui vaut 4.
+- `.intValue()` : sa valeur primitive, que l'étape renvoie.
+- `"quatre"` n'est pas un nombre écrit en chiffres : la conversion lève une `NumberFormatException`, celle qu'attend le dernier test.
+>>erreur
+- Convertir avec un cast : `(int) saisie` est refusé, un texte ne devient pas un nombre par un cast. {MSG}
+>>erreur_code
+int pieces = (int) saisie;
+
+@@NOTION N9 · Comparer deux wrappers
+fichier: ComparerDemo
+piege: run
+>>idee
+Un wrapper est un objet : `==` entre deux `Integer` compare leurs références (est-ce le même objet ?), comme pour les `String` de la série 3, et non leurs valeurs. Pour comparer les valeurs, on utilise la méthode `equals` des wrappers : `a.equals(b)`. Attention, `equals` vérifie aussi le type : un `Integer` n'est jamais égal à un `Long`, même de même valeur.
+>>syntaxe
+Integer a = Integer.valueOf(1500);
+Integer b = Integer.valueOf(1500);
+boolean memeValeur = a.equals(b);   // true
+>>code
+public class ComparerDemo {
+    public static void main(String[] args) {
+        Integer stock = Integer.valueOf(2500);
+        Integer commande = Integer.valueOf(2500);
+        Long grand = Long.valueOf(2500);
+        System.out.println(stock.equals(commande));
+        System.out.println(stock.equals(grand));
+        System.out.println(stock.intValue() == grand.longValue());
+    }
+}
+>>retenir
+- `stock.equals(grand)` vaut `false` : même nombre, mais un `Integer` et un `Long`. Comparer les valeurs primitives (`intValue()`, `longValue()`) avec `==` fonctionne.
+- Avec `==`, deux `Integer` de petite valeur (de -128 à 127) semblent égaux, car Java réutilise les mêmes objets pour ces valeurs : le test passe avec 100 et échoue avec 1500. Ne compte jamais là-dessus.
+>>piege
+comparer deux `Integer` avec `==` : avec deux `Integer.valueOf(1500)`, `a == b` affiche {PIEGE}.
+>>piege_code
+public class PiegeEgalite {
+    public static void main(String[] args) {
+        Integer a = Integer.valueOf(1500);
+        Integer b = Integer.valueOf(1500);
+        System.out.println(a == b);
+    }
+}
+
+@@EX 11 · P2 · Le montant attendu et le montant reçu
+app: AppProgression
+signature: public boolean etape11(Integer attendu, Integer recu)
+notions: N9
+>>consigne
+Crée `conforme` : vrai si le montant reçu a la même valeur que le montant attendu (deux `Integer`, jamais `null` ici).
+>>solution
+boolean conforme = attendu.equals(recu);
+>>apres
+return conforme;
+>>tests
+ex "1500 et 1500" : etape11(1500, 1500) => true
+ex "1500 et 1499" : etape11(1500, 1499) => false
+"deux objets créés à part" : etape11(Integer.valueOf(2026), Integer.valueOf(2026)) => true
+"petites valeurs" : etape11(100, 100) => true
+>>indice
+Que compare `==` entre deux objets ? Quelle méthode compare leurs valeurs ?
+>>decomposition
+- `attendu.equals(recu)` : compare les valeurs des deux objets.
+- Les tests créent des `Integer` de 1500 et 2026 : des objets distincts, de même valeur.
+>>erreur
+- Comparer avec `==` : deux `Integer` de même valeur peuvent être deux objets différents. Le test des petites valeurs passe quand même (100 est réutilisé par Java), ce qui rend l'erreur sournoise. {MSG}
+>>erreur_code
+boolean conforme = attendu == recu;
+
+@@NOTION N10 · L'autoboxing et l'autounboxing
+fichier: AutoboxingDemo
+piege: run
+>>idee
+Le cours appelle boxing la mise d'une valeur primitive dans son wrapper (`Integer.valueOf(5)`), et unboxing l'opération inverse (`intValue()`). Depuis Java 5, le compilateur les écrit pour nous quand il en a besoin : c'est l'autoboxing et l'autounboxing. On peut donc écrire `Integer x = 5;`, `int y = x;`, ou calculer directement avec des `Integer`. Attention : l'autounboxing d'un `Integer` qui vaut `null` lève une `NullPointerException`.
+>>syntaxe
+Integer total = 5;      // autoboxing : Integer.valueOf(5)
+int brut = total;       // autounboxing : total.intValue()
+total = total + 1;      // les deux : Integer.valueOf(total.intValue() + 1)
+>>code
+public class AutoboxingDemo {
+    public static void main(String[] args) {
+        Integer[] passages = { 12, 7, 30 };
+        int somme = 0;
+        for (int i = 0; i < passages.length; i++) {
+            somme = somme + passages[i];
+        }
+        Double moyenne = somme / 3.0;
+        System.out.println(somme + " " + moyenne);
+    }
+}
+>>retenir
+- Dans `{ 12, 7, 30 }`, chaque `int` devient un `Integer` (autoboxing) ; dans `somme + passages[i]`, chaque `Integer` redonne son `int` (autounboxing).
+- Le résultat est le même qu'avec `valueOf` et `intValue()` : c'est le compilateur qui les écrit à ta place.
+>>piege
+additionner un `Integer` qui vaut `null` : le programme s'arrête sur {PIEGE}.
+>>piege_code
+public class PiegeUnboxing {
+    static Integer reste;
+
+    public static void main(String[] args) {
+        int total = 10 + reste;
+        System.out.println(total);
+    }
+}
+
+@@EX 12 · P2 · Le total des montants renseignés
+app: AppProgression
+signature: public int etape12(Integer[] montants)
+notions: N10
+>>consigne
+Dans le tableau `montants`, une case vaut `null` quand le montant n'a pas été renseigné. Crée `total` : la somme des montants renseignés, en additionnant directement les `Integer` (autounboxing).
+>>solution
+int total = 0;
+for (int i = 0; i < montants.length; i++) {
+    if (montants[i] != null) {
+        total = total + montants[i];
+    }
+}
+>>apres
+return total;
+>>tests
+ex "trois montants" : etape12(new Integer[] { 100, 250, 50 }) => 400
+ex "un montant manquant" : etape12(new Integer[] { 100, null, 50 }) => 150
+"tous manquants" : etape12(new Integer[] { null, null }) => 0
+"tableau vide" : etape12(new Integer[0]) => 0
+>>rappel
+Parcourir un tableau (série 2, Notion N5) : l'indice va de 0 à `length - 1`. Exemple d'une autre forme :
+
+```java
+for (int i = 0; i < releves.length; i++) {
+    System.out.println(releves[i]);
+}
+```
+>>indice
+Que faut-il vérifier sur une case avant de l'additionner ? Une fois cette vérification faite, faut-il appeler `intValue()` ?
+>>decomposition
+- `montants[i] != null` : on n'additionne que les cases renseignées.
+- `total + montants[i]` : l'`Integer` de la case redonne son `int` tout seul (autounboxing), inutile d'écrire `intValue()`.
+>>erreur
+- Oublier de tester `null` : l'autounboxing de la case vide arrête la méthode. {MSG}
+>>erreur_code
+int total = 0;
+for (int i = 0; i < montants.length; i++) {
+    total = total + montants[i];
+}
+
+@@NOTION N11 · La valeur d'un caractère chiffre
+fichier: ValeurChiffreDemo
+piege: run
+>>idee
+Chaque wrapper offre aussi des méthodes utilitaires, appelées avec le nom de la classe. Le cours montre `Character.getNumericValue(c)` : elle renvoie la valeur d'un caractère chiffre (`'7'` donne 7), de 10 à 35 pour les lettres de A à Z (minuscules comme majuscules), et -1 pour un caractère sans valeur, comme un espace ou un tiret.
+>>syntaxe
+int valeur = Character.getNumericValue('7');   // 7
+>>code
+public class ValeurChiffreDemo {
+    public static void main(String[] args) {
+        String plaque = "AB-12";
+        for (int i = 0; i < plaque.length(); i++) {
+            char c = plaque.charAt(i);
+            System.out.println(c + " : " + Character.getNumericValue(c));
+        }
+    }
+}
+>>retenir
+- Les lettres ont une valeur (de 10 à 35) : pour savoir si un caractère est un chiffre, il faut vérifier que sa valeur est comprise entre 0 et 9.
+- La méthode s'appelle sur la classe, `Character.getNumericValue(c)`, comme `Math.round(x)` en série 1.
+>>piege
+confondre le caractère et sa valeur : `int v = '7';` range le code du caractère, et `System.out.println(v)` affiche {PIEGE}.
+>>piege_code
+public class PiegeCodeCaractere {
+    public static void main(String[] args) {
+        int v = '7';
+        System.out.println(v);
+    }
+}
+
+@@EX 13 · P2 · La somme des chiffres d'un code
+app: AppProgression
+signature: public int etape13(String code)
+notions: N11
+>>consigne
+Un code ne contient que des chiffres, comme `"2026"`. Crée `somme` : la somme de ses chiffres (2 + 0 + 2 + 6 = 10), en lisant la valeur de chaque caractère avec `Character.getNumericValue`.
+>>solution
+int somme = 0;
+for (int i = 0; i < code.length(); i++) {
+    somme = somme + Character.getNumericValue(code.charAt(i));
+}
+>>apres
+return somme;
+>>tests
+ex "2026" : etape13("2026") => 10
+ex "9" : etape13("9") => 9
+"que des zéros" : etape13("000") => 0
+"code vide" : etape13("") => 0
+>>rappel
+Parcourir une chaîne avec `charAt` (série 3, Notion N4) : `texte.charAt(i)` renvoie le caractère d'indice `i`, de 0 à `length() - 1`. Exemple d'une autre forme :
+
+```java
+for (int i = 0; i < mot.length(); i++) {
+    char lettre = mot.charAt(i);
+    System.out.print(lettre + " ");
+}
+```
+>>indice
+Que faut-il parcourir, et jusqu'à quel indice ? Que renvoie `getNumericValue` pour le caractère `'2'` ?
+>>decomposition
+- La boucle parcourt les indices de 0 à `code.length() - 1`.
+- `Character.getNumericValue(code.charAt(i))` : la valeur du chiffre (2 pour `'2'`), que l'on ajoute à la somme.
+>>erreur
+- Additionner les caractères eux-mêmes : `somme + code.charAt(i)` ajoute les codes des caractères (50 pour `'2'`). {MSG}
+>>erreur_code
+int somme = 0;
+for (int i = 0; i < code.length(); i++) {
+    somme = somme + code.charAt(i);
+}
+
+@@EX 14 · P2 · Deux saisies du même nombre
+app: AppProgression
+signature: public boolean etape14(String premiere, String seconde)
+notions: N8, N9
+>>consigne
+Deux agents ont saisi le même nombre de jours, mais pas forcément de la même façon (`"007"` et `"7"`). Crée `memeNombre` : vrai si les deux saisies représentent le même nombre, en convertissant chacune avec `Integer.valueOf`, puis en comparant les deux `Integer` obtenus.
+>>solution
+boolean memeNombre = Integer.valueOf(premiere).equals(Integer.valueOf(seconde));
+>>apres
+return memeNombre;
+>>tests
+ex "007 et 7" : etape14("007", "7") => true
+ex "12 et 21" : etape14("12", "21") => false
+"grands nombres" : etape14("2026", "02026") => true
+"le signe compte" : etape14("-5", "5") => false
+>>indice
+Que donne la comparaison des deux textes `"007"` et `"7"` ? Et celle des deux nombres qu'ils représentent ? Avec quelle méthode compare-t-on deux `Integer` ?
+>>decomposition
+- `Integer.valueOf(premiere)` et `Integer.valueOf(seconde)` : deux objets `Integer`, sans les zéros de tête.
+- `.equals(Integer.valueOf(seconde))` compare les valeurs ; `==` échouerait pour 2026, au-delà de 127 (Notion N9).
+>>erreur
+- Comparer les textes avec `equals` : `"007"` et `"7"` sont deux textes différents, même s'ils représentent le même nombre. {MSG}
+>>erreur_code
+boolean memeNombre = premiere.equals(seconde);
+
+@@PALIER 3 — Niveau cours
+>>intro
+Des exercices du niveau des TP du cours, qui combinent les packages et les wrappers. Les étapes sont dans `AppNiveauCours.java`.
+
+@@EX 15 · P3 · Le total d'un relevé saisi en texte
+app: AppNiveauCours
+signature: public int etape15(String[] saisies)
+notions: N8, N10
+>>consigne
+Chaque case de `saisies` contient un nombre écrit en texte, comme `"120"`. Crée `total` : la somme de ces nombres.
+>>solution
+int total = 0;
+for (int i = 0; i < saisies.length; i++) {
+    total = total + Integer.valueOf(saisies[i]);
+}
+>>apres
+return total;
+>>tests
+ex "120, 35 et 5" : etape15(new String[] { "120", "35", "5" }) => 160
+ex "-10 et 10" : etape15(new String[] { "-10", "10" }) => 0
+"un zéro devant" : etape15(new String[] { "007" }) => 7
+"aucune saisie" : etape15(new String[0]) => 0
+>>indice
+Que faut-il faire de chaque texte avant de l'additionner ? Faut-il ensuite appeler `intValue()` ?
+>>decomposition
+- `Integer.valueOf(saisies[i])` : le texte devient un `Integer`.
+- `total + Integer.valueOf(saisies[i])` : l'`Integer` redonne son `int` tout seul (autounboxing).
+>>erreur
+- Additionner les textes sans les convertir : `total + saisies[i]` est un texte, qui ne peut pas aller dans un `int`. {MSG}
+>>erreur_code
+int total = 0;
+for (int i = 0; i < saisies.length; i++) {
+    total = total + saisies[i];
+}
+
+@@EX 16 · P3 · La moyenne sans les absents
+app: AppNiveauCours
+signature: public Double etape16(Integer[] notes)
+notions: N6, N10
+>>consigne
+Dans `notes`, `null` marque un élève absent. Crée `moyenne` : la moyenne des notes des présents, ou `null` si personne n'était présent.
+>>solution
+int somme = 0;
+int presents = 0;
+for (int i = 0; i < notes.length; i++) {
+    if (notes[i] != null) {
+        somme = somme + notes[i];
+        presents++;
+    }
+}
+Double moyenne = null;
+if (presents > 0) {
+    moyenne = (double) somme / presents;
+}
+>>apres
+return moyenne;
+>>tests
+ex "12, absent, 15" : etape16(new Integer[] { 12, null, 15 }) => 13.5
+ex "une seule note" : etape16(new Integer[] { 7 }) => 7.0
+"un zéro compte" : etape16(new Integer[] { 0, 20, null }) => 10.0
+"personne de présent" {
+    assertNull(app.etape16(new Integer[] { null, null }));
+    assertNull(app.etape16(new Integer[0]));
+}
+>>indice
+Que faut-il compter, en plus de la somme ? Par quoi divise-t-on ? Quelle valeur renvoyer quand il n'y a personne, et quel type permet de la renvoyer ?
+>>decomposition
+- On compte les présents en même temps qu'on additionne leurs notes.
+- `(double) somme / presents` : le cast avant la division évite la division entière (13.5 et non 13).
+- Le type de retour `Double` permet de renvoyer `null` : un `double` ne le pourrait pas.
+>>erreur
+- Diviser par la longueur du tableau : les absents sont comptés comme des zéros. {MSG}
+>>erreur_code
+int somme = 0;
+for (int i = 0; i < notes.length; i++) {
+    if (notes[i] != null) {
+        somme = somme + notes[i];
+    }
+}
+Double moyenne = null;
+if (notes.length > 0) {
+    moyenne = (double) somme / notes.length;
+}
+
+@@EX 17 · P3 · Rien que des chiffres ?
+app: AppNiveauCours
+signature: public boolean etape17(String code)
+notions: N11
+>>consigne
+Crée `numerique` : vrai si `code` n'est pas vide et ne contient que des chiffres de 0 à 9, en t'appuyant sur `Character.getNumericValue` (rappel : les lettres valent de 10 à 35, les autres caractères -1).
+>>solution
+boolean numerique = code.length() > 0;
+for (int i = 0; i < code.length(); i++) {
+    int valeur = Character.getNumericValue(code.charAt(i));
+    if (valeur < 0 || valeur > 9) {
+        numerique = false;
+    }
+}
+>>apres
+return numerique;
+>>tests
+ex "31000" : etape17("31000") => true
+ex "31A00" : etape17("31A00") => false
+"code vide" : etape17("") => false
+"une espace" : etape17("31 000") => false
+"un tiret" : etape17("-5") => false
+>>indice
+Quelles valeurs de `getNumericValue` correspondent à un chiffre ? Quelle valeur de départ donner à `numerique`, pour qu'un code vide soit refusé ?
+>>decomposition
+- `code.length() > 0` : un code vide n'est pas numérique ; sinon on part de `true`.
+- Un seul caractère hors de 0 à 9 suffit à passer `numerique` à `false`.
+- `valeur < 0 || valeur > 9` élimine à la fois les lettres (10 et plus) et le reste (-1).
+>>erreur
+- Ne tester que -1 : les lettres, qui valent de 10 à 35, passent pour des chiffres. {MSG}
+>>erreur_code
+boolean numerique = code.length() > 0;
+for (int i = 0; i < code.length(); i++) {
+    int valeur = Character.getNumericValue(code.charAt(i));
+    if (valeur == -1) {
+        numerique = false;
+    }
+}
+
+@@EX 18 · P3 · Le plus grand de deux relevés
+app: AppNiveauCours
+signature: public Integer etape18(Integer a, Integer b)
+notions: N6, N10
+>>consigne
+Un relevé manquant vaut `null`. Crée `plusGrand` : le plus grand des deux relevés ; si l'un manque, l'autre ; si les deux manquent, `null`.
+>>solution
+Integer plusGrand;
+if (a == null) {
+    plusGrand = b;
+} else if (b == null) {
+    plusGrand = a;
+} else if (a > b) {
+    plusGrand = a;
+} else {
+    plusGrand = b;
+}
+>>apres
+return plusGrand;
+>>tests
+ex "12 et 30" : etape18(12, 30) => 30
+ex "a manque" : etape18(null, 7) => 7
+"b manque" : etape18(9, null) => 9
+"égaux" : etape18(1500, 1500) => 1500
+"les deux manquent" {
+    assertNull(app.etape18(null, null));
+}
+>>rappel
+Enchaîner les cas avec `else if` (série 2, Notion N3) : les conditions sont testées dans l'ordre, et seul le premier bloc vrai s'exécute. Exemple d'une autre forme :
+
+```java
+if (vitesse > 130) {
+    amende = 135;
+} else if (vitesse > 110) {
+    amende = 68;
+} else {
+    amende = 0;
+}
+```
+>>indice
+Dans quel ordre tester les cas, pour ne jamais comparer un `null` ? Si `a` vaut `null`, que renvoyer, que `b` manque ou non ?
+>>decomposition
+- Les deux tests de `null` viennent d'abord : si `a` manque, `b` est la réponse, même s'il vaut `null` lui aussi.
+- `a > b` n'est évalué qu'avec deux objets : l'autounboxing compare alors leurs valeurs.
+>>erreur
+- Comparer avant de tester `null` : `a > b` lit les valeurs des deux objets, et s'arrête si l'un manque. {MSG}
+>>erreur_code
+Integer plusGrand;
+if (a > b) {
+    plusGrand = a;
+} else if (b == null) {
+    plusGrand = a;
+} else {
+    plusGrand = b;
+}
+
+@@EX 19 · P3 · Des zéros devenus null
+app: AppNiveauCours
+signature: public Integer[] etape19(int[] releves)
+notions: N6, N10
+>>consigne
+L'ancien logiciel notait 0 pour « pas de relevé ». Crée `nettoyes` : un tableau d'`Integer` de même longueur, où chaque 0 devient `null` et où chaque autre valeur est recopiée.
+>>solution
+Integer[] nettoyes = new Integer[releves.length];
+for (int i = 0; i < releves.length; i++) {
+    if (releves[i] != 0) {
+        nettoyes[i] = releves[i];
+    }
+}
+>>apres
+return nettoyes;
+>>tests
+ex "12, 0, 5" : etape19(new int[] { 12, 0, 5 }) []> new Integer[] { 12, null, 5 }
+"aucun zéro" : etape19(new int[] { 1, 2 }) []> new Integer[] { 1, 2 }
+"que des zéros" : etape19(new int[] { 0, 0 }) []> new Integer[] { null, null }
+"tableau vide" : etape19(new int[0]) []> new Integer[0]
+>>indice
+Que vaut chaque case d'un tableau d'`Integer` juste après sa création ? Faut-il alors écrire quelque chose dans les cases des zéros ?
+>>decomposition
+- `new Integer[releves.length]` : un tableau d'objets ; chaque case vaut `null` au départ (valeur par défaut d'une case objet, série 2).
+- On ne recopie que les valeurs non nulles : `nettoyes[i] = releves[i];` met l'`int` dans un `Integer` (autoboxing). Les cases des zéros restent à `null`.
+>>erreur
+- Créer un tableau d'`int` : il ne peut pas contenir `null`, et ne correspond pas au type de retour. {MSG}
+>>erreur_code
+int[] nettoyes = new int[releves.length];
+for (int i = 0; i < releves.length; i++) {
+    if (releves[i] != 0) {
+        nettoyes[i] = releves[i];
+    }
+}
+
+@@EX 20 · P3 · Des wrappers à l'œuvre
+type: prediction
+fichier: Ex20Prediction
+notions: N8, N9, N10
+>>consigne
+Lis ce programme sans le lancer, et écris les six lignes qu'il va afficher. Puis lance-le avec `java exemples/Ex20Prediction.java` et compare.
+>>programme
+public class Ex20Prediction {
+    public static void main(String[] args) {
+        Integer a = Integer.valueOf("40");
+        Integer b = 40;
+        Integer c = Integer.valueOf(4000);
+        Integer d = 4000;
+        System.out.println(a + b);
+        System.out.println("" + a + b);
+        System.out.println(a.equals(b));
+        System.out.println(c == d);
+        System.out.println(c.equals(d));
+        System.out.println(Integer.valueOf("08") + 1);
+    }
+}
+>>solution
+Integer a = Integer.valueOf("40");           // texte vers Integer : 40
+Integer b = 40;                              // autoboxing
+Integer c = Integer.valueOf(4000);
+Integer d = 4000;                            // autoboxing : un autre objet que c
+System.out.println(a + b);                   // 80 : autounboxing, puis addition
+System.out.println("" + a + b);              // 4040 : concaténation
+System.out.println(a.equals(b));             // true : mêmes valeurs
+System.out.println(c == d);                  // false : deux objets distincts
+System.out.println(c.equals(d));             // true : mêmes valeurs
+System.out.println(Integer.valueOf("08") + 1);   // 9 : "08" vaut 8
+>>indice
+Quand `+` additionne-t-il, et quand concatène-t-il ? Que compare `==` entre deux objets ? Que devient le zéro de tête de `"08"` ?
+>>decomposition
+- `a + b` : deux `Integer`, donc l'autounboxing donne deux `int`, et `+` additionne : 80.
+- `"" + a + b` : le texte vide en tête fait de chaque `+` une concaténation : `4040`.
+- `c == d` compare deux objets distincts (4000 dépasse 127, Java ne réutilise pas l'objet) ; `equals` compare les valeurs.
+- `Integer.valueOf("08")` vaut 8 : le zéro de tête disparaît, et 8 + 1 donne 9.
+>>erreur
+- Prédire `true` pour `c == d` : deux `Integer` de même valeur, au-delà de 127, sont deux objets distincts. La sortie réelle est `false`.
+
+@@EX 21 · P3 · La réserve et son comptoir
+app: AppNiveauCours
+signature: public String etape21()
+fichier_classe: atelier/Reserve
+imports: fr.gouv.finances.enfip.serie5.atelier.Comptoir, fr.gouv.finances.enfip.serie5.atelier.Reserve
+notions: N4, N2
+>>consigne
+Comme dans l'exemple du cours (le stock et la réception de l'atelier), la réserve ne doit perdre une pièce que par une vente au comptoir. Dans `atelier/Reserve.java`, rends `sortirPiece()` package-private (le comptoir, `atelier/Comptoir.java`, déjà écrit, est dans le même package). Dans l'étape 21, crée une réserve de 2 pièces et son comptoir, vends 3 fois, puis crée `bilan` : le nombre de ventes, `" vente(s), reste "`, puis le nombre de pièces restantes.
+>>solution
+Reserve reserve = new Reserve(2);
+Comptoir comptoir = new Comptoir(reserve);
+comptoir.vendre();
+comptoir.vendre();
+comptoir.vendre();
+String bilan = comptoir.getVentes() + " vente(s), reste " + reserve.getPieces();
+>>apres
+return bilan;
+>>fourni atelier/Comptoir
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 21 : le comptoir de l'atelier (déjà écrit, à ne pas modifier)
+public class Comptoir {
+
+    private Reserve reserve;
+    private int ventes;
+
+    public Comptoir(Reserve reserve) {
+        this.reserve = reserve;
+    }
+
+    public void vendre() {
+        if (reserve.getPieces() > 0) {
+            reserve.sortirPiece();
+            ventes++;
+        }
+    }
+
+    public int getVentes() {
+        return ventes;
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 21 : la réserve de l'atelier
+public class Reserve {
+
+    private int pieces;
+
+    public Reserve(int pieces) {
+        this.pieces = pieces;
+    }
+
+    public int getPieces() {
+        return pieces;
+    }
+
+    // Seul le comptoir, du même package, doit pouvoir sortir une pièce.
+    public void sortirPiece() {
+        pieces--;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.atelier;
+
+// Ex 21 : la réserve de l'atelier
+public class Reserve {
+
+    private int pieces;
+
+    public Reserve(int pieces) {
+        this.pieces = pieces;
+    }
+
+    public int getPieces() {
+        return pieces;
+    }
+
+    void sortirPiece() {
+        pieces--;
+    }
+}
+>>tests
+import java.lang.reflect.Modifier
+import fr.gouv.finances.enfip.serie5.atelier.Comptoir
+import fr.gouv.finances.enfip.serie5.atelier.Reserve
+ex "2 pièces, 3 ventes demandées" : etape21() => "2 vente(s), reste 0"
+"sortirPiece est réservée au package" {
+    int m = Reserve.class.getDeclaredMethod("sortirPiece").getModifiers();
+    assertFalse(Modifier.isPublic(m) || Modifier.isProtected(m) || Modifier.isPrivate(m), "sortirPiece() doit être package-private");
+}
+"le comptoir ne vend pas à vide" {
+    Reserve vide = new Reserve(0);
+    Comptoir comptoir = new Comptoir(vide);
+    comptoir.vendre();
+    assertEquals(0, comptoir.getVentes());
+    assertFalse(Modifier.isPublic(Reserve.class.getDeclaredMethod("sortirPiece").getModifiers()), "sortirPiece() ne doit plus être public");
+}
+>>indice
+Quel modificateur réserve une méthode au package ? Dans l'étape, par quel objet faut-il passer pour vendre ?
+>>decomposition
+- `void sortirPiece()` : sans modificateur, seules les classes du package `atelier` (donc `Comptoir`) peuvent l'appeler.
+- L'étape vend par `comptoir.vendre()` : la troisième vente est refusée, la réserve étant vide.
+- `getVentes()` et `getPieces()` restent publics : l'étape peut lire le bilan.
+>>exactitude
+Dans le premier exemple `Client` du cours (package `garage`), `acheterVoitureNeuve()` crée un `Stock` alors que seule `Reception` est importée : tel quel, ce code ne compilerait pas (`Stock cannot be resolved to a type`). Il faudrait aussi `import fr.gouv.finances.enfip.demo.atelier.Stock;`. La démonstration reste juste : avec cet import, et `retirerVoiture()` publique, un client pourrait bien retirer une voiture.
+>>erreur
+- Sortir les pièces depuis l'étape avec `reserve.sortirPiece()` : l'étape n'est pas dans le package `atelier`. {MSG}
+>>erreur_code
+Reserve reserve = new Reserve(2);
+Comptoir comptoir = new Comptoir(reserve);
+reserve.sortirPiece();
+comptoir.vendre();
+String bilan = comptoir.getVentes() + " vente(s), reste " + reserve.getPieces();
+
+@@EX 22 · P3 · Un montant saisi avec une virgule
+app: AppNiveauCours
+signature: public long etape22(String saisie)
+notions: N8, N10
+>>consigne
+Un formulaire français renvoie un montant avec une virgule, comme `"12,50"`. Crée `centimes` : ce montant en centimes (1250). Remplace d'abord la virgule par un point (`replace`), convertis le texte avec `Double.valueOf`, puis arrondis le montant multiplié par 100 avec `Math.round`.
+>>solution
+String texte = saisie.replace(',', '.');
+long centimes = Math.round(Double.valueOf(texte) * 100);
+>>apres
+return centimes;
+>>tests
+ex "12,50" : etape22("12,50") => 1250L
+ex "19,99" : etape22("19,99") => 1999L
+"sans virgule" : etape22("7") => 700L
+"un centime" : etape22("0,01") => 1L
+>>rappel
+Remplacer un caractère (série 3, Notion N7) et arrondir (série 1, Notion H1) : `texte.replace(a, b)` renvoie une nouvelle chaîne où chaque `a` devient `b` ; `Math.round(x)` arrondit un `double` à l'entier le plus proche (un `long`). Exemple d'une autre forme :
+
+```java
+String date = "19/11/2026".replace('/', '-');   // "19-11-2026"
+long kilometres = Math.round(12.6);              // 13
+```
+>>indice
+Que donne `Double.valueOf("12,50")` ? Dans quel ordre faire les trois opérations ? Pourquoi arrondir plutôt que tronquer ?
+>>decomposition
+- `saisie.replace(',', '.')` : `"12,50"` devient `"12.50"`, écrit comme Java l'attend.
+- `Double.valueOf(texte) * 100` : l'autounboxing donne le `double` 12.5, multiplié par 100.
+- `Math.round` : 19,99 × 100 vaut en réalité 1998.9999999999998 ; l'arrondi donne bien 1999, une troncature aurait donné 1998.
+>>erreur
+- Oublier de remplacer la virgule : la conversion de `"12,50"` échoue. {MSG}
+>>erreur_code
+long centimes = Math.round(Double.valueOf(saisie) * 100);
+
+@@EX 23 · P3 · Un envoi, deux adresses
+app: AppNiveauCours
+signature: public String etape23(String ville, String site)
+fichier_classe: courrier/Envoi
+imports: fr.gouv.finances.enfip.serie5.courrier.Envoi
+notions: N2, N3
+>>consigne
+Deux classes `Adresse` existent, déjà écrites : celle du package `postale` (`postale/Adresse.java`), dont `etiquette()` renvoie la ville en majuscules, et celle du package `web` (`web/Adresse.java`), dont `lien()` renvoie l'adresse du site. Dans `courrier/Envoi.java`, importe l'adresse postale, puis écris `contact()` : l'étiquette de l'adresse postale de la ville, `" - "`, puis le lien de l'adresse web du site, celle-ci écrite avec son nom complet. Dans l'étape 23, crée `contact` : le contact d'un envoi pour `ville` et `site`.
+>>solution
+Envoi envoi = new Envoi(ville, site);
+String contact = envoi.contact();
+>>apres
+return contact;
+>>fourni postale/Adresse
+package fr.gouv.finances.enfip.serie5.postale;
+
+// Ex 23 : l'adresse postale (déjà écrite, à ne pas modifier)
+public class Adresse {
+
+    private String ville;
+
+    public Adresse(String ville) {
+        this.ville = ville;
+    }
+
+    public String etiquette() {
+        return ville.toUpperCase();
+    }
+}
+>>fourni web/Adresse
+package fr.gouv.finances.enfip.serie5.web;
+
+// Ex 23 : l'adresse d'un site (déjà écrite, à ne pas modifier)
+public class Adresse {
+
+    private String site;
+
+    public Adresse(String site) {
+        this.site = site;
+    }
+
+    public String lien() {
+        return "https://" + site;
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.courrier;
+
+// Ex 23 : la classe Envoi, du package courrier
+// Écris ici l'import de l'adresse postale.
+
+public class Envoi {
+
+    private String ville;
+    private String site;
+
+    public Envoi(String ville, String site) {
+        this.ville = ville;
+        this.site = site;
+    }
+
+    // Écris ici la méthode contact().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.courrier;
+
+// Ex 23 : la classe Envoi, du package courrier
+import fr.gouv.finances.enfip.serie5.postale.Adresse;
+
+public class Envoi {
+
+    private String ville;
+    private String site;
+
+    public Envoi(String ville, String site) {
+        this.ville = ville;
+        this.site = site;
+    }
+
+    public String contact() {
+        Adresse postale = new Adresse(ville);
+        fr.gouv.finances.enfip.serie5.web.Adresse web = new fr.gouv.finances.enfip.serie5.web.Adresse(site);
+        return postale.etiquette() + " - " + web.lien();
+    }
+}
+>>tests
+helper fichier
+import fr.gouv.finances.enfip.serie5.courrier.Envoi
+ex "Toulouse, impots.gouv.fr" : etape23("Toulouse", "impots.gouv.fr") => "TOULOUSE - https://impots.gouv.fr"
+"Versailles, economie.gouv.fr" : new Envoi("Versailles", "economie.gouv.fr").contact() => "VERSAILLES - https://economie.gouv.fr"
+"l'adresse web est écrite en entier" {
+    assertTrue(fichier("courrier/Envoi.java").contains("fr.gouv.finances.enfip.serie5.web.Adresse"), "écris l'adresse web avec son nom complet");
+    assertEquals("ALBI - https://albi.fr", new Envoi("Albi", "albi.fr").contact());
+}
+>>indice
+Laquelle des deux classes importer, et laquelle écrire en entier ? Que se passerait-il si on importait les deux ?
+>>decomposition
+- `import fr.gouv.finances.enfip.serie5.postale.Adresse;` : dans `Envoi.java`, `Adresse` seul désigne l'adresse postale.
+- `fr.gouv.finances.enfip.serie5.web.Adresse` : l'autre classe, écrite en entier, pour le type et après `new`.
+- L'étape n'utilise qu'`Envoi` : les deux adresses restent une affaire interne au package `courrier`.
+>>erreur
+- Importer les deux classes `Adresse` : le second import entre en conflit avec le premier. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie5.courrier;
+
+// Ex 23 : la classe Envoi, du package courrier
+import fr.gouv.finances.enfip.serie5.postale.Adresse;
+import fr.gouv.finances.enfip.serie5.web.Adresse;
+
+public class Envoi {
+
+    private String ville;
+    private String site;
+
+    public Envoi(String ville, String site) {
+        this.ville = ville;
+        this.site = site;
+    }
+
+    public String contact() {
+        Adresse postale = new Adresse(ville);
+        fr.gouv.finances.enfip.serie5.web.Adresse web = new fr.gouv.finances.enfip.serie5.web.Adresse(site);
+        return postale.etiquette() + " - " + web.lien();
+    }
+}
+
+@@EX 24 · P3 · Le chiffre de contrôle d'une référence
+app: AppNiveauCours
+signature: public boolean etape24(String reference)
+notions: N11
+>>consigne
+Une référence de virement n'est faite que de chiffres, et son dernier chiffre est un chiffre de contrôle : il doit valoir la somme des chiffres précédents, modulo 10. Par exemple, pour `"12340"`, 1 + 2 + 3 + 4 = 10, et 10 modulo 10 vaut 0 : le dernier chiffre, 0, est correct. Crée `valide` : vrai si le chiffre de contrôle de `reference` est correct (la référence a toujours au moins deux chiffres).
+>>solution
+int somme = 0;
+for (int i = 0; i < reference.length() - 1; i++) {
+    somme = somme + Character.getNumericValue(reference.charAt(i));
+}
+int controle = Character.getNumericValue(reference.charAt(reference.length() - 1));
+boolean valide = somme % 10 == controle;
+>>apres
+return valide;
+>>tests
+ex "12340" : etape24("12340") => true
+ex "12345" : etape24("12345") => false
+"9997" : etape24("9997") => true
+"55" : etape24("55") => true
+"50" : etape24("50") => false
+>>indice
+Jusqu'à quel indice va la boucle, pour laisser le dernier chiffre de côté ? Comment lire le dernier chiffre ? Quel opérateur donne le reste de la division par 10 ?
+>>decomposition
+- La boucle s'arrête avant le dernier indice : `i < reference.length() - 1`.
+- `reference.charAt(reference.length() - 1)` : le dernier caractère, dont `getNumericValue` donne la valeur.
+- `somme % 10 == controle` : le reste de la division par 10, comparé au chiffre de contrôle.
+>>erreur
+- Inclure le dernier chiffre dans la somme : pour `"9997"`, la somme devient 34 au lieu de 27. {MSG}
+>>erreur_code
+int somme = 0;
+for (int i = 0; i < reference.length(); i++) {
+    somme = somme + Character.getNumericValue(reference.charAt(i));
+}
+int controle = Character.getNumericValue(reference.charAt(reference.length() - 1));
+boolean valide = somme % 10 == controle;
+
+@@EX 25 · P3 · Un sous-package est un autre package
+app: AppNiveauCours
+signature: public double etape25()
+fichier_classe: facturation/Devis
+imports: fr.gouv.finances.enfip.serie5.facturation.Devis
+notions: N2
+>>consigne
+La classe `Devis` (package `facturation`) utilise la classe `Taux` du package `facturation.tva` (`facturation/tva/Taux.java`, déjà écrit). On pourrait croire que le sous-package fait partie du package : le cours insiste, ce sont deux packages bien distincts. Dans `facturation/Devis.java`, ajoute l'import qui manque, puis écris `prixTtc()` : le prix hors taxe multiplié par `1 + taux / 100`, où le taux est donné par `new Taux().normal()`. Dans l'étape 25, crée `ttc` : le prix TTC d'un devis de 100 € hors taxe.
+>>solution
+Devis devis = new Devis(100);
+double ttc = devis.prixTtc();
+>>apres
+return ttc;
+>>fourni facturation/tva/Taux
+package fr.gouv.finances.enfip.serie5.facturation.tva;
+
+// Ex 25 : la classe Taux (déjà écrite, à ne pas modifier)
+public class Taux {
+
+    public double normal() {
+        return 20.0;
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.facturation;
+
+// Ex 25 : la classe Devis, du package facturation
+// Ajoute ici l'import de la classe Taux.
+
+public class Devis {
+
+    private double prixHt;
+
+    public Devis(double prixHt) {
+        this.prixHt = prixHt;
+    }
+
+    // Écris ici la méthode prixTtc().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.facturation;
+
+// Ex 25 : la classe Devis, du package facturation
+import fr.gouv.finances.enfip.serie5.facturation.tva.Taux;
+
+public class Devis {
+
+    private double prixHt;
+
+    public Devis(double prixHt) {
+        this.prixHt = prixHt;
+    }
+
+    public double prixTtc() {
+        Taux taux = new Taux();
+        return prixHt * (1 + taux.normal() / 100);
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie5.facturation.Devis
+ex "100 € HT" : etape25() ~> 120.0
+"250 € HT" : new Devis(250).prixTtc() ~> 300.0
+"0 € HT" : new Devis(0).prixTtc() ~> 0.0
+>>indice
+Quel est le nom complet de `Taux` ? Le fait que son package commence comme celui de `Devis` dispense-t-il de l'importer ?
+>>decomposition
+- `import fr.gouv.finances.enfip.serie5.facturation.tva.Taux;` : nécessaire, car `facturation.tva` est un autre package que `facturation`.
+- `taux.normal() / 100` : 20.0 / 100 donne 0.2, une division réelle puisque `normal()` renvoie un `double`.
+- `prixHt * (1 + 0.2)` : 120.0 pour 100 € hors taxe.
+>>erreur
+- Croire le sous-package déjà visible : sans l'import, `Taux` est inconnue dans `Devis.java`. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie5.facturation;
+
+// Ex 25 : la classe Devis, du package facturation
+
+public class Devis {
+
+    private double prixHt;
+
+    public Devis(double prixHt) {
+        this.prixHt = prixHt;
+    }
+
+    public double prixTtc() {
+        Taux taux = new Taux();
+        return prixHt * (1 + taux.normal() / 100);
+    }
+}
+
+@@EX 26 · P3 · Une réponse à trois états
+app: AppNiveauCours
+signature: public String etape26(Boolean reponse)
+notions: N6, N10
+>>consigne
+À la question « Souhaitez-vous recevoir votre avis d'imposition en ligne ? », la réponse peut être oui (`true`), non (`false`), ou absente (`null`). Crée `libelle` : `"oui"`, `"non"` ou `"sans réponse"`.
+>>solution
+String libelle;
+if (reponse == null) {
+    libelle = "sans réponse";
+} else if (reponse) {
+    libelle = "oui";
+} else {
+    libelle = "non";
+}
+>>apres
+return libelle;
+>>tests
+ex "oui" : etape26(true) => "oui"
+ex "non" : etape26(false) => "non"
+"pas de réponse" : etape26(null) => "sans réponse"
+>>indice
+Quel cas faut-il traiter en premier ? Peut-on écrire un `Boolean` directement comme condition d'un `if` ?
+>>decomposition
+- `reponse == null` d'abord : c'est le seul cas où la valeur ne peut pas être lue.
+- `else if (reponse)` : l'autounboxing donne le `boolean` ; pas besoin d'écrire `reponse == true`.
+>>erreur
+- Tester la valeur avant `null` : `if (reponse)` lit la valeur d'un `Boolean` absent, et la méthode s'arrête. {MSG}
+>>erreur_code
+String libelle;
+if (reponse) {
+    libelle = "oui";
+} else if (reponse == null) {
+    libelle = "sans réponse";
+} else {
+    libelle = "non";
+}
+
+@@EX 27 · P3 · La quantité d'une ligne de stock
+app: AppNiveauCours
+signature: public int etape27(String ligne)
+notions: N8, N10
+>>consigne
+Une ligne de stock s'écrit `"REF-204:12"` : la référence, deux-points, puis la quantité. Crée `quantite` : la quantité, en `int`, en découpant la ligne avec `indexOf` et `substring`, puis en convertissant le morceau obtenu.
+>>solution
+int position = ligne.indexOf(':');
+int quantite = Integer.valueOf(ligne.substring(position + 1));
+>>apres
+return quantite;
+>>tests
+ex "REF-204:12" : etape27("REF-204:12") => 12
+ex "A:0" : etape27("A:0") => 0
+"une grande quantité" : etape27("PIECE-7:150") => 150
+"un zéro devant" : etape27("X:007") => 7
+>>rappel
+Chercher et découper une chaîne (série 3, Notions N5 et N6) : `texte.indexOf(c)` renvoie la position du premier `c` (ou -1) ; `texte.substring(debut)` renvoie la fin de la chaîne, à partir de l'indice `debut`. Exemple d'une autre forme :
+
+```java
+String mail = "agent@dgfip.fr";
+String domaine = mail.substring(mail.indexOf('@') + 1);   // "dgfip.fr"
+```
+>>indice
+À quel indice commence la quantité, par rapport à la position des deux-points ? Que reste-t-il à faire du texte obtenu ?
+>>decomposition
+- `ligne.indexOf(':')` : la position des deux-points (7 dans `"REF-204:12"`).
+- `ligne.substring(position + 1)` : tout ce qui suit, `"12"`.
+- `Integer.valueOf` convertit ce morceau, et l'autounboxing range l'`int` dans `quantite`.
+>>erreur
+- Garder les deux-points : `substring(position)` commence au `:`, et la conversion de `":12"` échoue. {MSG}
+>>erreur_code
+int position = ligne.indexOf(':');
+int quantite = Integer.valueOf(ligne.substring(position));
+
+@@EX 28 · P3 · Le registre des passages
+app: AppNiveauCours
+signature: public String etape28()
+fichier_classe: accueil/Registre
+imports: fr.gouv.finances.enfip.serie5.accueil.Registre
+notions: N6, N8, N10
+>>consigne
+Dans `accueil/Registre.java`, l'attribut `dernier` (un `Integer`) vaut `null` tant qu'aucun numéro n'a été enregistré. Complète `enregistrer(String numero)`, qui convertit le texte reçu et le range dans `dernier`, et `ecart(String numero)`, qui renvoie l'écart entre ce numéro et le dernier enregistré, ou `null` s'il n'y en a pas encore. Dans l'étape 28, crée un registre, puis crée `bilan` : l'écart de `"12"` avant tout enregistrement, `" / "`, puis l'écart de `"15"` après avoir enregistré `"12"`.
+>>solution
+Registre registre = new Registre();
+Integer avant = registre.ecart("12");
+registre.enregistrer("12");
+Integer apres = registre.ecart("15");
+String bilan = avant + " / " + apres;
+>>apres
+return bilan;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.accueil;
+
+// Ex 28 : le registre des passages de l'accueil
+public class Registre {
+
+    private Integer dernier;
+
+    public void enregistrer(String numero) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+
+    public Integer ecart(String numero) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.accueil;
+
+// Ex 28 : le registre des passages de l'accueil
+public class Registre {
+
+    private Integer dernier;
+
+    public void enregistrer(String numero) {
+        // Votre code ici
+        dernier = Integer.valueOf(numero);
+        // Fin de votre code
+    }
+
+    public Integer ecart(String numero) {
+        // Votre code ici
+        if (dernier == null) {
+            return null;
+        }
+        return Integer.valueOf(numero) - dernier;
+        // Fin de votre code
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie5.accueil.Registre
+ex "avant, puis après un enregistrement" : etape28() => "null / 3"
+"seul le dernier compte" {
+    Registre registre = new Registre();
+    registre.enregistrer("10");
+    registre.enregistrer("25");
+    assertEquals(5, registre.ecart("30"));
+}
+"un écart négatif" {
+    Registre registre = new Registre();
+    registre.enregistrer("40");
+    assertEquals(-8, registre.ecart("32"));
+}
+"avant tout enregistrement" {
+    assertNull(new Registre().ecart("7"));
+}
+>>indice
+Que renvoyer quand `dernier` vaut `null` ? Une fois ce cas écarté, comment calculer l'écart à partir d'un texte et d'un `Integer` ?
+>>decomposition
+- `dernier = Integer.valueOf(numero);` : le texte devient un `Integer`, rangé dans l'attribut.
+- `if (dernier == null) { return null; }` : le cas « pas encore de numéro » d'abord.
+- `Integer.valueOf(numero) - dernier` : l'autounboxing donne deux `int` ; le résultat est remis dans un `Integer` (autoboxing) pour le `return`.
+- Dans l'étape, `avant + " / " + apres` écrit `null` pour le premier écart.
+>>erreur
+- Calculer l'écart sans tester `null` : avant le premier enregistrement, l'autounboxing de `dernier` arrête la méthode. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie5.accueil;
+
+// Ex 28 : le registre des passages de l'accueil
+public class Registre {
+
+    private Integer dernier;
+
+    public void enregistrer(String numero) {
+        // Votre code ici
+        dernier = Integer.valueOf(numero);
+        // Fin de votre code
+    }
+
+    public Integer ecart(String numero) {
+        // Votre code ici
+        return Integer.valueOf(numero) - dernier;
+        // Fin de votre code
+    }
+}
+
+@@PALIER 5 — Dépassement · A. Convertir dans les deux sens
+>>intro
+Au-delà du cours : les conversions directes entre texte et nombre. Les étapes du palier 5 sont dans `AppDepassement.java`.
+
+@@NOTION H1 · parseInt et les conversions vers le texte
+fichier: ParseDemo
+horscours: oui
+piege: run
+>>idee
+`Integer.valueOf("42")` renvoie un objet `Integer` ; quand on veut directement un `int`, `Integer.parseInt("42")` évite l'objet intermédiaire. Chaque wrapper a la sienne : `Double.parseDouble`, `Long.parseLong`, `Boolean.parseBoolean`. Dans l'autre sens, `String.valueOf(42)` (ou `Integer.toString(42)`) donne le texte `"42"`, plus clairement que l'astuce `"" + 42`.
+>>syntaxe
+int age = Integer.parseInt("42");          // texte vers int
+double taux = Double.parseDouble("5.5");   // texte vers double
+String texte = String.valueOf(42);         // int vers texte
+>>code
+public class ParseDemo {
+    public static void main(String[] args) {
+        int annee = Integer.parseInt("2026");
+        double surface = Double.parseDouble("72.5");
+        String code = String.valueOf(annee + 1);
+        System.out.println(annee + 1);
+        System.out.println(surface * 2);
+        System.out.println(code.length());
+        System.out.println(Boolean.parseBoolean("oui"));
+    }
+}
+>>retenir
+- `Boolean.parseBoolean` ne reconnaît que `"true"` (en majuscules ou en minuscules) : `"oui"` donne `false`, sans aucune erreur.
+- `String.valueOf` accepte tous les types : `String.valueOf(3.5)` donne `"3.5"`.
+>>piege
+convertir une saisie entourée d'espaces : `Integer.parseInt(" 250")` arrête le programme sur {PIEGE} ; `strip()` (série 3) retire d'abord les espaces.
+>>piege_code
+public class PiegeEspaces {
+    public static void main(String[] args) {
+        int montant = Integer.parseInt(" 250");
+        System.out.println(montant);
+    }
+}
+
+@@EX 29 · P5 · Une année de naissance
+app: AppDepassement
+signature: public int etape29(String saisie)
+notions: H1
+>>consigne
+Un formulaire renvoie l'âge sous forme de texte, comme `"30"`. Crée `anneeNaissance` : 2026 moins l'âge saisi, en convertissant avec `Integer.parseInt`.
+>>solution
+int anneeNaissance = 2026 - Integer.parseInt(saisie);
+>>apres
+return anneeNaissance;
+>>tests
+ex "30 ans" : etape29("30") => 1996
+ex "100 ans" : etape29("100") => 1926
+"0 an" : etape29("0") => 2026
+"un âge écrit en lettres" : etape29("trente") !> NumberFormatException
+>>indice
+Quelle méthode de `Integer` transforme un texte directement en `int` ? Que se passe-t-il si on soustrait le texte lui-même ?
+>>decomposition
+- `Integer.parseInt(saisie)` : le texte `"30"` devient l'`int` 30, sans passer par un objet `Integer`.
+- `2026 - 30` : une soustraction entre deux `int`.
+>>erreur
+- Soustraire le texte sans le convertir : l'opérateur `-` n'existe pas entre un nombre et un texte. {MSG}
+>>erreur_code
+int anneeNaissance = 2026 - saisie;
+
+@@EX 30 · P5 · Le code d'un département
+app: AppDepassement
+signature: public String etape30(int numero)
+notions: H1
+>>consigne
+Les codes de département s'écrivent sur deux chiffres au moins : 5 s'écrit `"05"`, et 31 reste `"31"`. Crée `code` : le texte de `numero`, obtenu avec `String.valueOf`, précédé d'un `"0"` s'il ne fait qu'un caractère.
+>>solution
+String code = String.valueOf(numero);
+if (code.length() == 1) {
+    code = "0" + code;
+}
+>>apres
+return code;
+>>tests
+ex "5" : etape30(5) => "05"
+ex "31" : etape30(31) => "31"
+"1" : etape30(1) => "01"
+"974" : etape30(974) => "974"
+>>indice
+Une fois le nombre devenu texte, comment savoir s'il ne fait qu'un caractère ? Que faut-il alors coller devant ?
+>>decomposition
+- `String.valueOf(numero)` : 5 devient `"5"`, 974 devient `"974"`.
+- `code.length() == 1` : seul un code d'un caractère reçoit le zéro.
+- `"0" + code` crée une nouvelle chaîne, rangée dans la même variable.
+>>erreur
+- Ajouter le zéro à chaque fois : 31 devient `"031"`. {MSG}
+>>erreur_code
+String code = "0" + String.valueOf(numero);
+
+@@EX 31 · P5 · Une ligne de commande en texte
+app: AppDepassement
+signature: public long etape31(String ligne)
+notions: H1
+>>consigne
+Une ligne de commande s'écrit `"3 x 12.50"` : la quantité, `" x "`, puis le prix unitaire (avec un point). Crée `centimes` : le total de la ligne en centimes (3 × 12,50 € = 3 750 centimes), avec `Integer.parseInt` pour la quantité, `Double.parseDouble` pour le prix, et `Math.round` pour le total.
+>>solution
+int position = ligne.indexOf(" x ");
+int quantite = Integer.parseInt(ligne.substring(0, position));
+double prix = Double.parseDouble(ligne.substring(position + 3));
+long centimes = Math.round(quantite * prix * 100);
+>>apres
+return centimes;
+>>tests
+ex "3 x 12.50" : etape31("3 x 12.50") => 3750L
+ex "1 x 0.99" : etape31("1 x 0.99") => 99L
+"10 x 1.10" : etape31("10 x 1.10") => 1100L
+"aucune pièce" : etape31("0 x 5.00") => 0L
+>>indice
+Où commence le séparateur `" x "`, et combien de caractères fait-il ? Quels morceaux de la ligne faut-il convertir, et avec quelles méthodes ?
+>>decomposition
+- `ligne.indexOf(" x ")` : la position du séparateur, espaces compris.
+- `substring(0, position)` : la quantité, `"3"` ; `substring(position + 3)` : le prix, `"12.50"` (le séparateur fait 3 caractères).
+- `Math.round(quantite * prix * 100)` : le total en centimes, arrondi (10 × 1,10 × 100 n'est pas exactement 1100 en `double`).
+>>erreur
+- Couper au `x` sans tenir compte des espaces : la quantité devient `"3 "`, que `parseInt` refuse. {MSG}
+>>erreur_code
+int position = ligne.indexOf('x');
+int quantite = Integer.parseInt(ligne.substring(0, position));
+double prix = Double.parseDouble(ligne.substring(position + 1));
+long centimes = Math.round(quantite * prix * 100);
+
+@@PALIER 5 — Dépassement · B. Tester un caractère
+>>intro
+La classe `Character` sait dire si un caractère est un chiffre, une lettre, une majuscule.
+
+@@NOTION H2 · Les méthodes de test de Character
+fichier: CaractereDemo
+horscours: oui
+piege: ecj
+>>idee
+La classe `Character` offre des méthodes qui répondent par `true` ou `false` sur un caractère : `Character.isDigit(c)` (un chiffre ?), `Character.isLetter(c)` (une lettre, accentuée ou non ?), `Character.isUpperCase(c)` (une majuscule ?), `Character.isWhitespace(c)` (une espace, une tabulation ?). `Character.toUpperCase(c)` et `Character.toLowerCase(c)` renvoient le caractère transformé. C'est plus clair et plus sûr que de comparer des codes de caractères à la main.
+>>syntaxe
+boolean chiffre = Character.isDigit('7');       // true
+boolean lettre = Character.isLetter('é');       // true
+char majuscule = Character.toUpperCase('b');    // 'B'
+>>code
+public class CaractereDemo {
+    public static void main(String[] args) {
+        String saisie = "Né le 3/5";
+        int lettres = 0;
+        int chiffres = 0;
+        int autres = 0;
+        for (int i = 0; i < saisie.length(); i++) {
+            char c = saisie.charAt(i);
+            if (Character.isLetter(c)) {
+                lettres++;
+            } else if (Character.isDigit(c)) {
+                chiffres++;
+            } else {
+                autres++;
+            }
+        }
+        System.out.println(lettres + " lettres, " + chiffres + " chiffres, " + autres + " autres");
+    }
+}
+>>retenir
+- `é` est une lettre pour `isLetter` : ces méthodes connaissent tous les alphabets, pas seulement de A à Z.
+- Elles s'appellent sur la classe, `Character.isDigit(c)`, et reçoivent un `char`, pas un `String`.
+>>piege
+passer un texte au lieu d'un caractère : `Character.isDigit("7")` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeIsDigit {
+    public static void main(String[] args) {
+        System.out.println(Character.isDigit("7"));
+    }
+}
+
+@@EX 32 · P5 · Un mot de passe assez solide ?
+app: AppDepassement
+signature: public boolean etape32(String motDePasse)
+notions: H2
+>>consigne
+Crée `solide` : vrai si `motDePasse` contient au moins 8 caractères, au moins un chiffre et au moins une majuscule.
+>>solution
+boolean chiffre = false;
+boolean majuscule = false;
+for (int i = 0; i < motDePasse.length(); i++) {
+    char c = motDePasse.charAt(i);
+    if (Character.isDigit(c)) {
+        chiffre = true;
+    }
+    if (Character.isUpperCase(c)) {
+        majuscule = true;
+    }
+}
+boolean solide = motDePasse.length() >= 8 && chiffre && majuscule;
+>>apres
+return solide;
+>>tests
+ex "Versailles78" : etape32("Versailles78") => true
+ex "versailles78" : etape32("versailles78") => false
+"sans chiffre" : etape32("Versailles") => false
+"trop court" : etape32("Ab3") => false
+"majuscule accentuée" : etape32("ÉCOLE2026") => true
+>>indice
+Que faut-il retenir pendant le parcours, pour chaque condition ? Une fois un chiffre trouvé, un caractère suivant doit-il pouvoir effacer cette information ?
+>>decomposition
+- Deux booléens, à `false` au départ, passent à `true` dès qu'un chiffre, ou une majuscule, est rencontré ; ils ne repassent jamais à `false`.
+- Deux `if` séparés : un même caractère est testé pour les deux conditions.
+- La longueur se vérifie une fois, après la boucle.
+>>erreur
+- Affecter le résultat du test à chaque tour : `chiffre = Character.isDigit(c);` écrase la réponse précédente, et seul le dernier caractère compte. {MSG}
+>>erreur_code
+boolean chiffre = false;
+boolean majuscule = false;
+for (int i = 0; i < motDePasse.length(); i++) {
+    char c = motDePasse.charAt(i);
+    chiffre = Character.isDigit(c);
+    majuscule = Character.isUpperCase(c);
+}
+boolean solide = motDePasse.length() >= 8 && chiffre && majuscule;
+
+@@EX 33 · P5 · Une plaque d'immatriculation bien formée
+app: AppDepassement
+signature: public boolean etape33(String plaque)
+notions: H2
+>>consigne
+Une plaque d'immatriculation s'écrit `AB-123-CD` : deux lettres majuscules, un tiret, trois chiffres, un tiret, deux lettres majuscules. Crée `conforme` : vrai si `plaque` respecte exactement ce format.
+>>solution
+boolean conforme = plaque.length() == 9;
+if (conforme) {
+    for (int i = 0; i < 9; i++) {
+        char c = plaque.charAt(i);
+        if (i == 2 || i == 6) {
+            if (c != '-') {
+                conforme = false;
+            }
+        } else if (i >= 3 && i <= 5) {
+            if (!Character.isDigit(c)) {
+                conforme = false;
+            }
+        } else if (!Character.isUpperCase(c)) {
+            conforme = false;
+        }
+    }
+}
+>>apres
+return conforme;
+>>tests
+ex "AB-123-CD" : etape33("AB-123-CD") => true
+ex "ab-123-cd" : etape33("ab-123-cd") => false
+"deux chiffres" : etape33("AB-12-CD") => false
+"tirets mal placés" : etape33("AB-1234-C") => false
+"espaces au lieu des tirets" : etape33("AB 123 CD") => false
+"un chiffre parmi les lettres" : etape33("A1-123-CD") => false
+>>indice
+Quelle longueur doit avoir une plaque ? Pour chaque indice de 0 à 8, quel genre de caractère est attendu ?
+>>decomposition
+- La longueur d'abord : 9 caractères, sinon inutile de regarder plus loin (et `charAt` déborderait).
+- Indices 2 et 6 : un tiret ; indices 3 à 5 : un chiffre ; les autres (0, 1, 7 et 8) : une majuscule.
+- Un seul caractère non conforme suffit à passer `conforme` à `false`.
+>>erreur
+- Tester `isLetter` au lieu de `isUpperCase` : les minuscules passent. {MSG}
+>>erreur_code
+boolean conforme = plaque.length() == 9;
+if (conforme) {
+    for (int i = 0; i < 9; i++) {
+        char c = plaque.charAt(i);
+        if (i == 2 || i == 6) {
+            if (c != '-') {
+                conforme = false;
+            }
+        } else if (i >= 3 && i <= 5) {
+            if (!Character.isDigit(c)) {
+                conforme = false;
+            }
+        } else if (!Character.isLetter(c)) {
+            conforme = false;
+        }
+    }
+}
+
+@@EX 34 · P5 · Un nom bien écrit
+app: AppDepassement
+signature: public String etape34(String nom)
+notions: H2
+>>consigne
+Crée `propre` : `nom` avec sa première lettre en majuscule et toutes les autres en minuscules (`"dUPONT"` devient `"Dupont"`), en utilisant `Character.toUpperCase` pour la première, et `toLowerCase()` pour le reste. Le nom n'est jamais vide.
+>>solution
+char initiale = Character.toUpperCase(nom.charAt(0));
+String propre = initiale + nom.substring(1).toLowerCase();
+>>apres
+return propre;
+>>tests
+ex "dUPONT" : etape34("dUPONT") => "Dupont"
+ex "émile" : etape34("émile") => "Émile"
+"une seule lettre" : etape34("a") => "A"
+"déjà correct" : etape34("Martin") => "Martin"
+>>rappel
+Les minuscules (série 3, Notion N7) : `texte.toLowerCase()` renvoie une nouvelle chaîne, en minuscules. Exemple d'une autre forme :
+
+```java
+String saisie = "TOULOUSE";
+boolean memeVille = saisie.toLowerCase().equals("toulouse");
+```
+>>indice
+Comment lire le premier caractère, et le reste du nom ? Que donne un `char` suivi de `+` et d'un `String` ?
+>>decomposition
+- `Character.toUpperCase(nom.charAt(0))` : la première lettre en majuscule, même accentuée (`é` devient `É`).
+- `nom.substring(1).toLowerCase()` : la suite du nom, en minuscules.
+- `initiale + nom.substring(1).toLowerCase()` : un `char` suivi d'un `String`, donc une concaténation, qui donne un `String`.
+>>erreur
+- Appeler `toUpperCase()` sur le caractère : un `char` est un type primitif, il n'a pas de méthode. {MSG}
+>>erreur_code
+char initiale = nom.charAt(0).toUpperCase();
+String propre = initiale + nom.substring(1).toLowerCase();
+
+@@PALIER 5 — Dépassement · C. Importer plusieurs classes d'un coup
+>>intro
+L'import avec `*`, ses limites, et ses conflits.
+
+@@NOTION H3 · L'import de tout un package
+fichier: ImportEtoileDemo
+horscours: oui
+piege: ecj
+>>idee
+`import java.time.*;` importe d'un coup toutes les classes publiques du package `java.time`, mais pas celles de ses sous-packages. Le package `java.lang`, celui de `String`, `Math`, `Integer` et `Character`, est importé automatiquement dans chaque fichier : c'est pourquoi tu ne l'as jamais écrit. Un import précis, classe par classe, reste plus lisible : on voit d'où vient chaque nom, et les conflits sont impossibles.
+>>syntaxe
+import java.time.*;            // toutes les classes publiques de java.time
+import java.util.Date;         // une classe précise : prioritaire sur les imports avec *
+>>code
+import java.time.*;
+
+public class ImportEtoileDemo {
+    public static void main(String[] args) {
+        LocalDate jour = LocalDate.of(2026, 11, 20);
+        DayOfWeek nom = jour.getDayOfWeek();
+        Month mois = jour.getMonth();
+        System.out.println(nom + " " + mois);
+        System.out.println(Integer.MAX_VALUE);
+    }
+}
+>>retenir
+- `LocalDate`, `DayOfWeek` et `Month` viennent tous de `java.time.*` ; `Integer`, lui, vient de `java.lang`, sans import.
+- Quand deux imports avec `*` apportent chacun une classe de même nom, ce nom devient ambigu (voir le piège) : un import précis de l'une des deux lève le conflit.
+>>piege
+importer deux packages qui ont chacun une classe `Date` : avec `import java.util.*;` et `import java.sql.*;`, écrire `Date` fait afficher à VS Code {PIEGE}.
+>>piege_code
+import java.util.*;
+import java.sql.*;
+
+public class PiegeAmbigu {
+    public static void main(String[] args) {
+        Date jour = null;
+        System.out.println(jour);
+    }
+}
+
+@@EX 35 · P5 · Trois imports en un
+app: AppDepassement
+signature: public String etape35()
+fichier_classe: outils/Calendrier
+imports: fr.gouv.finances.enfip.serie5.outils.Calendrier
+notions: H3
+>>consigne
+Dans `outils/Calendrier.java`, remplace les trois imports de classes du package `java.time` par un seul import avec `*`. Dans l'étape 35, crée `jour` : le jour de la semaine de l'échéance du 15 décembre 2026, donné par la méthode `jourDe(2026, 12, 15)` d'un `Calendrier`.
+>>solution
+Calendrier calendrier = new Calendrier();
+String jour = calendrier.jourDe(2026, 12, 15);
+>>apres
+return jour;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.outils;
+
+// Ex 35 : la classe Calendrier, du package outils
+// Remplace ces trois imports par un seul.
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.Month;
+
+public class Calendrier {
+
+    public String jourDe(int annee, int mois, int jour) {
+        LocalDate date = LocalDate.of(annee, mois, jour);
+        DayOfWeek nom = date.getDayOfWeek();
+        return nom.toString();
+    }
+
+    public boolean estEnDecembre(int annee, int mois, int jour) {
+        return LocalDate.of(annee, mois, jour).getMonth() == Month.DECEMBER;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.outils;
+
+// Ex 35 : la classe Calendrier, du package outils
+import java.time.*;
+
+public class Calendrier {
+
+    public String jourDe(int annee, int mois, int jour) {
+        LocalDate date = LocalDate.of(annee, mois, jour);
+        DayOfWeek nom = date.getDayOfWeek();
+        return nom.toString();
+    }
+
+    public boolean estEnDecembre(int annee, int mois, int jour) {
+        return LocalDate.of(annee, mois, jour).getMonth() == Month.DECEMBER;
+    }
+}
+>>tests
+helper fichier
+import fr.gouv.finances.enfip.serie5.outils.Calendrier
+ex "15 décembre 2026" : etape35() => "TUESDAY"
+"un seul import, avec *" {
+    String source = fichier("outils/Calendrier.java");
+    assertTrue(source.contains("import java.time.*;"), "il manque import java.time.*;");
+    assertFalse(source.contains("import java.time.LocalDate;"), "l'import de LocalDate est encore là");
+}
+"la classe marche toujours" {
+    assertTrue(fichier("outils/Calendrier.java").contains("import java.time.*;"), "il manque import java.time.*;");
+    assertTrue(new Calendrier().estEnDecembre(2026, 12, 1));
+    assertEquals("FRIDAY", new Calendrier().jourDe(2026, 11, 20));
+}
+>>indice
+Quel est le package commun aux trois classes importées ? Comment s'écrit l'import de tout ce package ?
+>>decomposition
+- Les trois imports désignent des classes de `java.time` : `import java.time.*;` les remplace tous.
+- Le reste du fichier ne change pas : `LocalDate`, `DayOfWeek` et `Month` sont toujours connus.
+- `jourDe` renvoie le nom anglais du jour, comme le donne Java : `TUESDAY`.
+>>erreur
+- Importer `java.*` : le compilateur répond que le package `java` n'est pas accessible, et de toute façon l'étoile ne descend jamais dans les sous-packages : `LocalDate` devient inconnue. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie5.outils;
+
+// Ex 35 : la classe Calendrier, du package outils
+import java.*;
+
+public class Calendrier {
+
+    public String jourDe(int annee, int mois, int jour) {
+        LocalDate date = LocalDate.of(annee, mois, jour);
+        DayOfWeek nom = date.getDayOfWeek();
+        return nom.toString();
+    }
+
+    public boolean estEnDecembre(int annee, int mois, int jour) {
+        return LocalDate.of(annee, mois, jour).getMonth() == Month.DECEMBER;
+    }
+}
+
+@@EX 36 · P5 · Une date ambiguë
+app: AppDepassement
+signature: public int etape36()
+fichier_classe: outils/Horodatage
+imports: fr.gouv.finances.enfip.serie5.outils.Horodatage
+notions: H3
+>>consigne
+`outils/Horodatage.java` importe `java.sql.*` et `java.util.*` : le nom `Date` y est ambigu, et le fichier ne compile pas. Sans toucher à ces deux imports, ajoute un import précis, pour que `Date` désigne `java.util.Date`. Dans l'étape 36, crée `annee` : l'année renvoyée par la méthode `anneeDe(0)` d'un `Horodatage` (l'instant 0 est le 1er janvier 1970).
+>>solution
+Horodatage horodatage = new Horodatage();
+int annee = horodatage.anneeDe(0);
+>>apres
+return annee;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.outils;
+
+// Ex 36 : la classe Horodatage, du package outils
+import java.sql.*;
+import java.util.*;
+// Ajoute ici l'import qui lève l'ambiguïté.
+
+public class Horodatage {
+
+    public int anneeDe(long millisecondes) {
+        Date instant = new Date(millisecondes);
+        Calendar calendrier = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        calendrier.setTime(instant);
+        return calendrier.get(Calendar.YEAR);
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.outils;
+
+// Ex 36 : la classe Horodatage, du package outils
+import java.sql.*;
+import java.util.*;
+import java.util.Date;
+
+public class Horodatage {
+
+    public int anneeDe(long millisecondes) {
+        Date instant = new Date(millisecondes);
+        Calendar calendrier = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        calendrier.setTime(instant);
+        return calendrier.get(Calendar.YEAR);
+    }
+}
+>>tests
+helper fichier
+import fr.gouv.finances.enfip.serie5.outils.Horodatage
+ex "l'instant 0" : etape36() => 1970
+"un instant de 2027" : new Horodatage().anneeDe(1800000000000L) => 2027
+"les deux imports avec * sont restés" {
+    String source = fichier("outils/Horodatage.java");
+    assertTrue(source.contains("import java.sql.*;") && source.contains("import java.util.*;"), "garde les deux imports avec *");
+    assertEquals(1970, new Horodatage().anneeDe(0));
+}
+>>indice
+Qu'est-ce qui l'emporte : un import avec `*`, ou l'import précis d'une classe ? Quel est le nom complet de la classe `Date` voulue ?
+>>decomposition
+- `import java.util.Date;` : un import précis l'emporte sur les deux imports avec `*` ; `Date` désigne désormais `java.util.Date`.
+- `import java.util.*;` reste utile : il apporte `Calendar` et `TimeZone`.
+- `calendrier.get(Calendar.YEAR)` lit l'année, en temps universel (UTC) : 1970 pour l'instant 0.
+>>erreur
+- Supprimer `import java.util.*;` pour lever l'ambiguïté : `Date` vient alors de `java.sql`, mais `Calendar` et `TimeZone` ne sont plus connues. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie5.outils;
+
+// Ex 36 : la classe Horodatage, du package outils
+import java.sql.*;
+
+public class Horodatage {
+
+    public int anneeDe(long millisecondes) {
+        Date instant = new Date(millisecondes);
+        Calendar calendrier = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        calendrier.setTime(instant);
+        return calendrier.get(Calendar.YEAR);
+    }
+}
+
+@@PALIER 5 — Dépassement · D. Mini-projets
+>>intro
+Quatre mini-projets qui réunissent les packages, les wrappers et les conversions.
+
+@@EX 37 · P5 · Mini-projet : vérifier un IBAN
+app: AppDepassement
+signature: public boolean etape37(String iban)
+notions: H2, N11
+>>consigne
+Un IBAN se vérifie ainsi : on retire les espaces ; on déplace les quatre premiers caractères à la fin ; on remplace chaque lettre par sa valeur (A = 10, B = 11, jusqu'à Z = 35 : exactement ce que donne `Character.getNumericValue`) ; le grand nombre obtenu, divisé par 97, doit laisser un reste de 1. Ce nombre est bien trop grand pour un `long` : calcule le reste au fur et à mesure, caractère par caractère, avec `reste = (reste * 10 + valeur) % 97` pour un chiffre, et `reste = (reste * 100 + valeur) % 97` pour une lettre (qui compte pour deux chiffres). Crée `valide` : vrai si `iban` est valide.
+>>solution
+String compact = iban.replace(" ", "");
+String deplace = compact.substring(4) + compact.substring(0, 4);
+int reste = 0;
+for (int i = 0; i < deplace.length(); i++) {
+    char c = deplace.charAt(i);
+    int valeur = Character.getNumericValue(c);
+    if (Character.isDigit(c)) {
+        reste = (reste * 10 + valeur) % 97;
+    } else {
+        reste = (reste * 100 + valeur) % 97;
+    }
+}
+boolean valide = reste == 1;
+>>apres
+return valide;
+>>tests
+ex "un IBAN français" : etape37("FR76 3000 6000 0112 3456 7890 189") => true
+ex "un chiffre faux" : etape37("FR76 3000 6000 0112 3456 7890 188") => false
+"un IBAN britannique, avec des lettres" : etape37("GB82 WEST 1234 5698 7654 32") => true
+"un IBAN allemand, sans espaces" : etape37("DE89370400440532013000") => true
+"deux chiffres inversés" : etape37("FR76 3000 6000 0112 3456 7890 198") => false
+>>indice
+Dans quel ordre faire les étapes ? Une fois la chaîne réarrangée, que fait-on de chaque caractère, et comment savoir si c'est une lettre ou un chiffre ?
+>>decomposition
+- `iban.replace(" ", "")` : l'IBAN sans espaces ; `substring(4) + substring(0, 4)` : les quatre premiers caractères passent à la fin.
+- `Character.getNumericValue(c)` donne 7 pour `'7'` et 15 pour `'F'` : une seule méthode pour les deux cas.
+- Une lettre vaut un nombre à deux chiffres : on décale le reste de deux rangs (`* 100`), un chiffre d'un seul rang (`* 10`).
+- Garder seulement le reste modulo 97 à chaque tour donne le même résultat que sur le nombre entier, sans jamais déborder.
+>>exactitude
+Une banque vérifie aussi le pays et la longueur (27 caractères pour un IBAN français) : ce calcul ne contrôle que la clé, les deux chiffres après le code pays.
+>>erreur
+- Oublier de déplacer les quatre premiers caractères : le calcul porte sur un autre nombre, et la clé ne tombe plus juste. {MSG}
+>>erreur_code
+String compact = iban.replace(" ", "");
+int reste = 0;
+for (int i = 0; i < compact.length(); i++) {
+    char c = compact.charAt(i);
+    int valeur = Character.getNumericValue(c);
+    if (Character.isDigit(c)) {
+        reste = (reste * 10 + valeur) % 97;
+    } else {
+        reste = (reste * 100 + valeur) % 97;
+    }
+}
+boolean valide = reste == 1;
+
+@@EX 38 · P5 · Mini-projet : le relevé d'heures
+app: AppDepassement
+signature: public String etape38(String[] lignes)
+notions: H1
+>>consigne
+Chaque ligne d'un relevé d'heures s'écrit `"lundi:7.5"` : le jour, deux-points, puis les heures travaillées. Crée `bilan` : le total des heures, `" h, "`, le nombre de jours de plus de 8 heures, puis `" jour(s) long(s)"`. Par exemple, pour `"lundi:7.5"`, `"mardi:9"` et `"mercredi:8"`, le bilan est `24.5 h, 1 jour(s) long(s)`.
+>>solution
+double total = 0;
+int longs = 0;
+for (int i = 0; i < lignes.length; i++) {
+    String ligne = lignes[i];
+    double heures = Double.parseDouble(ligne.substring(ligne.indexOf(':') + 1));
+    total = total + heures;
+    if (heures > 8) {
+        longs++;
+    }
+}
+String bilan = total + " h, " + longs + " jour(s) long(s)";
+>>apres
+return bilan;
+>>tests
+ex "trois jours" : etape38(new String[] { "lundi:7.5", "mardi:9", "mercredi:8" }) => "24.5 h, 1 jour(s) long(s)"
+"une semaine chargée" : etape38(new String[] { "lundi:9", "mardi:9.5", "jeudi:10" }) => "28.5 h, 3 jour(s) long(s)"
+"aucune ligne" : etape38(new String[0]) => "0.0 h, 0 jour(s) long(s)"
+"exactement 8 heures" : etape38(new String[] { "vendredi:8" }) => "8.0 h, 0 jour(s) long(s)"
+>>indice
+Comment isoler les heures dans chaque ligne ? Quelle méthode les convertit en `double` ? Faut-il compter un jour de 8 heures pile ?
+>>decomposition
+- `ligne.substring(ligne.indexOf(':') + 1)` : ce qui suit les deux-points, comme `"7.5"`.
+- `Double.parseDouble` donne directement le `double` 7.5 ; `"9"` donne 9.0.
+- `heures > 8` : strictement plus de 8 heures.
+- Un `double` s'affiche toujours avec sa partie décimale : `0.0 h` pour un relevé vide.
+>>erreur
+- Convertir les heures avec `Integer.parseInt` : `"7.5"` n'est pas un entier. {MSG}
+>>erreur_code
+double total = 0;
+int longs = 0;
+for (int i = 0; i < lignes.length; i++) {
+    String ligne = lignes[i];
+    double heures = Integer.parseInt(ligne.substring(ligne.indexOf(':') + 1));
+    total = total + heures;
+    if (heures > 8) {
+        longs++;
+    }
+}
+String bilan = total + " h, " + longs + " jour(s) long(s)";
+
+@@EX 39 · P5 · Mini-projet : un virement entre deux comptes
+app: AppDepassement
+signature: public String etape39()
+fichier_classe: banque/Virement
+imports: fr.gouv.finances.enfip.serie5.banque.Compte, fr.gouv.finances.enfip.serie5.banque.Virement
+notions: N4, N2
+>>consigne
+Dans le package `banque`, la classe `Compte` (`banque/Compte.java`, déjà écrite) réserve `crediter` et `debiter` à son package : seul un virement peut déplacer de l'argent. Dans `banque/Virement.java`, écris `executer()` : elle refuse (`IllegalArgumentException`, message de ton choix) un montant nul ou négatif, ou supérieur au solde du compte source, et sinon débite la source et crédite la destination. Dans l'étape 39, crée le compte de Durand (500 €) et celui de Petit (100 €), exécute un virement de 150 € de Durand vers Petit, puis crée `soldes` : le solde de Durand, `" / "`, puis celui de Petit.
+>>solution
+Compte durand = new Compte("Durand", 500);
+Compte petit = new Compte("Petit", 100);
+Virement virement = new Virement(durand, petit, 150);
+virement.executer();
+String soldes = durand.getSolde() + " / " + petit.getSolde();
+>>apres
+return soldes;
+>>fourni banque/Compte
+package fr.gouv.finances.enfip.serie5.banque;
+
+// Ex 39 : le compte bancaire (déjà écrit, à ne pas modifier)
+public class Compte {
+
+    private String titulaire;
+    private int solde;
+
+    public Compte(String titulaire, int solde) {
+        this.titulaire = titulaire;
+        this.solde = solde;
+    }
+
+    public int getSolde() {
+        return solde;
+    }
+
+    // Réservées au package banque : seul un virement peut déplacer de l'argent.
+    void crediter(int montant) {
+        solde = solde + montant;
+    }
+
+    void debiter(int montant) {
+        solde = solde - montant;
+    }
+}
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.banque;
+
+// Ex 39 : la classe Virement, du package banque
+public class Virement {
+
+    private Compte source;
+    private Compte destination;
+    private int montant;
+
+    public Virement(Compte source, Compte destination, int montant) {
+        this.source = source;
+        this.destination = destination;
+        this.montant = montant;
+    }
+
+    // Écris ici la méthode executer().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.banque;
+
+// Ex 39 : la classe Virement, du package banque
+public class Virement {
+
+    private Compte source;
+    private Compte destination;
+    private int montant;
+
+    public Virement(Compte source, Compte destination, int montant) {
+        this.source = source;
+        this.destination = destination;
+        this.montant = montant;
+    }
+
+    public void executer() {
+        if (montant <= 0 || montant > source.getSolde()) {
+            throw new IllegalArgumentException("virement impossible : " + montant);
+        }
+        source.debiter(montant);
+        destination.crediter(montant);
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie5.banque.Compte
+import fr.gouv.finances.enfip.serie5.banque.Virement
+ex "150 € de Durand vers Petit" : etape39() => "350 / 250"
+"tout le solde" {
+    Compte a = new Compte("A", 80);
+    Compte b = new Compte("B", 0);
+    new Virement(a, b, 80).executer();
+    assertEquals(0, a.getSolde());
+    assertEquals(80, b.getSolde());
+}
+"solde insuffisant : refusé, rien ne bouge" {
+    Compte a = new Compte("A", 50);
+    Compte b = new Compte("B", 10);
+    try {
+        new Virement(a, b, 60).executer();
+        fail("un virement de 60 sur un solde de 50 aurait dû être refusé");
+    } catch (IllegalArgumentException e) {
+        assertEquals(50, a.getSolde());
+        assertEquals(10, b.getSolde());
+    }
+}
+"montant nul refusé" : new Virement(new Compte("A", 10), new Compte("B", 0), 0).executer() !> IllegalArgumentException
+>>rappel
+Lever une exception (série 2, Notion H1) : `throw new IllegalArgumentException(message);` arrête la méthode, et l'appelant reçoit l'exception. Exemple d'une autre forme :
+
+```java
+if (personnes == 0) {
+    throw new IllegalArgumentException("aucune personne dans le foyer");
+}
+```
+>>indice
+Pourquoi `Virement` peut-il appeler `debiter`, alors que l'étape ne le peut pas ? Que faut-il vérifier avant de toucher aux soldes ?
+>>decomposition
+- `Virement` est dans le package `banque`, comme `Compte` : il peut appeler les méthodes package-private `debiter` et `crediter`.
+- La vérification vient en premier : en cas de refus, aucun solde n'a bougé.
+- L'étape, d'un autre package, ne voit que le constructeur, `getSolde()` et `executer()` : elle ne peut pas tricher sur les soldes.
+>>erreur
+- Déplacer l'argent depuis l'étape : `durand.debiter(150)` est refusé, l'étape n'est pas dans le package `banque`. {MSG}
+>>erreur_code
+Compte durand = new Compte("Durand", 500);
+Compte petit = new Compte("Petit", 100);
+durand.debiter(150);
+petit.crediter(150);
+String soldes = durand.getSolde() + " / " + petit.getSolde();
+
+@@EX 40 · P5 · Mini-projet : le formulaire en ligne
+app: AppDepassement
+signature: public String etape40(String[] champs)
+fichier_classe: formulaire/Saisie
+imports: fr.gouv.finances.enfip.serie5.formulaire.Saisie
+notions: H1, H2, N6, N10
+>>consigne
+Un formulaire en ligne envoie des montants sous forme de texte, parfois entourés d'espaces, parfois vides, parfois mal tapés. Dans `formulaire/Saisie.java`, écris `lireEntier(String texte)` : elle renvoie `null` si le texte vaut `null`, est vide ou blanc, ou contient autre chose que des chiffres une fois les espaces du début et de la fin retirés ; sinon, elle renvoie le nombre. Dans l'étape 40, crée `bilan` : `"total "`, la somme des champs lisibles, `", "`, le nombre de champs illisibles, puis `" champ(s) à corriger"`.
+>>solution
+Saisie saisie = new Saisie();
+int total = 0;
+int aCorriger = 0;
+for (int i = 0; i < champs.length; i++) {
+    Integer valeur = saisie.lireEntier(champs[i]);
+    if (valeur == null) {
+        aCorriger++;
+    } else {
+        total = total + valeur;
+    }
+}
+String bilan = "total " + total + ", " + aCorriger + " champ(s) à corriger";
+>>apres
+return bilan;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie5.formulaire;
+
+// Ex 40 : la lecture des saisies du formulaire
+public class Saisie {
+
+    public Integer lireEntier(String texte) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie5.formulaire;
+
+// Ex 40 : la lecture des saisies du formulaire
+public class Saisie {
+
+    public Integer lireEntier(String texte) {
+        // Votre code ici
+        if (texte == null || texte.isBlank()) {
+            return null;
+        }
+        String propre = texte.strip();
+        for (int i = 0; i < propre.length(); i++) {
+            if (!Character.isDigit(propre.charAt(i))) {
+                return null;
+            }
+        }
+        return Integer.parseInt(propre);
+        // Fin de votre code
+    }
+}
+>>tests
+import fr.gouv.finances.enfip.serie5.formulaire.Saisie
+ex "deux montants et un champ vide" : etape40(new String[] { "1200", " 300 ", "" }) => "total 1500, 1 champ(s) à corriger"
+ex "une faute de frappe" : etape40(new String[] { "12a", "8" }) => "total 8, 1 champ(s) à corriger"
+"aucun champ" : etape40(new String[0]) => "total 0, 0 champ(s) à corriger"
+"des espaces autour" : new Saisie().lireEntier("  42 ") => 42
+"des textes illisibles" {
+    Saisie saisie = new Saisie();
+    assertNull(saisie.lireEntier(null));
+    assertNull(saisie.lireEntier("   "));
+    assertNull(saisie.lireEntier("4 2"));
+    assertNull(saisie.lireEntier("-5"));
+}
+>>rappel
+Les textes blancs (série 3, Notion H3) : `texte.isBlank()` est vrai pour un texte vide ou fait seulement d'espaces ; `texte.strip()` renvoie le texte sans les espaces du début et de la fin. Exemple d'une autre forme :
+
+```java
+String ville = "  Albi ";
+if (!ville.isBlank()) {
+    ville = ville.strip();   // "Albi"
+}
+```
+>>indice
+Quels cas renvoient `null`, et dans quel ordre les tester pour ne jamais appeler une méthode sur `null` ? Une fois le texte nettoyé, comment vérifier qu'il n'a que des chiffres ? Dans l'étape, comment distinguer un champ illisible ?
+>>decomposition
+- `texte == null || texte.isBlank()` : grâce à `||`, `isBlank()` n'est jamais appelé sur `null`.
+- `strip()` retire les espaces autour ; un seul caractère qui n'est pas un chiffre suffit à renvoyer `null` (une espace au milieu, un signe moins).
+- `Integer.parseInt(propre)` renvoie un `int`, mis dans un `Integer` pour le `return` (autoboxing).
+- Dans l'étape, `valeur == null` compte un champ à corriger ; sinon l'autounboxing ajoute la valeur au total.
+>>erreur
+- Additionner sans tester `null` : le premier champ illisible arrête l'étape. {MSG}
+>>erreur_code
+Saisie saisie = new Saisie();
+int total = 0;
+int aCorriger = 0;
+for (int i = 0; i < champs.length; i++) {
+    Integer valeur = saisie.lireEntier(champs[i]);
+    total = total + valeur;
+}
+String bilan = "total " + total + ", " + aCorriger + " champ(s) à corriger";
