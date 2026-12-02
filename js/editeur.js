@@ -8,7 +8,8 @@
   function inserer(ta, texte) {
     ta.focus();
     let ok = false;
-    try { ok = document.execCommand('insertText', false, texte); } catch (e) { ok = false; }
+    ta._interne = true;   // nos propres insertions ne doivent pas repasser par avantSaisie
+    try { ok = document.execCommand('insertText', false, texte); } catch (e) { ok = false; } finally { ta._interne = false; }
     if (!ok) {
       const d = ta.selectionStart, f = ta.selectionEnd;
       ta.setRangeText(texte, d, f, 'end');
@@ -147,11 +148,11 @@
     }
 
     avantSaisie(e) {
-      if (this.zone.readOnly || this._dansSaisie) return;
+      if (this.zone.readOnly || this._dansSaisie || this.zone._interne) return;
       if (e.inputType === 'insertText' && e.data === '}') {
         this._dansSaisie = true;
         try { if (this.accoladeFermante()) e.preventDefault(); } finally { this._dansSaisie = false; }
-      } else if ((e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') && !this._entreeGeree) {
+      } else if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') {
         // iOS : Entrée arrive parfois sans keydown exploitable
         e.preventDefault();
         this._dansSaisie = true;

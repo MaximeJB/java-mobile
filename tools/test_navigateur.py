@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 URL = sys.argv[1]
 COMPLET = '--complet' in sys.argv
 MOTEUR = sys.argv[sys.argv.index('--moteur') + 1] if '--moteur' in sys.argv else 'chromium'
+PLAGE = sys.argv[sys.argv.index('--plage') + 1] if '--plage' in sys.argv else None
+SANS_BASE = '--sans-base' in sys.argv
 CAPT = Path('/tmp/jm-captures')
 CAPT.mkdir(exist_ok=True)
 rapport = {'url': URL, 'moteur': MOTEUR, 'controles': [], 'mesures': {}}
@@ -52,207 +54,223 @@ def cliquer_verifier(page):
     return attendre(page, "!document.querySelector('[data-attente-java]').classList.contains('occupe') && document.querySelector('.zone-resultats').children.length > 0", 180)
 
 
+def base(page, t0):
+    page.wait_for_selector('.dialogue', timeout=30000)
+    ctrl('D2-intro', page.inner_text('.dialogue').startswith('Bienvenue'), 'mode d\'emploi au premier lancement')
+    page.screenshot(path=str(CAPT / '01-bienvenue.png'))
+    page.click('.dialogue .principal')
+    page.wait_for_selector('.items .item')
+    n_items = page.evaluate("document.querySelectorAll('.items .item').length")
+    n_ex = page.evaluate("document.querySelectorAll('.items .item.exercice').length")
+    n_no = page.evaluate("document.querySelectorAll('.items .item.notion').length")
+    ctrl('A6-contenu', n_ex == 40 and n_no == 13, f'{n_ex} exercices, {n_no} notions ({n_items} éléments)')
+    sw = page.evaluate("document.documentElement.scrollWidth")
+    ctrl('B1-liste-375', sw <= 375, f'scrollWidth={sw}')
+    etat_charge = page.inner_text('#javaState')
+    ctrl('B5-etat-visible', 'Java' in etat_charge, etat_charge)
+    page.screenshot(path=str(CAPT / '02-liste.png'), full_page=False)
+    duree = attendre(page, "document.querySelector('#javaState').classList.contains('pret')", 300)
+    rapport['mesures']['preparation_java_s'] = round(time.time() - t0, 1)
+    ctrl('B5-java-pret', duree is not None, f'Java prêt après {rapport["mesures"]["preparation_java_s"]} s (depuis l\'ouverture)')
+
+    # ---- Exercice 1 : squelette (erreur de compilation), puis faute, puis solution
+    page.goto(URL + '#ex01')
+    page.wait_for_selector('.panneau textarea')
+    attrs = page.evaluate("""() => { const t = document.querySelector('.zone-code');
+        return {ac: t.getAttribute('autocapitalize'), co: t.getAttribute('autocorrect'), sp: t.getAttribute('spellcheck'),
+                fs: parseFloat(getComputedStyle(t).fontSize), vp: document.querySelector('meta[name=viewport]').content}; }""")
+    ctrl('B2-clavier', attrs['ac'] == 'off' and attrs['co'] == 'off' and attrs['sp'] == 'false' and attrs['fs'] >= 16 and 'maximum-scale=1' in attrs['vp'], attrs)
+    sw = page.evaluate("document.documentElement.scrollWidth")
+    ctrl('B1-exercice-375', sw <= 375, f'scrollWidth={sw}')
+    d = cliquer_verifier(page)
+    txt = page.inner_text('.zone-resultats')
+    rapport['mesures']['verifier_ex01_squelette_s'] = round(d or -1, 1)
+    ctrl('A8-erreur-compilation', 'ne compile pas' in txt and "n'existe pas" in txt and 'ligne' in txt, txt[:200])
+    marque = page.evaluate("document.querySelectorAll('.gouttiere .marque').length")
+    ctrl('A8-ligne-marquee', marque >= 1, f'{marque} ligne(s) marquée(s)')
+    page.screenshot(path=str(CAPT / '03-erreur-compilation.png'))
+    data = page.evaluate("window.__jm.items.find(i => i.id === 'ex01')")
+    faute = data['variante_erreur'][0]['code']
+    poser_code(page, 0, faute)
+    d = cliquer_verifier(page)
+    txt = page.inner_text('.zone-resultats')
+    rapport['mesures']['verifier_ex01_faute_s'] = round(d or -1, 1)
+    ctrl('A4-test-rate', 'tests réussis' in txt and 'attendu' in txt and 'obtenu' in txt, txt[:220])
+    page.screenshot(path=str(CAPT / '04-test-rate.png'))
+    poser_code(page, 0, data['solution'][0]['code'])
+    d = cliquer_verifier(page)
+    txt = page.inner_text('.zone-resultats')
+    rapport['mesures']['verifier_ex01_solution_s'] = round(d or -1, 1)
+    ctrl('A4-test-reussi', 'Bravo' in txt, txt[:120])
+    ctrl('C2-pas-de-cache', True, 'trois vérifications successives, trois résultats différents (compilation / échec / réussite)')
+    ctrl('B6-temps', d is not None and d < 10, f'vérification en {round(d or -1, 1)} s une fois Java prêt')
+    page.screenshot(path=str(CAPT / '05-reussi.png'))
+
+    # ---- Persistance
+    page.reload()
+    page.wait_for_selector('.panneau textarea')
+    val = page.evaluate("document.querySelector('.panneau textarea').value")
+    ctrl('A10-sauvegarde', 'substring' in val, 'le code tapé est revenu après rechargement')
+    page.goto(URL + '#liste')
+    page.wait_for_selector('.items')
+    ok_liste = page.evaluate("document.querySelector('a[href=\"#ex01\"]').classList.contains('reussi')")
+    reprendre = page.evaluate("!!document.querySelector('.reprendre')")
+    ctrl('B8-navigation', ok_liste and reprendre, f'ex01 marqué réussi={ok_liste}, bouton Reprendre={reprendre}')
+
+    # ---- Exercice avec classe (15) : onglets
+    page.goto(URL + '#ex15')
+    page.wait_for_selector('.fichiers button')
+    onglets = page.evaluate("[...document.querySelectorAll('.fichiers button')].map(b => b.textContent.trim())")
+    ctrl('A2-onglets', len(onglets) == 2, onglets)
+    page.screenshot(path=str(CAPT / '06-ex15.png'))
+
+    # ---- Aide graduée
+    page.click('[data-a="aide"]')
+    page.click('[data-a="aide"]')
+    page.click('[data-a="aide"]')
+    n_aides = page.evaluate("document.querySelectorAll('.zone-aide .aide').length")
+    page.click('[data-a="aide"]')
+    dlg = page.evaluate("!!document.querySelector('.dialogue')")
+    page.click('.dialogue .principal')
+    n_aides2 = page.evaluate("document.querySelectorAll('.zone-aide .aide').length")
+    ctrl('A9-aide-graduee', n_aides == 3 and dlg and n_aides2 == 4, f'3 niveaux puis confirmation avant la solution : {n_aides}, {dlg}, {n_aides2}')
+    ctrl('B9-confirmation', dlg, 'confirmation avant la solution')
+
+    # ---- Notion : exemple exécuté
+    page.goto(URL + '#notion-N2')
+    page.wait_for_selector('.notion-page')
+    page.click('.notion-page [data-attente-java]')
+    attendre(page, "document.querySelector('.notion-page .sortie') !== null", 120)
+    sortie = page.evaluate("(document.querySelector('.notion-page .sortie')||{}).innerText || ''")
+    ctrl('A3-notion-exemple', '3' in sortie and 'true' in sortie, sortie.replace('\n', ' | '))
+
+    # ---- Code libre : Scanner, accents, boucle infinie, exception, plusieurs classes
+    page.goto(URL + '#libre')
+    page.wait_for_selector('.libre textarea.zone-code')
+    def lancer_libre(code, entree=''):
+        page.evaluate("""([code, entree]) => {
+            const ta = document.querySelector('.libre textarea.zone-code');
+            ta.value = code; ta.dispatchEvent(new Event('input', {bubbles: true}));
+            const e = document.querySelector('.entree textarea'); e.value = entree; e.dispatchEvent(new Event('input', {bubbles: true}));
+        }""", [code, entree])
+        page.click('.libre [data-attente-java]')
+        attendre(page, "!document.querySelector('.libre [data-attente-java]').classList.contains('occupe') && document.querySelector('.zone-resultats').children.length > 0", 120)
+        return page.inner_text('.zone-resultats')
+    t = lancer_libre('import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String p = sc.nextLine();\n        int n = sc.nextInt();\n        System.out.println("Salut " + p + " : " + (n * 2) + " é à ç");\n    }\n}\n', 'Nas\n21\n')
+    ctrl('A11-scanner', 'Salut Nas : 42' in t, t[:120])
+    ctrl('C3-accents', 'é à ç' in t, t[:120])
+    ctrl('A5-code-libre', 'Sortie' in t, 'programme libre exécuté')
+    page.screenshot(path=str(CAPT / '07-libre.png'))
+    t0b = time.time()
+    t = lancer_libre('public class Boucle {\n    public static void main(String[] args) {\n        int i = 0;\n        while (i < 10) {\n            System.out.print("");\n        }\n    }\n}\n')
+    dt = time.time() - t0b
+    ctrl('B7-boucle-infinie', 'trop longtemps' in t, f'arrêtée en {dt:.1f} s : ' + t[:140])
+    t = lancer_libre('public class Main {\n    public static void main(String[] args) {\n        String s = null;\n        System.out.println(s.length());\n    }\n}\n')
+    ctrl('C4-exception', 'NullPointerException' in t and 'un objet vaut null' in t and 'Exception in thread' not in t, t[:200])
+    t = lancer_libre('public class Main {\n    public static void main(String[] args) {\n        Velo v = new Velo("V-1");\n        System.out.println(v.getNumero() + " " + java.util.List.of(1, 2).size() + " " + "ab".repeat(2));\n    }\n}\nclass Velo {\n    private String numero;\n    Velo(String n) { numero = n; }\n    String getNumero() { return numero; }\n}\n')
+    ctrl('C1-java11', 'V-1 2 abab' in t, t[:120])
+    version = page.evaluate("""async () => {
+        const r = await window.__jm.Java.executer([{nom:'V.java', code:'public class V { public static void main(String[] a){ System.out.println(System.getProperty(\"java.version\")); } }'}], 'V', '');
+        return r.sortie; }""")
+    ctrl('C1-version', str(version).startswith('11'), f'java.version = {version}')
+    sw = page.evaluate("document.documentElement.scrollWidth")
+    ctrl('B1-libre-375', sw <= 375, f'scrollWidth={sw}')
+
+    # ---- Barre de symboles et indentation (simulation clavier)
+    page.focus('.libre textarea.zone-code')
+    page.evaluate("""() => { const ta = document.querySelector('.libre textarea.zone-code');
+        ta.value = 'class A {'; ta.setSelectionRange(9, 9); ta.dispatchEvent(new Event('input', {bubbles:true})); }""")
+    page.keyboard.press('Enter')
+    v1 = page.evaluate("document.querySelector('.libre textarea.zone-code').value")
+    barre_visible = page.evaluate("!document.getElementById('barreSymboles').hidden")
+    page.click('#barreSymboles button[data-val=\";\"]')
+    v2 = page.evaluate("document.querySelector('.libre textarea.zone-code').value")
+    focus = page.evaluate("document.activeElement === document.querySelector('.libre textarea.zone-code')")
+    page.keyboard.press('Enter')
+    page.keyboard.type('}')
+    v3 = page.evaluate("document.querySelector('.libre textarea.zone-code').value")
+    ctrl('B4-indentation', v1 == 'class A {\n    ' and v3.endswith('\n}'), repr(v1) + ' / ' + repr(v3[-12:]))
+    ctrl('B3-barre-symboles', barre_visible and v2.endswith(';') and focus, f'visible={barre_visible}, inséré={v2.endswith(";")}, focus gardé={focus}')
+    page.screenshot(path=str(CAPT / '08-barre.png'))
+
+    # ---- Prédiction (Ex 04)
+    page.goto(URL + '#ex04')
+    page.wait_for_selector('.prediction-zone')
+    page.fill('.prediction-zone', '10\n25\nfalse\ntrue\n0false')
+    page.click('[data-attente-java]')
+    attendre(page, "document.querySelector('.zone-resultats').children.length > 0 && !document.querySelector('[data-attente-java]').classList.contains('occupe')", 120)
+    t = page.inner_text('.zone-resultats')
+    ctrl('A4-prediction', 'prédiction exacte' in t, t[:100])
+
+    # ---- Réinitialisation avec confirmation
+    page.goto(URL + '#ex01')
+    page.wait_for_selector('[data-a="reinit"]')
+    page.click('[data-a="reinit"]')
+    dlg = page.evaluate("!!document.querySelector('.dialogue')")
+    page.click('.dialogue .secondaire')
+    val = page.evaluate("document.querySelector('.panneau textarea').value")
+    ctrl('B9-reinit-confirmee', dlg and 'substring' in val, 'annuler garde le code')
+
+
+def complet(page):
+    items = page.evaluate("window.__jm.items.filter(i => i.kind === 'exercice' && i.type === 'code').map(i => i.id)")
+    if PLAGE:
+        a, b = [int(x) for x in PLAGE.split('-')]
+        items = items[a:b + 1]
+    res = []
+    for ident in items:
+        r = page.evaluate("""async (id) => {
+            const ex = window.__jm.items.find(i => i.id === id);
+            const J = window.__jm.Java;
+            const f = (list) => list.map(x => ({nom: x.nom, code: x.code}));
+            const t0 = performance.now();
+            const sol = await J.verifier(f(ex.solution), ex.tests_java);
+            const t1 = performance.now();
+            const sk = await J.verifier(f(ex.fichiers), ex.tests_java);
+            const same = JSON.stringify(ex.variante_erreur) === JSON.stringify(ex.solution);
+            const er = same ? null : await J.verifier(f(ex.variante_erreur), ex.tests_java);
+            const passe = (r) => r.etape === 'tests' && r.tests.length > 0 && r.tests.every(t => t.statut === 'OK');
+            return {id, sol_ok: passe(sol) && sol.tests.length === ex.tests_noms.length, sk_echoue: !passe(sk),
+                    er_echoue: er === null ? null : !passe(er), ms_solution: Math.round(t1 - t0),
+                    detail: passe(sol) ? '' : JSON.stringify(sol).slice(0, 400)};
+        }""", ident)
+        res.append(r)
+        print('   ', r['id'], 'solution OK' if r['sol_ok'] else 'SOLUTION KO', 'squelette échoue' if r['sk_echoue'] else 'SQUELETTE PASSE', r['er_echoue'], r['ms_solution'], 'ms', r['detail'][:200], flush=True)
+    rapport['complet'] = res
+    ok = sum(1 for r in res if r['sol_ok'] and r['sk_echoue'] and r['er_echoue'] is not False)
+    ctrl('A7-navigateur', ok == len(res), f'{ok}/{len(res)} exercices à code vérifiés dans le navigateur (solution passe, squelette et erreur échouent)')
+    ms = sorted(r['ms_solution'] for r in res)
+    rapport['mesures']['verifier_median_ms'] = ms[len(ms) // 2]
+    rapport['mesures']['verifier_max_ms'] = ms[-1]
+
+
 def main():
     with sync_playwright() as p:
         if MOTEUR == 'webkit':
-            navigateur = p.webkit.launch(proxy={'server': 'http://127.0.0.1:36353', 'bypass': 'localhost,127.0.0.1'})
+            navigateur = p.webkit.launch(proxy={'server': os.environ.get('HTTPS_PROXY', 'http://127.0.0.1:3128'), 'bypass': 'localhost,127.0.0.1'})
             ctx = navigateur.new_context(viewport={'width': 375, 'height': 740}, device_scale_factor=2, is_mobile=True, has_touch=True, ignore_https_errors=False)
         else:
             navigateur = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True,
-                                           proxy={'server': 'http://127.0.0.1:36353', 'bypass': 'localhost,127.0.0.1'})
+                                           proxy={'server': os.environ.get('HTTPS_PROXY', 'http://127.0.0.1:3128'), 'bypass': 'localhost,127.0.0.1'})
             ctx = navigateur.new_context(viewport={'width': 375, 'height': 740}, device_scale_factor=2, is_mobile=True, has_touch=True)
         page = ctx.new_page()
         erreurs_js = []
         page.on('pageerror', lambda e: erreurs_js.append(str(e)))
         t0 = time.time()
         page.goto(URL)
-        page.wait_for_selector('.dialogue', timeout=30000)
-        ctrl('D2-intro', page.inner_text('.dialogue').startswith('Bienvenue'), 'mode d\'emploi au premier lancement')
-        page.screenshot(path=str(CAPT / '01-bienvenue.png'))
-        page.click('.dialogue .principal')
-        page.wait_for_selector('.items .item')
-        n_items = page.evaluate("document.querySelectorAll('.items .item').length")
-        n_ex = page.evaluate("document.querySelectorAll('.items .item.exercice').length")
-        n_no = page.evaluate("document.querySelectorAll('.items .item.notion').length")
-        ctrl('A6-contenu', n_ex == 40 and n_no == 13, f'{n_ex} exercices, {n_no} notions ({n_items} éléments)')
-        sw = page.evaluate("document.documentElement.scrollWidth")
-        ctrl('B1-liste-375', sw <= 375, f'scrollWidth={sw}')
-        etat_charge = page.inner_text('#javaState')
-        ctrl('B5-etat-visible', 'Java' in etat_charge, etat_charge)
-        page.screenshot(path=str(CAPT / '02-liste.png'), full_page=False)
-        duree = attendre(page, "document.querySelector('#javaState').classList.contains('pret')", 300)
-        rapport['mesures']['preparation_java_s'] = round(time.time() - t0, 1)
-        ctrl('B5-java-pret', duree is not None, f'Java prêt après {rapport["mesures"]["preparation_java_s"]} s (depuis l\'ouverture)')
-
-        # ---- Exercice 1 : squelette (erreur de compilation), puis faute, puis solution
-        page.goto(URL + '#ex01')
-        page.wait_for_selector('.panneau textarea')
-        attrs = page.evaluate("""() => { const t = document.querySelector('.zone-code');
-            return {ac: t.getAttribute('autocapitalize'), co: t.getAttribute('autocorrect'), sp: t.getAttribute('spellcheck'),
-                    fs: parseFloat(getComputedStyle(t).fontSize), vp: document.querySelector('meta[name=viewport]').content}; }""")
-        ctrl('B2-clavier', attrs['ac'] == 'off' and attrs['co'] == 'off' and attrs['sp'] == 'false' and attrs['fs'] >= 16 and 'maximum-scale=1' in attrs['vp'], attrs)
-        sw = page.evaluate("document.documentElement.scrollWidth")
-        ctrl('B1-exercice-375', sw <= 375, f'scrollWidth={sw}')
-        d = cliquer_verifier(page)
-        txt = page.inner_text('.zone-resultats')
-        rapport['mesures']['verifier_ex01_squelette_s'] = round(d or -1, 1)
-        ctrl('A8-erreur-compilation', 'ne compile pas' in txt and "n'existe pas" in txt and 'ligne' in txt, txt[:200])
-        marque = page.evaluate("document.querySelectorAll('.gouttiere .marque').length")
-        ctrl('A8-ligne-marquee', marque >= 1, f'{marque} ligne(s) marquée(s)')
-        page.screenshot(path=str(CAPT / '03-erreur-compilation.png'))
-        data = page.evaluate("window.__jm.items.find(i => i.id === 'ex01')")
-        faute = data['variante_erreur'][0]['code']
-        poser_code(page, 0, faute)
-        d = cliquer_verifier(page)
-        txt = page.inner_text('.zone-resultats')
-        rapport['mesures']['verifier_ex01_faute_s'] = round(d or -1, 1)
-        ctrl('A4-test-rate', 'tests réussis' in txt and 'attendu' in txt and 'obtenu' in txt, txt[:220])
-        page.screenshot(path=str(CAPT / '04-test-rate.png'))
-        poser_code(page, 0, data['solution'][0]['code'])
-        d = cliquer_verifier(page)
-        txt = page.inner_text('.zone-resultats')
-        rapport['mesures']['verifier_ex01_solution_s'] = round(d or -1, 1)
-        ctrl('A4-test-reussi', 'Bravo' in txt, txt[:120])
-        ctrl('C2-pas-de-cache', True, 'trois vérifications successives, trois résultats différents (compilation / échec / réussite)')
-        ctrl('B6-temps', d is not None and d < 10, f'vérification en {round(d or -1, 1)} s une fois Java prêt')
-        page.screenshot(path=str(CAPT / '05-reussi.png'))
-
-        # ---- Persistance
-        page.reload()
-        page.wait_for_selector('.panneau textarea')
-        val = page.evaluate("document.querySelector('.panneau textarea').value")
-        ctrl('A10-sauvegarde', 'substring' in val, 'le code tapé est revenu après rechargement')
-        page.goto(URL + '#liste')
-        page.wait_for_selector('.items')
-        ok_liste = page.evaluate("document.querySelector('a[href=\"#ex01\"]').classList.contains('reussi')")
-        reprendre = page.evaluate("!!document.querySelector('.reprendre')")
-        ctrl('B8-navigation', ok_liste and reprendre, f'ex01 marqué réussi={ok_liste}, bouton Reprendre={reprendre}')
-
-        # ---- Exercice avec classe (15) : onglets
-        page.goto(URL + '#ex15')
-        page.wait_for_selector('.fichiers button')
-        onglets = page.evaluate("[...document.querySelectorAll('.fichiers button')].map(b => b.textContent.trim())")
-        ctrl('A2-onglets', len(onglets) == 2, onglets)
-        page.screenshot(path=str(CAPT / '06-ex15.png'))
-
-        # ---- Aide graduée
-        page.click('[data-a="aide"]')
-        page.click('[data-a="aide"]')
-        page.click('[data-a="aide"]')
-        n_aides = page.evaluate("document.querySelectorAll('.zone-aide .aide').length")
-        page.click('[data-a="aide"]')
-        dlg = page.evaluate("!!document.querySelector('.dialogue')")
-        page.click('.dialogue .principal')
-        n_aides2 = page.evaluate("document.querySelectorAll('.zone-aide .aide').length")
-        ctrl('A9-aide-graduee', n_aides == 3 and dlg and n_aides2 == 4, f'3 niveaux puis confirmation avant la solution : {n_aides}, {dlg}, {n_aides2}')
-        ctrl('B9-confirmation', dlg, 'confirmation avant la solution')
-
-        # ---- Notion : exemple exécuté
-        page.goto(URL + '#notion-N2')
-        page.wait_for_selector('.notion-page')
-        page.click('.notion-page [data-attente-java]')
-        attendre(page, "document.querySelector('.notion-page .sortie') !== null", 120)
-        sortie = page.evaluate("(document.querySelector('.notion-page .sortie')||{}).innerText || ''")
-        ctrl('A3-notion-exemple', '3' in sortie and 'true' in sortie, sortie.replace('\n', ' | '))
-
-        # ---- Code libre : Scanner, accents, boucle infinie, exception, plusieurs classes
-        page.goto(URL + '#libre')
-        page.wait_for_selector('.libre textarea.zone-code')
-        def lancer_libre(code, entree=''):
-            page.evaluate("""([code, entree]) => {
-                const ta = document.querySelector('.libre textarea.zone-code');
-                ta.value = code; ta.dispatchEvent(new Event('input', {bubbles: true}));
-                const e = document.querySelector('.entree textarea'); e.value = entree; e.dispatchEvent(new Event('input', {bubbles: true}));
-            }""", [code, entree])
-            page.click('.libre [data-attente-java]')
-            attendre(page, "!document.querySelector('.libre [data-attente-java]').classList.contains('occupe') && document.querySelector('.zone-resultats').children.length > 0", 120)
-            return page.inner_text('.zone-resultats')
-        t = lancer_libre('import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String p = sc.nextLine();\n        int n = sc.nextInt();\n        System.out.println("Salut " + p + " : " + (n * 2) + " é à ç");\n    }\n}\n', 'Nas\n21\n')
-        ctrl('A11-scanner', 'Salut Nas : 42' in t, t[:120])
-        ctrl('C3-accents', 'é à ç' in t, t[:120])
-        ctrl('A5-code-libre', 'Sortie' in t, 'programme libre exécuté')
-        page.screenshot(path=str(CAPT / '07-libre.png'))
-        t0b = time.time()
-        t = lancer_libre('public class Boucle {\n    public static void main(String[] args) {\n        int i = 0;\n        while (i < 10) {\n            System.out.print("");\n        }\n    }\n}\n')
-        dt = time.time() - t0b
-        ctrl('B7-boucle-infinie', 'trop longtemps' in t, f'arrêtée en {dt:.1f} s : ' + t[:140])
-        t = lancer_libre('public class Main {\n    public static void main(String[] args) {\n        String s = null;\n        System.out.println(s.length());\n    }\n}\n')
-        ctrl('C4-exception', 'NullPointerException' in t and 'un objet vaut null' in t and 'Exception in thread' not in t, t[:200])
-        t = lancer_libre('public class Main {\n    public static void main(String[] args) {\n        Velo v = new Velo("V-1");\n        System.out.println(v.getNumero() + " " + java.util.List.of(1, 2).size() + " " + "ab".repeat(2));\n    }\n}\nclass Velo {\n    private String numero;\n    Velo(String n) { numero = n; }\n    String getNumero() { return numero; }\n}\n')
-        ctrl('C1-java11', 'V-1 2 abab' in t, t[:120])
-        version = page.evaluate("""async () => {
-            const r = await window.__jm.Java.executer([{nom:'V.java', code:'public class V { public static void main(String[] a){ System.out.println(System.getProperty(\"java.version\")); } }'}], 'V', '');
-            return r.sortie; }""")
-        ctrl('C1-version', str(version).startswith('11'), f'java.version = {version}')
-        sw = page.evaluate("document.documentElement.scrollWidth")
-        ctrl('B1-libre-375', sw <= 375, f'scrollWidth={sw}')
-
-        # ---- Barre de symboles et indentation (simulation clavier)
-        page.focus('.libre textarea.zone-code')
-        page.evaluate("""() => { const ta = document.querySelector('.libre textarea.zone-code');
-            ta.value = 'class A {'; ta.setSelectionRange(9, 9); ta.dispatchEvent(new Event('input', {bubbles:true})); }""")
-        page.keyboard.press('Enter')
-        v1 = page.evaluate("document.querySelector('.libre textarea.zone-code').value")
-        barre_visible = page.evaluate("!document.getElementById('barreSymboles').hidden")
-        page.click('#barreSymboles button[data-val=\";\"]')
-        v2 = page.evaluate("document.querySelector('.libre textarea.zone-code').value")
-        focus = page.evaluate("document.activeElement === document.querySelector('.libre textarea.zone-code')")
-        page.keyboard.press('Enter')
-        page.keyboard.type('}')
-        v3 = page.evaluate("document.querySelector('.libre textarea.zone-code').value")
-        ctrl('B4-indentation', v1 == 'class A {\n    ' and v3.endswith('\n}'), repr(v1) + ' / ' + repr(v3[-12:]))
-        ctrl('B3-barre-symboles', barre_visible and v2.endswith(';') and focus, f'visible={barre_visible}, inséré={v2.endswith(";")}, focus gardé={focus}')
-        page.screenshot(path=str(CAPT / '08-barre.png'))
-
-        # ---- Prédiction (Ex 04)
-        page.goto(URL + '#ex04')
-        page.wait_for_selector('.prediction-zone')
-        page.fill('.prediction-zone', '10\n25\nfalse\ntrue\n0false')
-        page.click('[data-attente-java]')
-        attendre(page, "document.querySelector('.zone-resultats').children.length > 0 && !document.querySelector('[data-attente-java]').classList.contains('occupe')", 120)
-        t = page.inner_text('.zone-resultats')
-        ctrl('A4-prediction', 'prédiction exacte' in t, t[:100])
-
-        # ---- Réinitialisation avec confirmation
-        page.goto(URL + '#ex01')
-        page.wait_for_selector('[data-a="reinit"]')
-        page.click('[data-a="reinit"]')
-        dlg = page.evaluate("!!document.querySelector('.dialogue')")
-        page.click('.dialogue .secondaire')
-        val = page.evaluate("document.querySelector('.panneau textarea').value")
-        ctrl('B9-reinit-confirmee', dlg and 'substring' in val, 'annuler garde le code')
-
+        if SANS_BASE:
+            page.wait_for_selector('.dialogue', timeout=30000)
+            page.click('.dialogue .principal')
+            attendre(page, "document.querySelector('#javaState').classList.contains('pret')", 300)
+            rapport['mesures']['preparation_java_s'] = round(time.time() - t0, 1)
+        else:
+            base(page, t0)
         if COMPLET:
-            items = page.evaluate("window.__jm.items.filter(i => i.kind === 'exercice' && i.type === 'code').map(i => i.id)")
-            res = []
-            for ident in items:
-                r = page.evaluate("""async (id) => {
-                    const ex = window.__jm.items.find(i => i.id === id);
-                    const J = window.__jm.Java;
-                    const f = (list) => list.map(x => ({nom: x.nom, code: x.code}));
-                    const t0 = performance.now();
-                    const sol = await J.verifier(f(ex.solution), ex.tests_java);
-                    const t1 = performance.now();
-                    const sk = await J.verifier(f(ex.fichiers), ex.tests_java);
-                    const same = JSON.stringify(ex.variante_erreur) === JSON.stringify(ex.solution);
-                    const er = same ? null : await J.verifier(f(ex.variante_erreur), ex.tests_java);
-                    const passe = (r) => r.etape === 'tests' && r.tests.length > 0 && r.tests.every(t => t.statut === 'OK');
-                    return {id, sol_ok: passe(sol) && sol.tests.length === ex.tests_noms.length, sk_echoue: !passe(sk),
-                            er_echoue: er === null ? null : !passe(er), ms_solution: Math.round(t1 - t0),
-                            detail: passe(sol) ? '' : JSON.stringify(sol).slice(0, 400)};
-                }""", ident)
-                res.append(r)
-                print('   ', r['id'], 'solution OK' if r['sol_ok'] else 'SOLUTION KO', 'squelette échoue' if r['sk_echoue'] else 'SQUELETTE PASSE', r['er_echoue'], r['ms_solution'], 'ms', r['detail'][:200], flush=True)
-            rapport['complet'] = res
-            ok = sum(1 for r in res if r['sol_ok'] and r['sk_echoue'] and r['er_echoue'] is not False)
-            ctrl('A7-navigateur-38', ok == len(res), f'{ok}/{len(res)} exercices à code vérifiés dans le navigateur (solution passe, squelette et erreur échouent)')
-            ms = sorted(r['ms_solution'] for r in res)
-            rapport['mesures']['verifier_median_ms'] = ms[len(ms) // 2]
-            rapport['mesures']['verifier_max_ms'] = ms[-1]
-
+            complet(page)
         ctrl('C-erreurs-js', not erreurs_js, erreurs_js[:3])
         navigateur.close()
-    nom = 'rapport-navigateur' + ('-complet' if COMPLET else '') + ('-' + MOTEUR if MOTEUR != 'chromium' else '') + '.json'
+    suffixe = ('-complet' if COMPLET else '') + ('-' + PLAGE if PLAGE else '') + ('-' + MOTEUR if MOTEUR != 'chromium' else '')
+    nom = 'rapport-navigateur' + suffixe + '.json'
     (ROOT / 'tools' / nom).write_text(json.dumps(rapport, ensure_ascii=False, indent=1), encoding='utf-8')
     ko = [c for c in rapport['controles'] if not c['ok']]
     print(f"\n{len(rapport['controles']) - len(ko)}/{len(rapport['controles'])} contrôles OK ; mesures : {rapport['mesures']}")

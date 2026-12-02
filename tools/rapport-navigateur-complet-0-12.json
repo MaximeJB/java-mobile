@@ -1,0 +1,127 @@
+{
+ "url": "https://maximejb.github.io/java-mobile/",
+ "moteur": "chromium",
+ "controles": [
+  {
+   "id": "A7-navigateur",
+   "ok": true,
+   "detail": "13/13 exercices à code vérifiés dans le navigateur (solution passe, squelette et erreur échouent)"
+  },
+  {
+   "id": "C-erreurs-js",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "mesures": {
+  "preparation_java_s": 16.0,
+  "verifier_median_ms": 5930,
+  "verifier_max_ms": 7153
+ },
+ "complet": [
+  {
+   "id": "ex01",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 7153,
+   "detail": ""
+  },
+  {
+   "id": "ex02",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6147,
+   "detail": ""
+  },
+  {
+   "id": "ex03",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5444,
+   "detail": ""
+  },
+  {
+   "id": "ex05",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5674,
+   "detail": ""
+  },
+  {
+   "id": "ex06",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5701,
+   "detail": ""
+  },
+  {
+   "id": "ex07",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 5850,
+   "detail": ""
+  },
+  {
+   "id": "ex08",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6173,
+   "detail": ""
+  },
+  {
+   "id": "ex09",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5801,
+   "detail": ""
+  },
+  {
+   "id": "ex10",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6048,
+   "detail": ""
+  },
+  {
+   "id": "ex11",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6107,
+   "detail": ""
+  },
+  {
+   "id": "ex12",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5930,
+   "detail": ""
+  },
+  {
+   "id": "ex13",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5566,
+   "detail": ""
+  },
+  {
+   "id": "ex14",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6014,
+   "detail": ""
+  }
+ ]
+}

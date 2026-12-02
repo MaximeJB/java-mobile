@@ -1,0 +1,119 @@
+{
+ "url": "https://maximejb.github.io/java-mobile/",
+ "moteur": "chromium",
+ "controles": [
+  {
+   "id": "A7-navigateur",
+   "ok": true,
+   "detail": "12/12 exercices à code vérifiés dans le navigateur (solution passe, squelette et erreur échouent)"
+  },
+  {
+   "id": "C-erreurs-js",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "mesures": {
+  "preparation_java_s": 16.1,
+  "verifier_median_ms": 6270,
+  "verifier_max_ms": 7105
+ },
+ "complet": [
+  {
+   "id": "ex29",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 7105,
+   "detail": ""
+  },
+  {
+   "id": "ex30",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5840,
+   "detail": ""
+  },
+  {
+   "id": "ex31",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5700,
+   "detail": ""
+  },
+  {
+   "id": "ex32",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5818,
+   "detail": ""
+  },
+  {
+   "id": "ex33",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6270,
+   "detail": ""
+  },
+  {
+   "id": "ex34",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5695,
+   "detail": ""
+  },
+  {
+   "id": "ex35",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6048,
+   "detail": ""
+  },
+  {
+   "id": "ex36",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6452,
+   "detail": ""
+  },
+  {
+   "id": "ex37",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6099,
+   "detail": ""
+  },
+  {
+   "id": "ex38",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6461,
+   "detail": ""
+  },
+  {
+   "id": "ex39",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6312,
+   "detail": ""
+  },
+  {
+   "id": "ex40",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6690,
+   "detail": ""
+  }
+ ]
+}

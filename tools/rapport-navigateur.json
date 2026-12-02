@@ -1,5 +1,5 @@
 {
- "url": "http://localhost:8080/java-mobile/",
+ "url": "https://maximejb.github.io/java-mobile/",
  "moteur": "chromium",
  "controles": [
   {
@@ -25,12 +25,12 @@
   {
    "id": "B5-java-pret",
    "ok": true,
-   "detail": "Java prêt après 12.1 s (depuis l'ouverture)"
+   "detail": "Java prêt après 14.7 s (depuis l'ouverture)"
   },
   {
    "id": "B2-clavier",
-   "ok": false,
-   "detail": "{'ac': 'off', 'co': 'off', 'sp': 'false', 'fs': 15, 'vp': 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover'}"
+   "ok": true,
+   "detail": "{'ac': 'off', 'co': 'off', 'sp': 'false', 'fs': 16, 'vp': 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover'}"
   },
   {
    "id": "B1-exercice-375",
@@ -50,12 +50,12 @@
   {
    "id": "A4-test-rate",
    "ok": true,
-   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 5.1 s"
+   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 6.8 s"
   },
   {
    "id": "A4-test-reussi",
    "ok": true,
-   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 5.1 s\n\nContinuer : "
+   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 6.0 s\n\nContinuer : "
   },
   {
    "id": "C2-pas-de-cache",
@@ -65,7 +65,7 @@
   {
    "id": "B6-temps",
    "ok": true,
-   "detail": "vérification en 5.2 s une fois Java prêt"
+   "detail": "vérification en 6.2 s une fois Java prêt"
   },
   {
    "id": "A10-sauvegarde",
@@ -100,12 +100,12 @@
   {
    "id": "A11-scanner",
    "ok": true,
-   "detail": "Sortie\n5.6 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n5.7 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "C3-accents",
    "ok": true,
-   "detail": "Sortie\n5.6 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n5.7 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "A5-code-libre",
@@ -115,17 +115,17 @@
   {
    "id": "B7-boucle-infinie",
    "ok": true,
-   "detail": "arrêtée en 9.1 s : Sortie\n8.7 s\n(rien n'a été affiché)\n\nTon code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie la condition e"
+   "detail": "arrêtée en 10.9 s : Sortie\n10.6 s\n(rien n'a été affiché)\n\nTon code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie la condition "
   },
   {
    "id": "C4-exception",
    "ok": true,
-   "detail": "Sortie\n3.6 s\nException in thread \"main\" java.lang.NullPointerException\n\tat Main.main(Unknown Source)\n\tat jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Un"
+   "detail": "Sortie\n5.2 s\n(rien n'a été affiché)\n\nException NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — da"
   },
   {
    "id": "C1-java11",
    "ok": true,
-   "detail": "Sortie\n4.6 s\nV-1 2 abab\n"
+   "detail": "Sortie\n5.5 s\nV-1 2 abab\n"
   },
   {
    "id": "C1-version",
@@ -164,9 +164,9 @@
   }
  ],
  "mesures": {
-  "preparation_java_s": 12.1,
-  "verifier_ex01_squelette_s": 3.7,
-  "verifier_ex01_faute_s": 5.2,
-  "verifier_ex01_solution_s": 5.2
+  "preparation_java_s": 14.7,
+  "verifier_ex01_squelette_s": 4.7,
+  "verifier_ex01_faute_s": 6.8,
+  "verifier_ex01_solution_s": 6.2
  }
 }
