@@ -1,0 +1,4503 @@
+@@SERIE
+numero: 4
+theme: La classe en Java
+chapitre: bases
+chapitre_titre: Les bases du langage
+tester: 2
+>>notions_couvertes
+(cours, chapitre 7, dans l'ordre du cours) créer une classe et ses attributs (valeurs par défaut) · instancier un objet avec `new` · le constructeur avec paramètres et `this` · la perte du constructeur par défaut · l'encapsulation (`private`) · les getters et setters (`is` pour un booléen) · les méthodes d'une classe · la méthode `toString` · la méthode `main` · la Javadoc. En rappel (palier 1) : les méthodes de `String` (série 3).
+>>hors_cours
+les membres `static` · redéfinir `equals` · les objets immuables (`final`) et la validation dans le constructeur.
+>>duree
+préparation 15 min + 13 blocs Notion (environ 1 h, exemples compris) + 40 exercices (environ 4 h) = environ 5 h 15. En 6 séances : ① préparation, ex 1 et 2, N1 à N3 et ex 3 à 5 ; ② N4 à N7 et ex 6 à 9 ; ③ N8 à N10 et ex 10 à 14 ; ④ ex 15 à 28 ; ⑤ H1, H2 et ex 29 à 34 ; ⑥ H3 et ex 35 à 40.
+>>explication_bloc4
+La première ligne (le nombre de fichiers Java créés) doit être exactement celle-ci. La suite est le résultat de `./tester.sh Ex01` sur l'étape 1, que tu n'as pas encore codée : la compilation signale que la variable `service` n'existe pas (c'est à toi de la créer, comme dans les TP du cours), puis les tests de l'étape échouent (✘), avec le même message. C'est normal : ton travail consiste à les faire passer au vert (✔). Seul le nombre de millisecondes de la ligne `Test run finished` change d'une fois à l'autre. Dans cette série, beaucoup d'étapes s'accompagnent d'une classe à compléter (`Livre.java`, `Ticket.java`) : `./tester.sh` affiche aussi les problèmes de ce fichier.
+>>memo
+private String nom;                     → attribut : l'état de l'objet, caché aux autres classes
+public Livre(String titre) { this.titre = titre; } → constructeur : même nom que la classe, pas de retour
+public Livre() { }                      → constructeur vide, à réécrire dès qu'un autre existe
+Livre l = new Livre("Dune");            → instancier un objet
+public String getTitre() / isDispo()    → getter (is pour un boolean) ; setX(valeur) : setter
+public void emprunter() { }             → méthode sans résultat ; public int pages() renvoie un int
+@Override public String toString()      → texte de l'objet (println, concaténation)
+public static void main(String[] args)  → point d'entrée d'un programme
+/** Texte. @param x rôle @return rôle */ → Javadoc, juste avant la méthode
+static int compteur;   a.equals(b)      → partagé par toute la classe ; égalité de contenu (hors cours)
+>>je_sais
+- [ ] Écrire une classe avec des attributs privés, en connaissant leurs valeurs par défaut
+- [ ] Écrire un constructeur avec paramètres, en utilisant `this` à bon escient
+- [ ] Réécrire le constructeur vide quand il a disparu
+- [ ] Écrire les getters et setters d'une classe (avec `is` pour un booléen)
+- [ ] Ajouter à une classe des méthodes qui modifient l'objet ou calculent un résultat
+- [ ] Redéfinir `toString` pour obtenir un texte lisible
+- [ ] Écrire une méthode `main` et documenter une méthode en Javadoc
+- [ ] Créer des objets dans une méthode et les utiliser (tableau d'objets compris)
+- [ ] Utiliser `static`, redéfinir `equals`, et refuser un objet invalide dès sa construction
+
+@@PALIER 1 — Rappels
+>>intro
+On se remet en route avec les méthodes de `String` de la série 3. Les deux étapes sont dans `AppRappels.java`.
+
+@@EX 01 · P1 · Le code du service
+app: AppRappels
+signature: public String etape1(String reference)
+notions: rappel
+>>consigne
+Une référence de dossier a la forme `SERVICE-numéro` (`SIP-0042`, `CDIF-7`). Crée `service` : tout ce qui précède le premier tiret (la référence en contient toujours un).
+>>solution
+String service = reference.substring(0, reference.indexOf('-'));
+>>apres
+return service;
+>>tests
+ex "SIP" : etape1("SIP-0042") => "SIP"
+ex "CDIF" : etape1("CDIF-7") => "CDIF"
+"deux tirets" : etape1("SIE-31-12") => "SIE"
+"tiret en tête" : etape1("-12") => ""
+>>rappel
+Chercher et extraire (série 3, Notions N5 et N6) : `indexOf` donne une position (-1 si absent), et `substring(debut, fin)` extrait de `debut` inclus à `fin` exclu. Exemple d'une autre forme :
+
+```java
+String date = "19/11/2026";
+String annee = date.substring(date.lastIndexOf('/') + 1);   // 2026
+```
+>>indice
+Quelle est la position du tiret ? Le morceau voulu s'arrête-t-il juste avant, ou sur le tiret ?
+>>decomposition
+- `reference.indexOf('-')` : la position du premier tiret (3 pour `SIP-0042`).
+- `substring(0, position)` : de 0 inclus à la position du tiret exclue.
+>>erreur
+- Ajouter 1 à la position : `substring(0, reference.indexOf('-') + 1)` garde le tiret. {MSG}
+>>erreur_code
+String service = reference.substring(0, reference.indexOf('-') + 1);
+
+@@EX 02 · P1 · Compter les majuscules
+app: AppRappels
+signature: public int etape2(String texte)
+notions: rappel
+>>consigne
+Crée `majuscules` : le nombre de lettres majuscules non accentuées (de `A` à `Z`) dans `texte`.
+>>solution
+int majuscules = 0;
+for (int i = 0; i < texte.length(); i++) {
+    char c = texte.charAt(i);
+    if (c >= 'A' && c <= 'Z') {
+        majuscules++;
+    }
+}
+>>apres
+return majuscules;
+>>tests
+ex "Centre Des Finances" : etape2("Centre Des Finances") => 3
+ex "SIP" : etape2("SIP") => 3
+"aucune" : etape2("bonjour") => 0
+"vide" : etape2("") => 0
+>>rappel
+Parcourir une chaîne (série 3, Notion N4) : `charAt(i)` pour i de 0 à `length() - 1` ; un `char` se compare avec `<`, `>=` et `==`. Exemple d'une autre forme :
+
+```java
+boolean commenceParChiffre = code.charAt(0) >= '0' && code.charAt(0) <= '9';
+```
+>>indice
+Comment tester qu'un caractère est entre `A` et `Z` ?
+>>decomposition
+- La boucle parcourt chaque caractère.
+- `c >= 'A' && c <= 'Z'` : les codes des majuscules se suivent.
+- `majuscules++;` : on compte.
+>>erreur
+- Écrire `||` au lieu de `&&` : tout caractère passe le test. {MSG}
+>>erreur_code
+int majuscules = 0;
+for (int i = 0; i < texte.length(); i++) {
+    char c = texte.charAt(i);
+    if (c >= 'A' || c <= 'Z') {
+        majuscules++;
+    }
+}
+
+@@PALIER 2 — Progression
+>>intro
+Chaque notion du chapitre 7 est présentée par un bloc Notion, puis pratiquée seule, de façon très guidée ; les exercices 13 et 14 en combinent deux. Chaque exercice a sa propre petite classe à compléter, dans son fichier, et une étape dans `AppProgression.java`.
+
+@@NOTION N1 · Créer une classe et ses attributs
+fichier: ClasseDemo
+piege: ecj
+>>idee
+Une classe est un modèle qui sert à créer des objets ; elle se déclare dans un fichier qui porte exactement son nom (`Livre.java` pour la classe `Livre`), en PascalCase. Ses attributs représentent l'état interne de chaque objet : on les déclare dans la classe, en dehors des méthodes, en général `private`. Contrairement aux variables locales, un attribut a une valeur par défaut : 0 pour les nombres, `false` pour un `boolean`, `null` pour un objet (une `String`, par exemple).
+>>syntaxe
+public class NomDeLaClasse {
+    private type nomAttribut;
+}
+>>code
+public class ClasseDemo {
+    public static void main(String[] args) {
+        Lampe lampe = new Lampe();
+        System.out.println(lampe.piece);
+        System.out.println(lampe.puissance);
+        System.out.println(lampe.allumee);
+    }
+}
+
+class Lampe {
+    String piece;
+    int puissance;
+    boolean allumee;
+}
+>>retenir
+- Valeurs par défaut des attributs (cours, page 41) : `0`, `0.0`, `false`, `'\0'` pour un `char`, et `null` pour une référence d'objet. Une variable locale, elle, n'en a pas.
+- `var` est interdit pour un attribut.
+- L'exemple met deux classes dans un même fichier pour pouvoir le lancer tel quel ; dans un projet, chaque classe publique a son propre fichier.
+>>piege
+déclarer un attribut avec `var` : `private var piece = "salon";` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeVarAttribut {
+    private var piece = "salon";
+
+    public static void main(String[] args) {
+        System.out.println("fin");
+    }
+}
+
+@@EX 03 · P2 · Les attributs d'un livre
+app: AppProgression
+signature: public Livre etape3()
+fichier_classe: Livre
+etape_vide: oui
+notions: N1
+>>consigne
+Dans `Livre.java`, déclare trois attributs privés : `titre` (une chaîne), `pages` (un entier) et `disponible` (un booléen). Ne leur donne pas de valeur : les tests vérifient aussi leurs valeurs par défaut. L'étape 3 renvoie déjà un livre neuf.
+>>apres
+return new Livre();
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 03 : la classe Livre
+public class Livre {
+
+    // Déclare ici trois attributs privés : titre (String), pages (int), disponible (boolean).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 03 : la classe Livre
+public class Livre {
+
+    private String titre;
+    private int pages;
+    private boolean disponible;
+}
+>>tests
+helper champ
+montre champs privés titre (String), pages (int), disponible (boolean)
+montre etape3() → un livre dont titre vaut null, pages 0, disponible false
+"titre : une chaîne privée, null par défaut" {
+    java.lang.reflect.Field f = champ(Livre.class, "titre");
+    assertEquals(String.class, f.getType());
+    assertTrue(java.lang.reflect.Modifier.isPrivate(f.getModifiers()), "titre doit être private");
+    assertNull(f.get(app.etape3()));
+}
+"pages : un entier privé, 0 par défaut" {
+    java.lang.reflect.Field f = champ(Livre.class, "pages");
+    assertEquals(int.class, f.getType());
+    assertTrue(java.lang.reflect.Modifier.isPrivate(f.getModifiers()), "pages doit être private");
+    assertEquals(0, f.get(app.etape3()));
+}
+"disponible : un booléen privé, false par défaut" {
+    java.lang.reflect.Field f = champ(Livre.class, "disponible");
+    assertEquals(boolean.class, f.getType());
+    assertTrue(java.lang.reflect.Modifier.isPrivate(f.getModifiers()), "disponible doit être private");
+    assertEquals(false, f.get(app.etape3()));
+}
+>>indice
+Où se placent les attributs : dans une méthode, ou directement dans la classe ? Quels trois mots écrire pour chacun (visibilité, type, nom) ?
+>>decomposition
+- `private String titre;` : un attribut, déclaré dans la classe, hors de toute méthode.
+- Pas de valeur : `titre` vaut `null`, `pages` 0 et `disponible` false par défaut.
+- Les tests lisent les attributs privés par « réflexion », une technique réservée aux outils de test.
+>>erreur
+- Écrire `String titre;` sans `private` : l'attribut existe, mais il est visible depuis tout le package. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 03 : la classe Livre
+public class Livre {
+
+    String titre;
+    private int pages;
+    private boolean disponible;
+}
+
+@@NOTION N2 · Instancier un objet avec new
+fichier: NewDemo
+piege: run
+>>idee
+L'opérateur `new` crée un objet (une instance) à partir d'une classe : `new Livre()` appelle le constructeur par défaut, que toute classe possède tant qu'on n'en écrit pas d'autre. Une variable de type objet contient une référence vers l'objet : deux `new` créent deux objets différents, même avec les mêmes valeurs ; et `b = a` ne copie pas l'objet, les deux variables désignent le même.
+>>syntaxe
+NomDeLaClasse variable = new NomDeLaClasse();
+var autre = new NomDeLaClasse();
+>>code
+public class NewDemo {
+    public static void main(String[] args) {
+        Pot rouge = new Pot();
+        Pot bleu = new Pot();
+        Pot memePot = rouge;
+        rouge.billes = 3;
+        System.out.println(memePot.billes);
+        System.out.println(bleu.billes);
+        System.out.println(rouge == memePot);
+        System.out.println(rouge == bleu);
+    }
+}
+
+class Pot {
+    int billes;
+}
+>>retenir
+- `memePot` et `rouge` désignent le même objet : changer l'un se voit par l'autre.
+- `==` entre deux objets compare les références (le cours le dit aussi pour les `String`) : `rouge == bleu` est faux, même si les deux pots étaient identiques.
+>>piege
+utiliser une variable objet qui vaut `null` (aucun objet créé) : `Pot pot = null; pot.billes = 2;` compile, mais s'arrête sur {PIEGE}.
+>>piege_code
+public class PiegeNew {
+    public static void main(String[] args) {
+        Pot pot = null;
+        pot.billes = 2;
+    }
+}
+
+class Pot {
+    int billes;
+}
+
+@@EX 04 · P2 · Deux objets, trois variables
+type: prediction
+fichier: Ex04Prediction
+notions: N2
+>>consigne
+Lis ce programme sans le lancer, et écris les cinq lignes qu'il va afficher. Puis lance-le avec `java exemples/Ex04Prediction.java` et compare.
+>>programme
+public class Ex04Prediction {
+    public static void main(String[] args) {
+        Caisse a = new Caisse();
+        Caisse b = new Caisse();
+        Caisse c = b;
+        a.montant = 10;
+        b.montant = 20;
+        c.montant = c.montant + 5;
+        System.out.println(a.montant);
+        System.out.println(b.montant);
+        System.out.println(a == b);
+        System.out.println(b == c);
+        Caisse d = new Caisse();
+        System.out.println("" + d.montant + d.ouverte);
+    }
+}
+
+class Caisse {
+    int montant;
+    boolean ouverte;
+}
+>>solution
+Caisse a = new Caisse();              // premier objet
+Caisse b = new Caisse();              // second objet
+Caisse c = b;                         // c désigne le même objet que b
+a.montant = 10;
+b.montant = 20;
+c.montant = c.montant + 5;            // modifie l'objet de b : 25
+System.out.println(a.montant);        // 10
+System.out.println(b.montant);        // 25
+System.out.println(a == b);           // false : deux objets
+System.out.println(b == c);           // true : le même objet
+Caisse d = new Caisse();
+System.out.println("" + d.montant + d.ouverte);   // 0false : valeurs par défaut, collées en texte
+>>indice
+Combien d'objets `Caisse` existent avant la création de `d` ? `c` a-t-elle reçu un objet à elle ? Que valent les attributs d'un objet neuf ?
+>>decomposition
+- Deux `new`, donc deux objets ; `c = b` copie la référence, pas l'objet.
+- `c.montant = c.montant + 5` modifie l'objet commun à `b` et `c` : 25.
+- `a == b` compare des références : deux objets différents.
+- `d` est neuf : `montant` vaut 0 et `ouverte` false ; la chaîne vide `""` placée en tête fait de chaque `+` une concaténation, d'où `0false`.
+>>erreur
+- Prédire `20` pour `b.montant` : `c` désigne le même objet que `b`, donc l'ajout de 5 se voit par `b`. La sortie réelle est `25`.
+@@NOTION N3 · Le constructeur avec paramètres et this
+fichier: ConstructeurDemo
+piege: run
+>>idee
+Un constructeur est une méthode particulière : il porte le nom exact de la classe, n'a pas de type de retour, et s'exécute à chaque `new`. Avec des paramètres, il permet de créer un objet avec des valeurs précises. Quand un paramètre porte le même nom qu'un attribut, le mot-clé `this` (l'objet courant) lève l'ambiguïté : `this.nom` est l'attribut, `nom` seul est le paramètre.
+>>syntaxe
+public NomDeLaClasse(type nom) {
+    this.nom = nom;
+}
+>>code
+public class ConstructeurDemo {
+    public static void main(String[] args) {
+        Colis colis = new Colis("Brest", 2.5);
+        System.out.println(colis.destination + " " + colis.poids);
+    }
+}
+
+class Colis {
+    String destination;
+    double poids;
+
+    Colis(String destination, double poids) {
+        this.destination = destination;
+        this.poids = poids;
+    }
+}
+>>retenir
+- Dans ce cours, un constructeur commence par `public`, puis le nom de la classe (l'exemple l'omet seulement parce que ses deux classes sont dans un même fichier).
+- VS Code peut le générer : clic droit, « Action de la source », puis « Generate Constructors » (cours, page 43).
+>>piege
+oublier `this` : avec `destination = destination;`, le paramètre est recopié dans lui-même et l'attribut garde sa valeur par défaut. Le programme affiche alors {PIEGE}, et VS Code signale « The assignment to variable destination has no effect ».
+>>piege_code
+public class PiegeThis {
+    public static void main(String[] args) {
+        Colis colis = new Colis("Brest", 2.5);
+        System.out.println(colis.destination + " " + colis.poids);
+    }
+}
+
+class Colis {
+    String destination;
+    double poids;
+
+    Colis(String destination, double poids) {
+        destination = destination;
+        poids = poids;
+    }
+}
+
+@@EX 05 · P2 · Le constructeur d'un ticket
+app: AppProgression
+signature: public Ticket etape5(String film, int salle)
+fichier_classe: Ticket
+notions: N3
+>>consigne
+Dans `Ticket.java`, écris le constructeur public qui reçoit `film` et `salle` et les range dans les attributs du même nom. Puis, dans l'étape 5, crée une variable `ticket` : un nouveau `Ticket` construit avec les deux paramètres de l'étape.
+>>solution
+Ticket ticket = new Ticket(film, salle);
+>>apres
+return ticket;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 05 : la classe Ticket
+public class Ticket {
+
+    private String film;
+    private int salle;
+
+    // Écris ici le constructeur public qui reçoit film et salle.
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 05 : la classe Ticket
+public class Ticket {
+
+    private String film;
+    private int salle;
+
+    public Ticket(String film, int salle) {
+        this.film = film;
+        this.salle = salle;
+    }
+}
+>>tests
+helper champ
+montre etape5("Dune", 3)  →  un ticket dont film vaut "Dune" et salle 3
+"le film est rangé" {
+    assertEquals("Dune", champ(Ticket.class, "film").get(app.etape5("Dune", 3)));
+}
+"la salle est rangée" {
+    assertEquals(3, champ(Ticket.class, "salle").get(app.etape5("Dune", 3)));
+}
+"deux tickets différents" {
+    Ticket t1 = app.etape5("Alien", 1);
+    Ticket t2 = new Ticket("Heat", 7);
+    assertEquals("Alien", champ(Ticket.class, "film").get(t1));
+    assertEquals(7, champ(Ticket.class, "salle").get(t2));
+}
+>>indice
+Comment s'appelle un constructeur ? Dans son corps, comment distinguer l'attribut `film` du paramètre `film` ?
+>>decomposition
+- `public Ticket(String film, int salle)` : le nom de la classe, pas de type de retour.
+- `this.film = film;` : l'attribut de l'objet en cours de création reçoit la valeur du paramètre.
+- Dans l'étape, `new Ticket(film, salle)` appelle ce constructeur.
+>>erreur
+- Oublier `this` dans le constructeur : `film = film;`. ECJ le signale, et les attributs restent vides. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 05 : la classe Ticket
+public class Ticket {
+
+    private String film;
+    private int salle;
+
+    public Ticket(String film, int salle) {
+        film = film;
+        salle = salle;
+    }
+}
+
+@@NOTION N4 · La perte du constructeur par défaut
+fichier: DefautDemo
+piege: ecj
+>>idee
+Toute classe a un constructeur par défaut, sans paramètre, tant qu'on n'écrit aucun constructeur. Dès qu'on écrit un constructeur avec paramètres, ce constructeur par défaut disparaît : `new Classe()` ne compile plus. Pour garder les deux façons de créer un objet, on réécrit explicitement un constructeur vide.
+>>syntaxe
+public NomDeLaClasse() {
+}
+>>code
+public class DefautDemo {
+    public static void main(String[] args) {
+        Salle grande = new Salle(120);
+        Salle inconnue = new Salle();
+        System.out.println(grande.places + " " + inconnue.places);
+    }
+}
+
+class Salle {
+    int places;
+
+    Salle() {
+    }
+
+    Salle(int places) {
+        this.places = places;
+    }
+}
+>>retenir
+- Le constructeur vide ne fait rien : les attributs gardent leurs valeurs par défaut (0 ici).
+- Le message du cours (« The constructor Voiture() is undefined ») est celui de VS Code ; c'est aussi celui de `./tester.sh`.
+>>piege
+supprimer le constructeur vide de `Salle` en gardant `new Salle()` : VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeDefaut {
+    public static void main(String[] args) {
+        Salle inconnue = new Salle();
+        System.out.println(inconnue.places);
+    }
+}
+
+class Salle {
+    int places;
+
+    Salle(int places) {
+        this.places = places;
+    }
+}
+
+@@EX 06 · P2 · Un agent sans fiche
+app: AppProgression
+signature: public Agent etape6()
+fichier_classe: Agent
+etape_vide: oui
+notions: N4
+>>consigne
+L'étape 6 crée un agent avec `new Agent()`, mais `Agent.java` n'a qu'un constructeur avec paramètres : le code ne compile pas. Sans toucher à l'étape ni au constructeur existant, ajoute dans `Agent.java` ce qu'il faut pour que les deux façons de créer un agent fonctionnent.
+>>apres
+return new Agent();
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 06 : la classe Agent
+public class Agent {
+
+    private String nom;
+    private int grade;
+
+    public Agent(String nom, int grade) {
+        this.nom = nom;
+        this.grade = grade;
+    }
+
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 06 : la classe Agent
+public class Agent {
+
+    private String nom;
+    private int grade;
+
+    public Agent(String nom, int grade) {
+        this.nom = nom;
+        this.grade = grade;
+    }
+
+    public Agent() {
+    }
+}
+>>tests
+helper champ
+montre etape6()  →  un agent dont nom vaut null et grade 0
+"l'étape crée un agent" {
+    assertNotNull(app.etape6());
+}
+"un agent sans fiche a des valeurs par défaut" {
+    Agent a = app.etape6();
+    assertNull(champ(Agent.class, "nom").get(a));
+    assertEquals(0, champ(Agent.class, "grade").get(a));
+}
+"les deux constructeurs existent" {
+    Agent a = new Agent("Léa", 3);
+    assertEquals("Léa", champ(Agent.class, "nom").get(a));
+    assertNotNull(new Agent());
+}
+>>indice
+Lis le message de `./tester.sh Ex06` : quel constructeur manque ? Que doit-il contenir ?
+>>decomposition
+- `public Agent() { }` : le constructeur vide, réécrit explicitement.
+- Il ne fait rien : `nom` reste `null` et `grade` 0.
+- Le constructeur avec paramètres reste utilisable.
+>>erreur
+- Remplacer le constructeur avec paramètres par le constructeur vide : l'étape compile, mais `new Agent("Léa", 3)` ne marche plus. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 06 : la classe Agent
+public class Agent {
+
+    private String nom;
+    private int grade;
+
+    public Agent() {
+    }
+}
+
+@@NOTION N5 · L'encapsulation avec private
+fichier: EncapsulationDemo
+piege: ecj
+>>idee
+Le principe d'encapsulation consiste à cacher l'état interne d'un objet et à imposer de passer par des méthodes pour y accéder. Java s'appuie sur les modificateurs d'accès : un attribut `public` peut être lu et modifié par n'importe quelle classe ; un attribut `private` n'est accessible que dans sa propre classe. On déclare les attributs `private`, puis la classe décide ce qu'elle expose.
+>>syntaxe
+public class Compte {
+    private double solde;    // invisible hors de Compte
+}
+>>code
+public class EncapsulationDemo {
+    public static void main(String[] args) {
+        Coffre coffre = new Coffre();
+        coffre.deposer(50);
+        coffre.deposer(-1000);
+        System.out.println(coffre.consulter());
+    }
+}
+
+class Coffre {
+    private int contenu;
+
+    void deposer(int somme) {
+        if (somme > 0) {
+            contenu += somme;
+        }
+    }
+
+    int consulter() {
+        return contenu;
+    }
+}
+>>retenir
+- Le coffre refuse le dépôt de -1000 : comme `contenu` est privé, personne ne peut le modifier sans passer par `deposer`, qui contrôle la valeur.
+- Le cours le conseille fortement : tous les attributs `private`, et des méthodes d'accès (Notion N6).
+>>piege
+lire un attribut privé depuis une autre classe : `coffre.contenu` dans `main` ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegePrive {
+    public static void main(String[] args) {
+        Coffre coffre = new Coffre();
+        System.out.println(coffre.contenu);
+    }
+}
+
+class Coffre {
+    private int contenu;
+}
+
+@@EX 07 · P2 · Un badge protégé
+app: AppProgression
+signature: public Badge etape7()
+fichier_classe: Badge
+etape_vide: oui
+notions: N5
+>>consigne
+Dans `Badge.java`, les deux attributs sont publics : n'importe quelle classe peut changer le nom ou le numéro d'un badge. Rends-les privés, sans rien changer d'autre.
+>>apres
+return new Badge("Durand", 4512);
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 07 : la classe Badge
+public class Badge {
+
+    // Rends ces deux attributs privés.
+    // Votre code ici
+    public String nom;
+    public int numero;
+    // Fin de votre code
+
+    public Badge(String nom, int numero) {
+        this.nom = nom;
+        this.numero = numero;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 07 : la classe Badge
+public class Badge {
+
+    // Rends ces deux attributs privés.
+    // Votre code ici
+    private String nom;
+    private int numero;
+    // Fin de votre code
+
+    public Badge(String nom, int numero) {
+        this.nom = nom;
+        this.numero = numero;
+    }
+}
+>>tests
+helper champ
+montre etape7()  →  un badge dont nom et numero sont privés
+"nom est privé" {
+    assertTrue(java.lang.reflect.Modifier.isPrivate(champ(Badge.class, "nom").getModifiers()));
+}
+"numero est privé" {
+    assertTrue(java.lang.reflect.Modifier.isPrivate(champ(Badge.class, "numero").getModifiers()));
+}
+"les valeurs sont toujours rangées" {
+    Badge b = app.etape7();
+    assertTrue(java.lang.reflect.Modifier.isPrivate(champ(Badge.class, "nom").getModifiers()));
+    assertEquals("Durand", champ(Badge.class, "nom").get(b));
+    assertEquals(4512, champ(Badge.class, "numero").get(b));
+}
+>>indice
+Quel modificateur d'accès faut-il écrire à la place de `public` pour qu'un attribut ne soit visible que dans sa classe ?
+>>decomposition
+- `private String nom;` et `private int numero;` : seul le code de `Badge` peut maintenant les lire et les modifier.
+- Le constructeur, dans la classe, y accède toujours.
+>>erreur
+- Essayer, depuis l'étape, de lire un attribut devenu privé : `new Badge("Durand", 4512).nom`. {MSG}
+>>erreur_code
+String nomLu = new Badge("Durand", 4512).nom;
+
+@@NOTION N6 · Les getters et setters
+fichier: AccesseurDemo
+piege: ecj
+>>idee
+Un accesseur (getter) donne accès en lecture à un attribut privé, un mutateur (setter) permet de le modifier. Ils suivent une convention stricte : `public type getNom()` sans paramètre, qui renvoie l'attribut ; `public void setNom(type nom)`, qui le remplace. Pour un attribut `boolean`, l'accesseur commence par `is` : `isActif()`. VS Code les génère : « Action de la source », puis « Generate Getters and Setters ».
+>>syntaxe
+public type getAttribut() {
+    return attribut;
+}
+
+public void setAttribut(type attribut) {
+    this.attribut = attribut;
+}
+
+public boolean isAttributBooleen() {
+    return attributBooleen;
+}
+>>code
+public class AccesseurDemo {
+    public static void main(String[] args) {
+        Abonne abonne = new Abonne();
+        abonne.setPrenom("Inès");
+        abonne.setPremium(true);
+        System.out.println(abonne.getPrenom());
+        System.out.println(abonne.isPremium());
+    }
+}
+
+class Abonne {
+    private String prenom;
+    private boolean premium;
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public boolean isPremium() {
+        return premium;
+    }
+
+    public void setPremium(boolean premium) {
+        this.premium = premium;
+    }
+}
+>>retenir
+- Après `get`, `set` ou `is`, le nom de l'attribut commence par une majuscule : `prenom` donne `getPrenom`.
+- Un attribut peut n'avoir qu'un getter (lecture seule) : c'est la classe qui choisit.
+>>piege
+appeler `getPremium()` pour un booléen : la méthode s'appelle `isPremium()`, et VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeIs {
+    public static void main(String[] args) {
+        Abonne abonne = new Abonne();
+        System.out.println(abonne.getPremium());
+    }
+}
+
+class Abonne {
+    private boolean premium;
+
+    public boolean isPremium() {
+        return premium;
+    }
+}
+
+@@EX 08 · P2 · Les accesseurs d'un produit
+app: AppProgression
+signature: public double etape8()
+fichier_classe: Produit
+notions: N6
+>>consigne
+Dans `Produit.java`, écris les getters `getLibelle()`, `getPrix()` et `isEnStock()`, et le setter `setPrix(double prix)`. Puis, dans l'étape 8, crée une clé USB à 8,50 € en stock (`new Produit("Clé USB", 8.5, true)`), augmente son prix de 10 % avec le getter et le setter, et crée `prix` : son nouveau prix.
+>>solution
+Produit cle = new Produit("Clé USB", 8.5, true);
+cle.setPrix(cle.getPrix() * 1.1);
+double prix = cle.getPrix();
+>>apres
+return prix;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 08 : la classe Produit
+public class Produit {
+
+    private String libelle;
+    private double prix;
+    private boolean enStock;
+
+    public Produit(String libelle, double prix, boolean enStock) {
+        this.libelle = libelle;
+        this.prix = prix;
+        this.enStock = enStock;
+    }
+
+    // Écris ici getLibelle(), getPrix(), isEnStock() et setPrix(double prix).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 08 : la classe Produit
+public class Produit {
+
+    private String libelle;
+    private double prix;
+    private boolean enStock;
+
+    public Produit(String libelle, double prix, boolean enStock) {
+        this.libelle = libelle;
+        this.prix = prix;
+        this.enStock = enStock;
+    }
+
+    public String getLibelle() {
+        return libelle;
+    }
+
+    public double getPrix() {
+        return prix;
+    }
+
+    public boolean isEnStock() {
+        return enStock;
+    }
+
+    public void setPrix(double prix) {
+        this.prix = prix;
+    }
+}
+>>tests
+ex "nouveau prix de la clé" : etape8() ~> 9.35
+"getLibelle et isEnStock" {
+    Produit p = new Produit("Câble", 4.0, false);
+    assertEquals("Câble", p.getLibelle());
+    assertFalse(p.isEnStock());
+}
+"getPrix" {
+    assertEquals(12.5, new Produit("Souris", 12.5, true).getPrix(), 1e-9);
+}
+"setPrix remplace le prix" {
+    Produit p = new Produit("Souris", 12.5, true);
+    p.setPrix(10.0);
+    assertEquals(10.0, p.getPrix(), 1e-9);
+}
+>>indice
+Quel est le type de retour de chaque getter ? Un setter renvoie-t-il quelque chose ? Pour l'étape : nouveau prix = ancien prix × 1,1.
+>>decomposition
+- Les trois getters renvoient chacun leur attribut ; le getter du booléen commence par `is`.
+- `setPrix` est `void` : il remplace l'attribut, avec `this` pour le distinguer du paramètre.
+- `cle.setPrix(cle.getPrix() * 1.1);` : lire, calculer, écrire, sans jamais toucher à l'attribut directement.
+>>erreur
+- Écrire `getEnStock()` au lieu de `isEnStock()` : le test qui appelle `isEnStock()` ne compile plus. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 08 : la classe Produit
+public class Produit {
+
+    private String libelle;
+    private double prix;
+    private boolean enStock;
+
+    public Produit(String libelle, double prix, boolean enStock) {
+        this.libelle = libelle;
+        this.prix = prix;
+        this.enStock = enStock;
+    }
+
+    public String getLibelle() {
+        return libelle;
+    }
+
+    public double getPrix() {
+        return prix;
+    }
+
+    public boolean getEnStock() {
+        return enStock;
+    }
+
+    public void setPrix(double prix) {
+        this.prix = prix;
+    }
+}
+@@NOTION N7 · Les méthodes d'une classe
+fichier: MethodeDemo
+piege: ecj
+>>idee
+Les méthodes définissent le comportement des objets. Une méthode se déclare par sa signature : portée (`public` la plupart du temps), type de retour, nom, paramètres entre parenthèses, puis son corps entre accolades. Une méthode qui ne renvoie rien a le type `void` ; les autres se terminent par `return` suivi d'une valeur du bon type. Dans une méthode, on lit et on modifie directement les attributs de l'objet.
+>>syntaxe
+public void nomDeMethode(type parametre) {
+    // modifie l'objet
+}
+
+public type autreMethode() {
+    return valeur;
+}
+>>code
+public class MethodeDemo {
+    public static void main(String[] args) {
+        Jauge jauge = new Jauge();
+        jauge.remplir(30);
+        jauge.remplir(50);
+        System.out.println(jauge.niveau());
+        System.out.println(jauge.estPleine());
+    }
+}
+
+class Jauge {
+    private int litres;
+
+    public void remplir(int quantite) {
+        litres += quantite;
+    }
+
+    public int niveau() {
+        return litres;
+    }
+
+    public boolean estPleine() {
+        return litres >= 100;
+    }
+}
+>>retenir
+- `remplir` modifie l'état de l'objet (type `void`) ; `niveau` et `estPleine` calculent un résultat sans rien modifier.
+- Chaque objet a ses propres attributs : deux jauges se remplissent indépendamment.
+>>piege
+oublier le `return` d'une méthode qui annonce un type : VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeReturn {
+    public static void main(String[] args) {
+        System.out.println(new Jauge().niveau());
+    }
+}
+
+class Jauge {
+    private int litres;
+
+    public int niveau() {
+        litres = litres + 0;
+    }
+}
+
+@@EX 09 · P2 · Le thermostat
+app: AppProgression
+signature: public boolean etape9()
+fichier_classe: Thermostat
+notions: N7
+>>consigne
+Dans `Thermostat.java`, écris deux méthodes : `public void augmenter(double pas)`, qui ajoute `pas` à la consigne, et `public boolean estConfortable()`, qui dit si la consigne est comprise entre 19 et 22 degrés inclus. Puis, dans l'étape 9, crée un thermostat réglé à 18 degrés, augmente-le deux fois de 1,5 degré, et crée `confortable` : le résultat de `estConfortable()`.
+>>solution
+Thermostat salon = new Thermostat(18.0);
+salon.augmenter(1.5);
+salon.augmenter(1.5);
+boolean confortable = salon.estConfortable();
+>>apres
+return confortable;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 09 : la classe Thermostat
+public class Thermostat {
+
+    private double consigne;
+
+    public Thermostat(double consigne) {
+        this.consigne = consigne;
+    }
+
+    public double getConsigne() {
+        return consigne;
+    }
+
+    // Écris ici augmenter(double pas) et estConfortable().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 09 : la classe Thermostat
+public class Thermostat {
+
+    private double consigne;
+
+    public Thermostat(double consigne) {
+        this.consigne = consigne;
+    }
+
+    public double getConsigne() {
+        return consigne;
+    }
+
+    public void augmenter(double pas) {
+        consigne += pas;
+    }
+
+    public boolean estConfortable() {
+        return consigne >= 19 && consigne <= 22;
+    }
+}
+>>tests
+ex "18 degrés, puis deux fois 1,5" : etape9() => true
+"augmenter ajoute le pas" {
+    Thermostat t = new Thermostat(20.0);
+    t.augmenter(0.5);
+    assertEquals(20.5, t.getConsigne(), 1e-9);
+}
+"bornes comprises" {
+    assertTrue(new Thermostat(19.0).estConfortable());
+    assertTrue(new Thermostat(22.0).estConfortable());
+}
+"trop froid ou trop chaud" {
+    assertFalse(new Thermostat(18.9).estConfortable());
+    assertFalse(new Thermostat(25.0).estConfortable());
+}
+>>indice
+Quel type de retour pour une méthode qui modifie l'objet sans rien renvoyer ? Et pour une méthode qui répond par vrai ou faux ?
+>>decomposition
+- `augmenter` est `void` : elle modifie l'attribut `consigne`.
+- `estConfortable` renvoie directement le booléen de la comparaison.
+- Dans l'étape : on crée l'objet, on appelle deux fois `augmenter`, puis on interroge l'objet (18 + 3 = 21, confortable).
+>>erreur
+- Faire renvoyer la nouvelle consigne à `augmenter` sans la ranger : `public double augmenter(double pas) { return consigne + pas; }` calcule, mais ne modifie pas l'objet. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 09 : la classe Thermostat
+public class Thermostat {
+
+    private double consigne;
+
+    public Thermostat(double consigne) {
+        this.consigne = consigne;
+    }
+
+    public double getConsigne() {
+        return consigne;
+    }
+
+    public double augmenter(double pas) {
+        return consigne + pas;
+    }
+
+    public boolean estConfortable() {
+        return consigne >= 19 && consigne <= 22;
+    }
+}
+
+@@NOTION N8 · La méthode toString
+fichier: ToStringDemo
+piege: ecj
+>>idee
+`toString()` renvoie la représentation textuelle d'un objet. Elle est utilisée automatiquement par `System.out.println(objet)` et par la concaténation `"texte" + objet`. Toute classe en hérite une version qui affiche le nom de la classe, `@` et un code : on la redéfinit, précédée de l'annotation `@Override`, pour afficher les attributs utiles. VS Code peut la générer : « Action de la source », puis « Generate toString() ».
+>>syntaxe
+@Override
+public String toString() {
+    return "Classe [attribut=" + attribut + "]";
+}
+>>code
+public class ToStringDemo {
+    public static void main(String[] args) {
+        Ville ville = new Ville("Albi", 49000);
+        System.out.println(ville);
+        String phrase = "Destination : " + ville;
+        System.out.println(phrase);
+    }
+}
+
+class Ville {
+    private String nom;
+    private int habitants;
+
+    Ville(String nom, int habitants) {
+        this.nom = nom;
+        this.habitants = habitants;
+    }
+
+    @Override
+    public String toString() {
+        return nom + " (" + habitants + " habitants)";
+    }
+}
+>>retenir
+- `toString` ne prend aucun paramètre et renvoie une `String` : elle n'affiche rien elle-même.
+- `@Override` demande au compilateur de vérifier qu'on redéfinit bien la méthode existante : une faute de frappe (`tostring`) devient une erreur au lieu de passer inaperçue.
+>>piege
+écrire `@Override` sur une méthode mal nommée : `public String tostring()` (sans majuscule) ne compile pas, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeOverride {
+    public static void main(String[] args) {
+        System.out.println(new Ville());
+    }
+}
+
+class Ville {
+    @Override
+    public String tostring() {
+        return "Albi";
+    }
+}
+
+@@EX 10 · P2 · La confirmation de réservation
+app: AppProgression
+signature: public String etape10(int numero, char salle, int personnes)
+fichier_classe: Reservation
+notions: N8
+>>consigne
+Dans `Reservation.java`, redéfinis `toString()` pour qu'une réservation s'écrive `Réservation n°42 : salle B, 3 personnes`. Puis, dans l'étape 10, crée une réservation avec les trois paramètres et crée `message` : le texte `Confirmé : ` suivi de la réservation (par concaténation, sans appeler `toString()` toi-même).
+>>solution
+Reservation resa = new Reservation(numero, salle, personnes);
+String message = "Confirmé : " + resa;
+>>apres
+return message;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 10 : la classe Reservation
+public class Reservation {
+
+    private int numero;
+    private char salle;
+    private int personnes;
+
+    public Reservation(int numero, char salle, int personnes) {
+        this.numero = numero;
+        this.salle = salle;
+        this.personnes = personnes;
+    }
+
+    // Redéfinis ici toString().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 10 : la classe Reservation
+public class Reservation {
+
+    private int numero;
+    private char salle;
+    private int personnes;
+
+    public Reservation(int numero, char salle, int personnes) {
+        this.numero = numero;
+        this.salle = salle;
+        this.personnes = personnes;
+    }
+
+    @Override
+    public String toString() {
+        return "Réservation n°" + numero + " : salle " + salle + ", " + personnes + " personnes";
+    }
+}
+>>tests
+ex "réservation 42" : etape10(42, 'B', 3) => "Confirmé : Réservation n°42 : salle B, 3 personnes"
+"toString seul" : new Reservation(7, 'A', 12).toString() => "Réservation n°7 : salle A, 12 personnes"
+"utilisé par la concaténation" : "" + new Reservation(1, 'C', 2) => "Réservation n°1 : salle C, 2 personnes"
+>>indice
+Quelle signature exacte a `toString`, et quelle annotation la précède ? Dans l'étape, que se passe-t-il quand on concatène un objet à une chaîne ?
+>>decomposition
+- `@Override public String toString()` : la redéfinition, sans paramètre.
+- La concaténation construit le texte avec les attributs (le `char` s'écrit comme une lettre).
+- `"Confirmé : " + resa` appelle `toString()` automatiquement.
+>>erreur
+- Afficher au lieu de renvoyer : avec `System.out.println` dans `toString()` et sans `return`, la méthode ne renvoie pas le `String` qu'elle annonce. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 10 : la classe Reservation
+public class Reservation {
+
+    private int numero;
+    private char salle;
+    private int personnes;
+
+    public Reservation(int numero, char salle, int personnes) {
+        this.numero = numero;
+        this.salle = salle;
+        this.personnes = personnes;
+    }
+
+    @Override
+    public String toString() {
+        System.out.println("Réservation n°" + numero + " : salle " + salle + ", " + personnes + " personnes");
+    }
+}
+
+@@NOTION N9 · La méthode main
+fichier: MainDemo
+piege: run
+>>idee
+Pour exécuter une classe, il faut un point d'entrée : la méthode `main`, avec exactement la signature `public static void main(String[] args)`. Toute classe peut en déclarer une. On lance le programme avec `java NomDuFichier.java`, ou avec l'action « Run » de VS Code.
+>>syntaxe
+public class Programme {
+    public static void main(String[] args) {
+        // traitements
+    }
+}
+>>code
+public class MainDemo {
+    public static void main(String[] args) {
+        System.out.println("Ouverture du guichet");
+        int tickets = 3;
+        for (int i = 1; i <= tickets; i++) {
+            System.out.println("Appel du ticket " + i);
+        }
+    }
+}
+>>retenir
+- `static` (Notion H1, palier 5) : `main` s'exécute sans qu'aucun objet de la classe n'existe encore.
+- Le cours dit qu'« une classe ne peut déclarer qu'une seule méthode main » ; en réalité, une classe ne peut avoir qu'une méthode `main(String[] args)`, mais rien n'interdit d'autres méthodes nommées `main` avec d'autres paramètres (ce qui est déconseillé).
+>>piege
+oublier `static` : `public void main(String[] args)` compile, mais le lancement s'arrête sur {PIEGE}.
+>>piege_code
+public class PiegeMain {
+    public void main(String[] args) {
+        System.out.println("bonjour");
+    }
+
+    public static void lancer() {
+    }
+}
+
+@@EX 11 · P2 · Le programme de l'horloge
+app: AppProgression
+signature: public void etape11()
+fichier_classe: Horloge
+etape_vide: oui
+notions: N9
+>>consigne
+Dans `Horloge.java`, écris la méthode `main` de la classe : elle affiche l'heure de départ `8 h 00`, puis une ligne pour chaque quart d'heure jusqu'à 9 h (`8 h 15`, `8 h 30`, `8 h 45`, `9 h 00`), soit 5 lignes. Pour écrire une heure, la classe a déjà une méthode `formater(int minutes)`, qui transforme un nombre de minutes depuis minuit en texte (`formater(485)` donne `8 h 05`). Les tests lancent ton `main` et lisent ce qu'il affiche.
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 11 : la classe Horloge
+public class Horloge {
+
+    public static String formater(int minutes) {
+        int h = minutes / 60;
+        int m = minutes % 60;
+        return h + " h " + (m < 10 ? "0" : "") + m;
+    }
+
+    // Écris ici la méthode main.
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 11 : la classe Horloge
+public class Horloge {
+
+    public static String formater(int minutes) {
+        int h = minutes / 60;
+        int m = minutes % 60;
+        return h + " h " + (m < 10 ? "0" : "") + m;
+    }
+
+    public static void main(String[] args) {
+        for (int minutes = 8 * 60; minutes <= 9 * 60; minutes += 15) {
+            System.out.println(formater(minutes));
+        }
+    }
+}
+>>tests
+helper sortieMain
+montre java src/fr/gouv/finances/enfip/serie4/Horloge.java  →  8 h 00, 8 h 15, 8 h 30, 8 h 45, 9 h 00 (une par ligne)
+"cinq lignes exactes" : sortieMain(Horloge.class) => "8 h 00\n8 h 15\n8 h 30\n8 h 45\n9 h 00\n"
+"commence à 8 h 00" {
+    assertTrue(sortieMain(Horloge.class).startsWith("8 h 00\n"));
+}
+"se termine à 9 h 00" {
+    assertTrue(sortieMain(Horloge.class).endsWith("9 h 00\n"));
+}
+>>indice
+Quelle signature exacte doit avoir `main` ? Combien de minutes depuis minuit font 8 h, et de combien avancer à chaque tour ?
+>>decomposition
+- `public static void main(String[] args)` : la signature imposée.
+- La boucle va de 480 minutes (8 h) à 540 (9 h) comprises, par pas de 15.
+- `formater(minutes)` est une méthode `static` de la même classe : `main` l'appelle directement.
+- Tu peux aussi lancer ton programme seul, depuis le dossier de la série : `java src/fr/gouv/finances/enfip/serie4/Horloge.java` affiche les 5 lignes.
+>>erreur
+- Oublier `static` : `public void main(String[] args)` n'est plus un point d'entrée, et les tests ne peuvent plus l'appeler sans objet. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 11 : la classe Horloge
+public class Horloge {
+
+    public static String formater(int minutes) {
+        int h = minutes / 60;
+        int m = minutes % 60;
+        return h + " h " + (m < 10 ? "0" : "") + m;
+    }
+
+    public void main(String[] args) {
+        for (int minutes = 8 * 60; minutes <= 9 * 60; minutes += 15) {
+            System.out.println(formater(minutes));
+        }
+    }
+}
+
+@@NOTION N10 · La Javadoc
+fichier: JavadocDemo
+piege: ecj
+>>idee
+La Javadoc documente une classe ou une méthode pour ceux qui l'utiliseront sans la connaître. C'est un commentaire qui commence par `/**` et se termine par `*/`, placé juste avant l'élément documenté ; il contient une phrase de description, puis des balises : `@param nom` pour chaque paramètre et `@return` pour la valeur renvoyée. Dans VS Code, taper `/**` puis Entrée juste au-dessus d'une méthode génère le squelette, et la documentation s'affiche ensuite au survol de chaque appel.
+>>syntaxe
+/**
+ * Ce que fait la méthode.
+ *
+ * @param nom rôle du paramètre
+ * @return ce que la méthode renvoie
+ */
+public type methode(type nom) {
+}
+>>code
+public class JavadocDemo {
+    public static void main(String[] args) {
+        System.out.println(surface(4, 2.5));
+    }
+
+    /**
+     * Calcule la surface d'un rectangle.
+     *
+     * @param longueur la longueur, en mètres
+     * @param largeur la largeur, en mètres
+     * @return la surface, en mètres carrés
+     */
+    static double surface(double longueur, double largeur) {
+        return longueur * largeur;
+    }
+}
+>>retenir
+- La Javadoc ne change rien à l'exécution ; l'outil `javadoc` du JDK en tire une documentation HTML.
+- On documente d'abord les membres publics ; le cours le rappelle, un code lisible compte plus qu'une documentation exhaustive.
+>>piege
+un commentaire `/*` (une seule étoile) n'est pas de la Javadoc : VS Code ne l'affiche pas au survol. Et une Javadoc mal fermée transforme tout le code qui suit en commentaire : VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeJavadoc {
+    /**
+     * Point d'entrée.
+    public static void main(String[] args) {
+        System.out.println("bonjour");
+    }
+}
+
+@@EX 12 · P2 · Documenter une remise
+app: AppProgression
+signature: public double etape12()
+fichier_classe: Remise
+notions: N10
+>>consigne
+Dans `Remise.java`, la méthode `appliquer(double prix, int pourcent)` n'est pas documentée. Ajoute juste au-dessus d'elle une Javadoc : une phrase de description, une ligne `@param prix`, une ligne `@param pourcent` (chacune suivie d'une explication) et une ligne `@return`. Dans l'étape 12, crée `prix` : le résultat de `new Remise().appliquer(80.0, 25)`.
+>>solution
+double prix = new Remise().appliquer(80.0, 25);
+>>apres
+return prix;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 12 : la classe Remise
+public class Remise {
+
+    // Ajoute la Javadoc de la méthode juste au-dessus d'elle.
+    // Votre code ici
+
+    // Fin de votre code
+    public double appliquer(double prix, int pourcent) {
+        return prix * (100 - pourcent) / 100;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 12 : la classe Remise
+public class Remise {
+
+    // Ajoute la Javadoc de la méthode juste au-dessus d'elle.
+    // Votre code ici
+    /**
+     * Applique une remise à un prix.
+     *
+     * @param prix le prix avant remise, en euros
+     * @param pourcent le taux de remise, de 0 à 100
+     * @return le prix après remise, en euros
+     */
+    // Fin de votre code
+    public double appliquer(double prix, int pourcent) {
+        return prix * (100 - pourcent) / 100;
+    }
+}
+>>tests
+helper fichier
+ex "80 € moins 25 %" : etape12() ~> 60.0
+"une Javadoc précède la méthode" {
+    String code = fichier("Remise.java");
+    int javadoc = code.indexOf("/**");
+    assertTrue(javadoc >= 0 && javadoc < code.indexOf("public double appliquer"), "pas de /** avant la méthode");
+}
+"les deux paramètres sont documentés" {
+    String code = fichier("Remise.java");
+    assertTrue(code.matches("(?s).*@param\\s+prix\\s+\\S.*"), "@param prix");
+    assertTrue(code.matches("(?s).*@param\\s+pourcent\\s+\\S.*"), "@param pourcent");
+}
+"la valeur renvoyée est documentée" {
+    assertTrue(fichier("Remise.java").matches("(?s).*@return\\s+\\S.*"), "@return");
+}
+>>indice
+Par quels trois caractères commence une Javadoc ? Quelle balise pour chaque paramètre, et laquelle pour la valeur renvoyée ?
+>>decomposition
+- `/**` et `*/` : les bornes de la Javadoc, juste avant la signature.
+- La première phrase décrit la méthode.
+- `@param prix` et `@param pourcent` : un paramètre par ligne, suivi de son rôle.
+- `@return` : ce que la méthode renvoie.
+>>erreur
+- Écrire un commentaire ordinaire, qui commence par `/*` avec une seule étoile : ce n'est pas une Javadoc. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 12 : la classe Remise
+public class Remise {
+
+    // Ajoute la Javadoc de la méthode juste au-dessus d'elle.
+    // Votre code ici
+    /*
+     * Applique une remise à un prix.
+     *
+     * @param prix le prix avant remise, en euros
+     * @param pourcent le taux de remise, de 0 à 100
+     * @return le prix après remise, en euros
+     */
+    // Fin de votre code
+    public double appliquer(double prix, int pourcent) {
+        return prix * (100 - pourcent) / 100;
+    }
+}
+
+@@EX 13 · P2 · Le livret d'épargne
+app: AppProgression
+signature: public double etape13()
+fichier_classe: Livret
+notions: N3, N6
+>>consigne
+Dans `Livret.java`, écris le constructeur `Livret(String titulaire, double solde)`, les getters `getTitulaire()` et `getSolde()`, et le setter `setSolde(double solde)`. Dans l'étape 13, ouvre un livret au nom de « Nadia » avec 1 500 €, ajoute 250 € avec le getter et le setter, et crée `solde` : le nouveau solde.
+>>solution
+Livret livret = new Livret("Nadia", 1500.0);
+livret.setSolde(livret.getSolde() + 250);
+double solde = livret.getSolde();
+>>apres
+return solde;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 13 : la classe Livret
+public class Livret {
+
+    private String titulaire;
+    private double solde;
+
+    // Écris ici le constructeur, getTitulaire(), getSolde() et setSolde(double solde).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 13 : la classe Livret
+public class Livret {
+
+    private String titulaire;
+    private double solde;
+
+    public Livret(String titulaire, double solde) {
+        this.titulaire = titulaire;
+        this.solde = solde;
+    }
+
+    public String getTitulaire() {
+        return titulaire;
+    }
+
+    public double getSolde() {
+        return solde;
+    }
+
+    public void setSolde(double solde) {
+        this.solde = solde;
+    }
+}
+>>tests
+ex "1 500 € puis 250 €" : etape13() ~> 1750.0
+"le constructeur range le titulaire" : new Livret("Hugo", 10.0).getTitulaire() => "Hugo"
+"le constructeur range le solde" : new Livret("Hugo", 10.0).getSolde() ~> 10.0
+"setSolde remplace le solde" {
+    Livret l = new Livret("Hugo", 10.0);
+    l.setSolde(0.5);
+    assertEquals(0.5, l.getSolde(), 1e-9);
+}
+>>indice
+Combien de méthodes écrire dans la classe, et lesquelles renvoient une valeur ? Dans l'étape, quelles sont les trois actions sur le livret ?
+>>decomposition
+- Le constructeur range les deux paramètres avec `this`.
+- Les getters renvoient les attributs ; le setter remplace le solde.
+- L'étape crée l'objet, puis lit, calcule et réécrit le solde par ses méthodes.
+>>erreur
+- Oublier `this` dans le setter : `solde = solde;` ne change rien. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 13 : la classe Livret
+public class Livret {
+
+    private String titulaire;
+    private double solde;
+
+    public Livret(String titulaire, double solde) {
+        this.titulaire = titulaire;
+        this.solde = solde;
+    }
+
+    public String getTitulaire() {
+        return titulaire;
+    }
+
+    public double getSolde() {
+        return solde;
+    }
+
+    public void setSolde(double solde) {
+        solde = solde;
+    }
+}
+
+@@EX 14 · P2 · Le panier
+app: AppProgression
+signature: public String etape14()
+fichier_classe: Panier
+notions: N7, N8
+>>consigne
+Dans `Panier.java`, écris `public void ajouter(double prix)`, qui ajoute un article à ce prix (le panier compte ses articles et cumule le total), et `toString()`, qui renvoie `Panier : 3 articles, 27.5 €`. Dans l'étape 14, crée un panier, ajoutes-y trois articles à 12,00 €, 10,50 € et 5,00 €, et crée `texte` : le panier sous forme de texte.
+>>solution
+Panier panier = new Panier();
+panier.ajouter(12.0);
+panier.ajouter(10.5);
+panier.ajouter(5.0);
+String texte = panier.toString();
+>>apres
+return texte;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 14 : la classe Panier
+public class Panier {
+
+    private int articles;
+    private double total;
+
+    // Écris ici ajouter(double prix) et toString().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 14 : la classe Panier
+public class Panier {
+
+    private int articles;
+    private double total;
+
+    public void ajouter(double prix) {
+        articles++;
+        total += prix;
+    }
+
+    @Override
+    public String toString() {
+        return "Panier : " + articles + " articles, " + total + " €";
+    }
+}
+>>tests
+ex "trois articles" : etape14() => "Panier : 3 articles, 27.5 €"
+"panier vide" : new Panier().toString() => "Panier : 0 articles, 0.0 €"
+"un article" {
+    Panier p = new Panier();
+    p.ajouter(4.0);
+    assertEquals("Panier : 1 articles, 4.0 €", p.toString());
+}
+>>indice
+Que doit faire `ajouter` aux deux attributs ? Que doit contenir le texte de `toString` ?
+>>decomposition
+- `ajouter` modifie l'objet : un article de plus, et le prix ajouté au total.
+- `toString` construit le texte avec les deux attributs ; un `double` s'écrit avec un point (`27.5`).
+- L'accord de « articles » au singulier n'est pas demandé ici : `1 articles` (on peut l'améliorer avec un ternaire).
+>>erreur
+- Oublier de compter l'article dans `ajouter` : le total est juste, mais le nombre d'articles reste à 0. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 14 : la classe Panier
+public class Panier {
+
+    private int articles;
+    private double total;
+
+    public void ajouter(double prix) {
+        total += prix;
+    }
+
+    @Override
+    public String toString() {
+        return "Panier : " + articles + " articles, " + total + " €";
+    }
+}
+@@PALIER 3 — Niveau cours
+>>intro
+Le niveau du cours sur la classe `Voiture` : écrire une petite classe complète (attributs privés, constructeur, getters, méthodes, `toString`), puis l'utiliser dans une étape. Les étapes sont dans `AppNiveauCours.java`, chaque classe dans son fichier.
+
+@@EX 15 · P3 · Le vélo de location
+app: AppNiveauCours
+signature: public boolean etape15()
+fichier_classe: Velo
+notions: N3, N6, N7
+>>consigne
+Dans `Velo.java`, écris le constructeur `Velo(String numero)` (un vélo neuf est disponible), le getter `getNumero()`, le getter booléen `isDisponible()`, et deux méthodes : `louer()`, qui renvoie `true` et rend le vélo indisponible s'il était disponible, sinon `false` sans rien changer ; et `rendre()`, qui le rend disponible. Dans l'étape 15, crée le vélo `V-07`, loue-le, puis essaie de le louer une seconde fois, et crée `secondeLocation` : le résultat de cette seconde tentative.
+>>solution
+Velo velo = new Velo("V-07");
+velo.louer();
+boolean secondeLocation = velo.louer();
+>>apres
+return secondeLocation;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 15 : la classe Velo
+public class Velo {
+
+    private String numero;
+    private boolean disponible;
+
+    // Écris ici le constructeur, getNumero(), isDisponible(), louer() et rendre().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 15 : la classe Velo
+public class Velo {
+
+    private String numero;
+    private boolean disponible;
+
+    public Velo(String numero) {
+        this.numero = numero;
+        this.disponible = true;
+    }
+
+    public String getNumero() {
+        return numero;
+    }
+
+    public boolean isDisponible() {
+        return disponible;
+    }
+
+    public boolean louer() {
+        if (!disponible) {
+            return false;
+        }
+        disponible = false;
+        return true;
+    }
+
+    public void rendre() {
+        disponible = true;
+    }
+}
+>>tests
+ex "seconde location refusée" : etape15() => false
+"un vélo neuf est disponible" {
+    Velo v = new Velo("V-01");
+    assertTrue(v.isDisponible());
+    assertEquals("V-01", v.getNumero());
+}
+"louer le rend indisponible" {
+    Velo v = new Velo("V-02");
+    assertTrue(v.louer());
+    assertFalse(v.isDisponible());
+}
+"rendre le rend disponible" {
+    Velo v = new Velo("V-03");
+    v.louer();
+    v.rendre();
+    assertTrue(v.isDisponible());
+    assertTrue(v.louer());
+}
+>>indice
+Que doit valoir `disponible` juste après la construction ? Dans `louer`, quel cas faut-il traiter en premier ?
+>>decomposition
+- Le constructeur range le numéro et met `disponible` à `true` (sinon il vaudrait `false` par défaut).
+- `louer` refuse si le vélo n'est pas disponible ; sinon, il change l'état et renvoie `true`.
+- `rendre` remet l'état à `true`.
+>>erreur
+- Oublier d'initialiser `disponible` dans le constructeur : il vaut `false` par défaut, et aucun vélo neuf n'est disponible. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 15 : la classe Velo
+public class Velo {
+
+    private String numero;
+    private boolean disponible;
+
+    public Velo(String numero) {
+        this.numero = numero;
+    }
+
+    public String getNumero() {
+        return numero;
+    }
+
+    public boolean isDisponible() {
+        return disponible;
+    }
+
+    public boolean louer() {
+        if (!disponible) {
+            return false;
+        }
+        disponible = false;
+        return true;
+    }
+
+    public void rendre() {
+        disponible = true;
+    }
+}
+
+@@EX 16 · P3 · Le rectangle
+app: AppNiveauCours
+signature: public double etape16(double largeur, double hauteur)
+fichier_classe: Rectangle
+notions: N3, N7
+>>consigne
+Dans `Rectangle.java`, écris le constructeur `Rectangle(double largeur, double hauteur)` et trois méthodes : `surface()`, `perimetre()` et `estCarre()` (vrai si largeur et hauteur sont égales). Dans l'étape 16, crée un rectangle avec les deux paramètres, et crée `resultat` : sa surface s'il est carré, sinon son périmètre.
+>>solution
+Rectangle r = new Rectangle(largeur, hauteur);
+double resultat = r.estCarre() ? r.surface() : r.perimetre();
+>>apres
+return resultat;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 16 : la classe Rectangle
+public class Rectangle {
+
+    private double largeur;
+    private double hauteur;
+
+    // Écris ici le constructeur, surface(), perimetre() et estCarre().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 16 : la classe Rectangle
+public class Rectangle {
+
+    private double largeur;
+    private double hauteur;
+
+    public Rectangle(double largeur, double hauteur) {
+        this.largeur = largeur;
+        this.hauteur = hauteur;
+    }
+
+    public double surface() {
+        return largeur * hauteur;
+    }
+
+    public double perimetre() {
+        return 2 * (largeur + hauteur);
+    }
+
+    public boolean estCarre() {
+        return largeur == hauteur;
+    }
+}
+>>tests
+ex "un carré de 3 : sa surface" : etape16(3.0, 3.0) ~> 9.0
+ex "un rectangle 2 × 5 : son périmètre" : etape16(2.0, 5.0) ~> 14.0
+"surface" : new Rectangle(2.0, 2.5).surface() ~> 5.0
+"périmètre" : new Rectangle(2.0, 2.5).perimetre() ~> 9.0
+"estCarre" {
+    assertTrue(new Rectangle(4.0, 4.0).estCarre());
+    assertFalse(new Rectangle(4.0, 4.5).estCarre());
+}
+>>indice
+Chaque méthode calcule à partir des attributs : quelles formules ? Dans l'étape, quel opérateur choisit entre deux valeurs ?
+>>decomposition
+- Les trois méthodes lisent les attributs ; aucune ne les modifie.
+- `largeur == hauteur` : `==` entre deux `double` est accepté ici, car les valeurs viennent telles quelles des paramètres, sans calcul.
+- L'étape choisit avec un ternaire.
+>>erreur
+- Écrire `largeur + hauteur` pour le périmètre : il faut faire le tour complet. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 16 : la classe Rectangle
+public class Rectangle {
+
+    private double largeur;
+    private double hauteur;
+
+    public Rectangle(double largeur, double hauteur) {
+        this.largeur = largeur;
+        this.hauteur = hauteur;
+    }
+
+    public double surface() {
+        return largeur * hauteur;
+    }
+
+    public double perimetre() {
+        return largeur + hauteur;
+    }
+
+    public boolean estCarre() {
+        return largeur == hauteur;
+    }
+}
+
+@@EX 17 · P3 · Une note qui reste sur 20
+app: AppNiveauCours
+signature: public double etape17()
+fichier_classe: Note
+notions: N6
+>>consigne
+Dans `Note.java`, écris le getter `getValeur()` et le setter `setValeur(double valeur)` ; le setter ignore toute valeur hors de l'intervalle 0 à 20 (la note garde alors son ancienne valeur). Dans l'étape 17, crée une note avec `new Note()`, donne-lui 14, puis essaie de lui donner 25, et crée `valeur` : la note finale.
+>>solution
+Note note = new Note();
+note.setValeur(14);
+note.setValeur(25);
+double valeur = note.getValeur();
+>>apres
+return valeur;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 17 : la classe Note
+public class Note {
+
+    private double valeur;
+
+    // Écris ici getValeur() et setValeur(double valeur).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 17 : la classe Note
+public class Note {
+
+    private double valeur;
+
+    public double getValeur() {
+        return valeur;
+    }
+
+    public void setValeur(double valeur) {
+        if (valeur >= 0 && valeur <= 20) {
+            this.valeur = valeur;
+        }
+    }
+}
+>>tests
+ex "14, puis 25 refusé" : etape17() ~> 14.0
+"une note neuve vaut 0" : new Note().getValeur() ~> 0.0
+"bornes acceptées" {
+    Note n = new Note();
+    n.setValeur(20);
+    assertEquals(20.0, n.getValeur(), 1e-9);
+    n.setValeur(0);
+    assertEquals(0.0, n.getValeur(), 1e-9);
+}
+"valeur négative refusée" {
+    Note n = new Note();
+    n.setValeur(12.5);
+    n.setValeur(-1);
+    assertEquals(12.5, n.getValeur(), 1e-9);
+}
+>>indice
+Le setter doit-il toujours modifier l'attribut ? Dans quel cas seulement ?
+>>decomposition
+- Le setter contrôle la valeur avant de la ranger : c'est tout l'intérêt de l'encapsulation.
+- Hors de l'intervalle, il ne fait rien.
+- Le getter renvoie l'attribut, 0 par défaut.
+>>erreur
+- Ranger la valeur sans la vérifier : 25 remplace 14. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 17 : la classe Note
+public class Note {
+
+    private double valeur;
+
+    public double getValeur() {
+        return valeur;
+    }
+
+    public void setValeur(double valeur) {
+        this.valeur = valeur;
+    }
+}
+
+@@EX 18 · P3 · Le total d'une commande
+app: AppNiveauCours
+signature: public double etape18()
+fichier_classe: LigneCommande
+notions: N3, N7
+>>consigne
+Dans `LigneCommande.java`, écris le constructeur `LigneCommande(String article, int quantite, double prixUnitaire)` et la méthode `montant()` (quantité × prix unitaire). Dans l'étape 18, crée un tableau de trois lignes : 2 stylos à 1,50 €, 1 agenda à 12,00 €, 4 cahiers à 2,25 € ; puis crée `total` : la somme de leurs montants, avec une boucle.
+>>solution
+LigneCommande[] lignes = {
+    new LigneCommande("stylo", 2, 1.5),
+    new LigneCommande("agenda", 1, 12.0),
+    new LigneCommande("cahier", 4, 2.25)
+};
+double total = 0;
+for (int i = 0; i < lignes.length; i++) {
+    total += lignes[i].montant();
+}
+>>apres
+return total;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 18 : la classe LigneCommande
+public class LigneCommande {
+
+    private String article;
+    private int quantite;
+    private double prixUnitaire;
+
+    // Écris ici le constructeur et montant().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 18 : la classe LigneCommande
+public class LigneCommande {
+
+    private String article;
+    private int quantite;
+    private double prixUnitaire;
+
+    public LigneCommande(String article, int quantite, double prixUnitaire) {
+        this.article = article;
+        this.quantite = quantite;
+        this.prixUnitaire = prixUnitaire;
+    }
+
+    public double montant() {
+        return quantite * prixUnitaire;
+    }
+}
+>>tests
+ex "trois lignes" : etape18() ~> 24.0
+"montant d'une ligne" : new LigneCommande("gomme", 3, 0.8).montant() ~> 2.4
+"quantité nulle" : new LigneCommande("gomme", 0, 0.8).montant() ~> 0.0
+>>indice
+Un tableau d'objets se crée comme un tableau de nombres, avec des `new` dans les accolades. Que faut-il additionner à chaque tour ?
+>>decomposition
+- Le tableau se crée et se remplit en une instruction : entre les accolades, trois `new LigneCommande(article, quantite, prixUnitaire)` séparés par des virgules.
+- `lignes[i].montant()` : chaque case contient un objet, dont on appelle la méthode.
+- 3,00 + 12,00 + 9,00 = 24,00 €.
+>>erreur
+- Oublier de créer les objets : `new LigneCommande[3]` crée un tableau de trois cases vides (`null`), et l'appel de méthode s'arrête. {MSG}
+>>erreur_code
+LigneCommande[] lignes = new LigneCommande[3];
+double total = 0;
+for (int i = 0; i < lignes.length; i++) {
+    total += lignes[i].montant();
+}
+@@EX 19 · P3 · L'offre la moins chère
+app: AppNiveauCours
+signature: public String etape19()
+fichier_classe: Offre
+notions: N6, N7
+>>consigne
+Dans `Offre.java`, écris le constructeur `Offre(String fournisseur, double prix)` et les getters `getFournisseur()` et `getPrix()`. Dans l'étape 19, crée un tableau de trois offres (Alpha à 420 €, Bravo à 385,50 €, Charlie à 399 €) et crée `moinsChere` : le nom du fournisseur de l'offre la moins chère.
+>>solution
+Offre[] offres = {new Offre("Alpha", 420.0), new Offre("Bravo", 385.5), new Offre("Charlie", 399.0)};
+Offre meilleure = offres[0];
+for (int i = 1; i < offres.length; i++) {
+    if (offres[i].getPrix() < meilleure.getPrix()) {
+        meilleure = offres[i];
+    }
+}
+String moinsChere = meilleure.getFournisseur();
+>>apres
+return moinsChere;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 19 : la classe Offre
+public class Offre {
+
+    private String fournisseur;
+    private double prix;
+
+    // Écris ici le constructeur, getFournisseur() et getPrix().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 19 : la classe Offre
+public class Offre {
+
+    private String fournisseur;
+    private double prix;
+
+    public Offre(String fournisseur, double prix) {
+        this.fournisseur = fournisseur;
+        this.prix = prix;
+    }
+
+    public String getFournisseur() {
+        return fournisseur;
+    }
+
+    public double getPrix() {
+        return prix;
+    }
+}
+>>tests
+ex "trois offres" : etape19() => "Bravo"
+"getters" {
+    Offre o = new Offre("Delta", 12.5);
+    assertEquals("Delta", o.getFournisseur());
+    assertEquals(12.5, o.getPrix(), 1e-9);
+}
+"une offre à 0 €" : new Offre("Echo", 0.0).getPrix() ~> 0.0
+>>indice
+Garde en mémoire l'offre la meilleure jusqu'ici (l'objet entier, pas seulement son prix) : par laquelle commencer ?
+>>decomposition
+- `Offre meilleure = offres[0];` : une variable qui désigne un objet du tableau.
+- La boucle compare les prix par les getters, et change d'objet désigné si besoin.
+- À la fin, on demande son fournisseur à l'objet retenu.
+>>erreur
+- Garder seulement le prix le plus bas : on ne sait plus à quel fournisseur il correspond, et on renvoie le premier. {MSG}
+>>erreur_code
+Offre[] offres = {new Offre("Alpha", 420.0), new Offre("Bravo", 385.5), new Offre("Charlie", 399.0)};
+double meilleurPrix = offres[0].getPrix();
+for (int i = 1; i < offres.length; i++) {
+    if (offres[i].getPrix() < meilleurPrix) {
+        meilleurPrix = offres[i].getPrix();
+    }
+}
+String moinsChere = offres[0].getFournisseur();
+
+@@EX 20 · P3 · Une durée en heures et minutes
+app: AppNiveauCours
+signature: public String etape20()
+fichier_classe: Duree
+notions: N3, N7, N8
+>>consigne
+Dans `Duree.java`, écris le constructeur `Duree(int heures, int minutes)`, la méthode `ajouterMinutes(int m)` (qui garde toujours les minutes entre 0 et 59, en reportant les heures), et `toString()`, qui renvoie par exemple `1 h 05`. Dans l'étape 20, crée une durée de 1 h 50, ajoute 75 minutes, et crée `texte` : la durée sous forme de texte.
+>>solution
+Duree d = new Duree(1, 50);
+d.ajouterMinutes(75);
+String texte = d.toString();
+>>apres
+return texte;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 20 : la classe Duree
+public class Duree {
+
+    private int heures;
+    private int minutes;
+
+    // Écris ici le constructeur, ajouterMinutes(int m) et toString().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 20 : la classe Duree
+public class Duree {
+
+    private int heures;
+    private int minutes;
+
+    public Duree(int heures, int minutes) {
+        this.heures = heures;
+        this.minutes = minutes;
+    }
+
+    public void ajouterMinutes(int m) {
+        int total = heures * 60 + minutes + m;
+        heures = total / 60;
+        minutes = total % 60;
+    }
+
+    @Override
+    public String toString() {
+        return heures + " h " + (minutes < 10 ? "0" : "") + minutes;
+    }
+}
+>>tests
+ex "1 h 50 + 75 min" : etape20() => "3 h 05"
+"toString" : new Duree(2, 30).toString() => "2 h 30"
+"zéro devant les minutes" : new Duree(0, 7).toString() => "0 h 07"
+"ajout sans report" {
+    Duree d = new Duree(1, 0);
+    d.ajouterMinutes(45);
+    assertEquals("1 h 45", d.toString());
+}
+>>indice
+Le plus simple : tout convertir en minutes, ajouter, puis reconvertir. Comment obtenir un `0` devant les minutes inférieures à 10 ?
+>>decomposition
+- `heures * 60 + minutes + m` : la durée totale, en minutes.
+- `/ 60` et `% 60` : on revient aux heures et aux minutes restantes.
+- Le ternaire ajoute un `0` devant les minutes de 0 à 9.
+>>erreur
+- Ajouter aux minutes sans reporter : `minutes += m;` donne `1 h 125`. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 20 : la classe Duree
+public class Duree {
+
+    private int heures;
+    private int minutes;
+
+    public Duree(int heures, int minutes) {
+        this.heures = heures;
+        this.minutes = minutes;
+    }
+
+    public void ajouterMinutes(int m) {
+        minutes += m;
+    }
+
+    @Override
+    public String toString() {
+        return heures + " h " + (minutes < 10 ? "0" : "") + minutes;
+    }
+}
+
+@@EX 21 · P3 · Le compteur de visites
+app: AppNiveauCours
+signature: public int etape21()
+fichier_classe: CompteurVisites
+notions: N7
+>>consigne
+Dans `CompteurVisites.java`, écris trois méthodes : `enregistrer()`, qui compte une visite de plus ; `getTotal()`, qui renvoie le nombre de visites ; `remettreAZero()`, qui repart de 0. Dans l'étape 21, crée deux compteurs, enregistre 3 visites sur le premier et 2 sur le second, remets le premier à zéro puis enregistre-lui 1 visite, et crée `total` : la somme des deux totaux.
+>>solution
+CompteurVisites accueil = new CompteurVisites();
+CompteurVisites guichet = new CompteurVisites();
+accueil.enregistrer();
+accueil.enregistrer();
+accueil.enregistrer();
+guichet.enregistrer();
+guichet.enregistrer();
+accueil.remettreAZero();
+accueil.enregistrer();
+int total = accueil.getTotal() + guichet.getTotal();
+>>apres
+return total;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 21 : la classe CompteurVisites
+public class CompteurVisites {
+
+    private int visites;
+
+    // Écris ici enregistrer(), getTotal() et remettreAZero().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 21 : la classe CompteurVisites
+public class CompteurVisites {
+
+    private int visites;
+
+    public void enregistrer() {
+        visites++;
+    }
+
+    public int getTotal() {
+        return visites;
+    }
+
+    public void remettreAZero() {
+        visites = 0;
+    }
+}
+>>tests
+ex "1 + 2 visites" : etape21() => 3
+"un compteur neuf est à 0" : new CompteurVisites().getTotal() => 0
+"deux compteurs indépendants" {
+    CompteurVisites a = new CompteurVisites();
+    CompteurVisites b = new CompteurVisites();
+    a.enregistrer();
+    assertEquals(1, a.getTotal());
+    assertEquals(0, b.getTotal());
+}
+>>indice
+Chaque compteur a son propre attribut : que fait `enregistrer` à cet attribut ? Et `remettreAZero` ?
+>>decomposition
+- `visites++;` dans `enregistrer` : chaque objet compte ses propres visites.
+- Après la remise à zéro puis une visite, le premier compteur vaut 1 ; le second vaut 2.
+>>erreur
+- Faire renvoyer le total par `enregistrer` sans le ranger : `return visites + 1;` ne modifie pas l'objet. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 21 : la classe CompteurVisites
+public class CompteurVisites {
+
+    private int visites;
+
+    public int enregistrer() {
+        return visites + 1;
+    }
+
+    public int getTotal() {
+        return visites;
+    }
+
+    public void remettreAZero() {
+        visites = 0;
+    }
+}
+
+@@EX 22 · P3 · Deux bureaux sur un plan
+app: AppNiveauCours
+signature: public int etape22()
+fichier_classe: Position
+notions: N3, N7
+>>consigne
+Dans `Position.java`, écris le constructeur `Position(int x, int y)`, les getters `getX()` et `getY()`, et la méthode `distanceCarree(Position autre)`, qui renvoie (x - autre.x)² + (y - autre.y)². Dans l'étape 22, crée les positions (2, 3) et (5, 7), et crée `d2` : la distance au carré entre elles.
+>>solution
+Position a = new Position(2, 3);
+Position b = new Position(5, 7);
+int d2 = a.distanceCarree(b);
+>>apres
+return d2;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 22 : la classe Position
+public class Position {
+
+    private int x;
+    private int y;
+
+    // Écris ici le constructeur, getX(), getY() et distanceCarree(Position autre).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 22 : la classe Position
+public class Position {
+
+    private int x;
+    private int y;
+
+    public Position(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public int distanceCarree(Position autre) {
+        int dx = x - autre.x;
+        int dy = y - autre.y;
+        return dx * dx + dy * dy;
+    }
+}
+>>tests
+ex "(2, 3) et (5, 7)" : etape22() => 25
+"même position" : new Position(1, 1).distanceCarree(new Position(1, 1)) => 0
+"coordonnées négatives" : new Position(-1, 0).distanceCarree(new Position(2, -4)) => 25
+"getters" {
+    Position p = new Position(4, -2);
+    assertEquals(4, p.getX());
+    assertEquals(-2, p.getY());
+}
+>>indice
+Dans la méthode, `x` est l'attribut de l'objet sur lequel on appelle la méthode ; comment lire celui de l'autre position ?
+>>decomposition
+- `autre.x` : une méthode de `Position` peut lire les attributs privés d'une autre `Position` (`private` protège la classe, pas l'objet).
+- `dx * dx` : le carré, sans `Math`.
+- (5 - 2)² + (7 - 3)² = 9 + 16 = 25.
+>>erreur
+- Additionner les écarts au lieu de leurs carrés : `dx + dy`. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 22 : la classe Position
+public class Position {
+
+    private int x;
+    private int y;
+
+    public Position(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public int distanceCarree(Position autre) {
+        int dx = x - autre.x;
+        int dy = y - autre.y;
+        return dx + dy;
+    }
+}
+
+@@EX 23 · P3 · Des objets passés aux méthodes
+type: prediction
+fichier: Ex23Prediction
+notions: N2, N7
+>>consigne
+Lis ce programme sans le lancer, et écris les quatre lignes qu'il va afficher. Puis lance-le avec `java exemples/Ex23Prediction.java` et compare.
+>>programme
+public class Ex23Prediction {
+    public static void main(String[] args) {
+        Tirelire t = new Tirelire();
+        crediter(t, 10);
+        System.out.println(t.pieces);
+        remplacer(t);
+        System.out.println(t.pieces);
+        int n = 5;
+        doubler(n);
+        System.out.println(n);
+        Tirelire u = t;
+        u.pieces = 99;
+        System.out.println(t.pieces);
+    }
+
+    static void crediter(Tirelire tirelire, int nombre) {
+        tirelire.pieces += nombre;
+    }
+
+    static void remplacer(Tirelire tirelire) {
+        tirelire = new Tirelire();
+        tirelire.pieces = 500;
+    }
+
+    static void doubler(int valeur) {
+        valeur = valeur * 2;
+    }
+}
+
+class Tirelire {
+    int pieces;
+}
+>>solution
+crediter(t, 10);              // la méthode reçoit une copie de la référence : même objet
+System.out.println(t.pieces); // 10
+remplacer(t);                 // le paramètre désigne un nouvel objet ; t n'a pas changé
+System.out.println(t.pieces); // 10
+doubler(n);                   // la méthode reçoit une copie de la valeur 5
+System.out.println(n);        // 5
+u.pieces = 99;                // u et t désignent le même objet
+System.out.println(t.pieces); // 99
+>>indice
+Quand on passe un objet à une méthode, qu'est-ce qui est copié : l'objet, ou la référence ? Et pour un `int` ?
+>>decomposition
+- Java passe toujours une copie de ce que contient la variable : pour un objet, une copie de la référence.
+- `crediter` modifie l'objet désigné, que `t` désigne aussi : 10.
+- `remplacer` fait désigner un nouvel objet à son paramètre ; `t`, dans `main`, n'est pas touché : toujours 10.
+- `doubler` modifie sa copie de 5 ; `n` reste 5.
+- `u = t` : deux variables, un seul objet, donc 99.
+>>erreur
+- Prédire 500 pour la deuxième ligne : `remplacer` change seulement ce que désigne son paramètre, pas la variable `t` de `main`. La sortie réelle est `10`.
+
+@@EX 24 · P3 · L'identité d'un agent
+app: AppNiveauCours
+signature: public String etape24()
+fichier_classe: Identite
+notions: N3, N7
+>>consigne
+Dans `Identite.java`, écris le constructeur `Identite(String prenom, String nom)` et deux méthodes : `nomComplet()`, qui renvoie le prénom puis le nom en majuscules (`Léa MARTIN`) ; et `initiales()`, qui renvoie la première lettre du prénom et du nom, en majuscules, suivies chacune d'un point (`L.M.`). Dans l'étape 24, crée l'identité `jean`, `dupont`, et crée `texte` : son nom complet, un espace, puis ses initiales entre parenthèses.
+>>solution
+Identite agent = new Identite("jean", "dupont");
+String texte = agent.nomComplet() + " (" + agent.initiales() + ")";
+>>apres
+return texte;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 24 : la classe Identite
+public class Identite {
+
+    private String prenom;
+    private String nom;
+
+    // Écris ici le constructeur, nomComplet() et initiales().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 24 : la classe Identite
+public class Identite {
+
+    private String prenom;
+    private String nom;
+
+    public Identite(String prenom, String nom) {
+        this.prenom = prenom;
+        this.nom = nom;
+    }
+
+    public String nomComplet() {
+        return prenom + " " + nom.toUpperCase();
+    }
+
+    public String initiales() {
+        return (prenom.substring(0, 1) + "." + nom.substring(0, 1) + ".").toUpperCase();
+    }
+}
+>>tests
+ex "jean dupont" : etape24() => "jean DUPONT (J.D.)"
+"nom complet" : new Identite("Léa", "Martin").nomComplet() => "Léa MARTIN"
+"initiales" : new Identite("anne", "le goff").initiales() => "A.L."
+>>indice
+Quelles méthodes de `String` (série 3) donnent les majuscules et la première lettre ?
+>>decomposition
+- `nom.toUpperCase()` : seul le nom passe en majuscules ; le prénom est gardé tel quel.
+- `substring(0, 1)` : la première lettre, sous forme de `String`.
+- Mettre en majuscules tout le texte des initiales d'un coup évite deux appels.
+>>erreur
+- Oublier `toUpperCase()` pour les initiales : on obtient `j.d.` au lieu de `J.D.`. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 24 : la classe Identite
+public class Identite {
+
+    private String prenom;
+    private String nom;
+
+    public Identite(String prenom, String nom) {
+        this.prenom = prenom;
+        this.nom = nom;
+    }
+
+    public String nomComplet() {
+        return prenom + " " + nom.toUpperCase();
+    }
+
+    public String initiales() {
+        return prenom.substring(0, 1) + "." + nom.substring(0, 1) + ".";
+    }
+}
+@@EX 25 · P3 · Le compte sans découvert
+app: AppNiveauCours
+signature: public double etape25()
+fichier_classe: CompteCourant
+notions: N3, N6, N7
+>>consigne
+Dans `CompteCourant.java`, écris le constructeur `CompteCourant(double solde)`, le getter `getSolde()`, et deux méthodes : `deposer(double montant)`, qui ajoute un montant positif (les autres sont ignorés) ; `retirer(double montant)`, qui renvoie `true` et retire le montant s'il est positif et ne dépasse pas le solde, sinon `false` sans rien changer. Dans l'étape 25, ouvre un compte avec 100 €, dépose 50 €, retire 200 € (refusé), puis retire 30 €, et crée `solde` : le solde final.
+>>solution
+CompteCourant compte = new CompteCourant(100.0);
+compte.deposer(50.0);
+compte.retirer(200.0);
+compte.retirer(30.0);
+double solde = compte.getSolde();
+>>apres
+return solde;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 25 : la classe CompteCourant
+public class CompteCourant {
+
+    private double solde;
+
+    // Écris ici le constructeur, getSolde(), deposer(double montant) et retirer(double montant).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 25 : la classe CompteCourant
+public class CompteCourant {
+
+    private double solde;
+
+    public CompteCourant(double solde) {
+        this.solde = solde;
+    }
+
+    public double getSolde() {
+        return solde;
+    }
+
+    public void deposer(double montant) {
+        if (montant > 0) {
+            solde += montant;
+        }
+    }
+
+    public boolean retirer(double montant) {
+        if (montant <= 0 || montant > solde) {
+            return false;
+        }
+        solde -= montant;
+        return true;
+    }
+}
+>>tests
+ex "100 + 50 - 30" : etape25() ~> 120.0
+"retrait refusé : solde inchangé" {
+    CompteCourant c = new CompteCourant(20.0);
+    assertFalse(c.retirer(20.01));
+    assertEquals(20.0, c.getSolde(), 1e-9);
+}
+"retrait de tout le solde accepté" {
+    CompteCourant c = new CompteCourant(20.0);
+    assertTrue(c.retirer(20.0));
+    assertEquals(0.0, c.getSolde(), 1e-9);
+}
+"montants négatifs ignorés" {
+    CompteCourant c = new CompteCourant(10.0);
+    c.deposer(-5.0);
+    assertFalse(c.retirer(-5.0));
+    assertEquals(10.0, c.getSolde(), 1e-9);
+}
+>>indice
+Dans `retirer`, quelles sont les deux raisons de refuser ? Que doit renvoyer la méthode dans chaque cas ?
+>>decomposition
+- `deposer` ne modifie le solde que pour un montant positif.
+- `retirer` refuse d'abord (montant négatif ou nul, ou supérieur au solde), puis retire et renvoie `true`.
+- Après un `return`, la méthode s'arrête : pas besoin de `else`.
+>>erreur
+- Ne pas vérifier le solde : le retrait de 200 € passe, et le compte devient négatif. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 25 : la classe CompteCourant
+public class CompteCourant {
+
+    private double solde;
+
+    public CompteCourant(double solde) {
+        this.solde = solde;
+    }
+
+    public double getSolde() {
+        return solde;
+    }
+
+    public void deposer(double montant) {
+        if (montant > 0) {
+            solde += montant;
+        }
+    }
+
+    public boolean retirer(double montant) {
+        if (montant <= 0) {
+            return false;
+        }
+        solde -= montant;
+        return true;
+    }
+}
+
+@@EX 26 · P3 · Avant ou après cette date ?
+app: AppNiveauCours
+signature: public boolean etape26(int jour, int mois, int annee)
+fichier_classe: DateSimple
+notions: N3, N7
+>>consigne
+Dans `DateSimple.java`, écris le constructeur `DateSimple(int jour, int mois, int annee)` et la méthode `estAvant(DateSimple autre)`, qui dit si la date vient strictement avant `autre`. Dans l'étape 26, crée `avantEcheance` : vrai si la date reçue en paramètres vient avant l'échéance du 15 mai 2026.
+>>solution
+DateSimple date = new DateSimple(jour, mois, annee);
+boolean avantEcheance = date.estAvant(new DateSimple(15, 5, 2026));
+>>apres
+return avantEcheance;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 26 : la classe DateSimple
+public class DateSimple {
+
+    private int jour;
+    private int mois;
+    private int annee;
+
+    // Écris ici le constructeur et estAvant(DateSimple autre).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 26 : la classe DateSimple
+public class DateSimple {
+
+    private int jour;
+    private int mois;
+    private int annee;
+
+    public DateSimple(int jour, int mois, int annee) {
+        this.jour = jour;
+        this.mois = mois;
+        this.annee = annee;
+    }
+
+    public boolean estAvant(DateSimple autre) {
+        if (annee != autre.annee) {
+            return annee < autre.annee;
+        }
+        if (mois != autre.mois) {
+            return mois < autre.mois;
+        }
+        return jour < autre.jour;
+    }
+}
+>>tests
+ex "14 mai 2026" : etape26(14, 5, 2026) => true
+ex "15 mai 2026" : etape26(15, 5, 2026) => false
+"1er janvier 2027" : etape26(1, 1, 2027) => false
+"31 décembre 2025" : etape26(31, 12, 2025) => true
+"30 avril 2026" : etape26(30, 4, 2026) => true
+>>indice
+Que faut-il comparer en premier : le jour, le mois ou l'année ? Quand passe-t-on au critère suivant ?
+>>decomposition
+- On compare d'abord les années ; si elles diffèrent, la réponse est connue.
+- Sinon les mois, puis les jours.
+- « Strictement avant » : une date n'est pas avant elle-même.
+>>erreur
+- Comparer les jours d'abord : le 31 décembre 2025 ne serait pas avant le 15 mai 2026. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 26 : la classe DateSimple
+public class DateSimple {
+
+    private int jour;
+    private int mois;
+    private int annee;
+
+    public DateSimple(int jour, int mois, int annee) {
+        this.jour = jour;
+        this.mois = mois;
+        this.annee = annee;
+    }
+
+    public boolean estAvant(DateSimple autre) {
+        if (jour != autre.jour) {
+            return jour < autre.jour;
+        }
+        if (mois != autre.mois) {
+            return mois < autre.mois;
+        }
+        return annee < autre.annee;
+    }
+}
+
+@@EX 27 · P3 · Une fraction simplifiée
+app: AppNiveauCours
+signature: public String etape27(int numerateur, int denominateur)
+fichier_classe: Fraction
+notions: N3, N7, N8
+>>consigne
+Dans `Fraction.java`, écris le constructeur `Fraction(int numerateur, int denominateur)` (les deux sont positifs), la méthode `simplifier()`, qui divise le numérateur et le dénominateur par leur plus grand diviseur commun (algorithme d'Euclide, série 2, exercice 22), et `toString()`, qui renvoie par exemple `3/4`. Dans l'étape 27, crée la fraction reçue, simplifie-la, et crée `texte`.
+>>solution
+Fraction f = new Fraction(numerateur, denominateur);
+f.simplifier();
+String texte = f.toString();
+>>apres
+return texte;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 27 : la classe Fraction
+public class Fraction {
+
+    private int numerateur;
+    private int denominateur;
+
+    // Écris ici le constructeur, simplifier() et toString().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 27 : la classe Fraction
+public class Fraction {
+
+    private int numerateur;
+    private int denominateur;
+
+    public Fraction(int numerateur, int denominateur) {
+        this.numerateur = numerateur;
+        this.denominateur = denominateur;
+    }
+
+    public void simplifier() {
+        int a = numerateur;
+        int b = denominateur;
+        while (b != 0) {
+            int reste = a % b;
+            a = b;
+            b = reste;
+        }
+        numerateur /= a;
+        denominateur /= a;
+    }
+
+    @Override
+    public String toString() {
+        return numerateur + "/" + denominateur;
+    }
+}
+>>tests
+ex "6/8" : etape27(6, 8) => "3/4"
+ex "déjà simple" : etape27(5, 7) => "5/7"
+"12/4" : etape27(12, 4) => "3/1"
+"toString sans simplifier" : new Fraction(10, 20).toString() => "10/20"
+>>indice
+Pourquoi faut-il copier le numérateur et le dénominateur dans des variables locales avant l'algorithme d'Euclide ?
+>>decomposition
+- `a` et `b` sont des copies : l'algorithme les modifie, sans abîmer les attributs.
+- À la fin de la boucle, `a` est le plus grand diviseur commun.
+- `numerateur /= a;` et `denominateur /= a;` : la simplification.
+>>erreur
+- Faire tourner l'algorithme directement sur les attributs : ils sont détruits (le dénominateur vaut 0 à la fin). {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 27 : la classe Fraction
+public class Fraction {
+
+    private int numerateur;
+    private int denominateur;
+
+    public Fraction(int numerateur, int denominateur) {
+        this.numerateur = numerateur;
+        this.denominateur = denominateur;
+    }
+
+    public void simplifier() {
+        while (denominateur != 0) {
+            int reste = numerateur % denominateur;
+            numerateur = denominateur;
+            denominateur = reste;
+        }
+    }
+
+    @Override
+    public String toString() {
+        return numerateur + "/" + denominateur;
+    }
+}
+
+@@EX 28 · P3 · Le relevé d'un compteur d'eau
+app: AppNiveauCours
+signature: public String etape28()
+fichier_classe: Releve
+notions: N3, N7, N8
+>>consigne
+Dans `Releve.java`, écris le constructeur `Releve(int ancienIndex, int nouvelIndex)`, la méthode `consommation()` (nouvel index moins ancien), la méthode `montant(double prixM3)` (consommation × prix du mètre cube) et `toString()`, qui renvoie par exemple `Relevé : 12 m3`. Dans l'étape 28, crée le relevé de 1 250 à 1 262, et crée `texte` : le relevé sous forme de texte, suivi de ` pour ` et du montant à 3,5 € le mètre cube, suivi de ` €` (par exemple `Relevé : 12 m3 pour 42.0 €`).
+>>solution
+Releve releve = new Releve(1250, 1262);
+String texte = releve + " pour " + releve.montant(3.5) + " €";
+>>apres
+return texte;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 28 : la classe Releve
+public class Releve {
+
+    private int ancienIndex;
+    private int nouvelIndex;
+
+    // Écris ici le constructeur, consommation(), montant(double prixM3) et toString().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 28 : la classe Releve
+public class Releve {
+
+    private int ancienIndex;
+    private int nouvelIndex;
+
+    public Releve(int ancienIndex, int nouvelIndex) {
+        this.ancienIndex = ancienIndex;
+        this.nouvelIndex = nouvelIndex;
+    }
+
+    public int consommation() {
+        return nouvelIndex - ancienIndex;
+    }
+
+    public double montant(double prixM3) {
+        return consommation() * prixM3;
+    }
+
+    @Override
+    public String toString() {
+        return "Relevé : " + consommation() + " m3";
+    }
+}
+>>tests
+ex "1 250 à 1 262" : etape28() => "Relevé : 12 m3 pour 42.0 €"
+"consommation" : new Releve(100, 130).consommation() => 30
+"montant" : new Releve(100, 130).montant(2.0) ~> 60.0
+"toString" : new Releve(0, 0).toString() => "Relevé : 0 m3"
+>>indice
+Une méthode peut en appeler une autre de la même classe : laquelle réutiliser dans `montant` et dans `toString` ?
+>>decomposition
+- `consommation()` est écrite une fois, puis réutilisée par `montant` et `toString`.
+- Dans l'étape, `releve + " pour "` appelle `toString` automatiquement.
+>>erreur
+- Inverser la soustraction dans `consommation()` : la consommation devient négative. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 28 : la classe Releve
+public class Releve {
+
+    private int ancienIndex;
+    private int nouvelIndex;
+
+    public Releve(int ancienIndex, int nouvelIndex) {
+        this.ancienIndex = ancienIndex;
+        this.nouvelIndex = nouvelIndex;
+    }
+
+    public int consommation() {
+        return ancienIndex - nouvelIndex;
+    }
+
+    public double montant(double prixM3) {
+        return consommation() * prixM3;
+    }
+
+    @Override
+    public String toString() {
+        return "Relevé : " + consommation() + " m3";
+    }
+}
+@@PALIER 5 — Dépassement · A. Les membres static
+>>intro
+Au-delà du cours : ce qui appartient à la classe entière plutôt qu'à chaque objet. Les étapes du palier 5 sont dans `AppDepassement.java`.
+
+@@NOTION H1 · Les membres static
+fichier: StaticDemo
+horscours: oui
+piege: ecj
+>>idee
+Un attribut `static` n'appartient à aucun objet en particulier : il existe une seule fois, partagé par toute la classe (un compteur de dossiers créés, par exemple). Une méthode `static` s'appelle sur la classe, sans objet : `Math.round(x)`, ou `main`, sont des méthodes static. Une méthode static ne peut pas utiliser directement les attributs d'un objet, puisqu'elle n'en a pas.
+>>syntaxe
+private static int compteur;          // un seul pour toute la classe
+public static int convertir(int x) {  // s'appelle NomDeLaClasse.convertir(5)
+    return x * 2;
+}
+>>code
+public class StaticDemo {
+    public static void main(String[] args) {
+        Guichet a = new Guichet();
+        Guichet b = new Guichet();
+        a.appeler();
+        b.appeler();
+        a.appeler();
+        System.out.println(a.appels + " " + b.appels);
+        System.out.println(Guichet.appelsDuJour);
+    }
+}
+
+class Guichet {
+    int appels;
+    static int appelsDuJour;
+
+    void appeler() {
+        appels++;
+        appelsDuJour++;
+    }
+}
+>>retenir
+- `appels` compte pour chaque guichet (2 et 1) ; `appelsDuJour` est commun aux deux (3).
+- On écrit `Guichet.appelsDuJour` (le nom de la classe), pas `a.appelsDuJour`, pour montrer qu'il est partagé.
+>>piege
+utiliser un attribut d'objet dans une méthode static : dans `static int total() { return appels; }`, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeStatic {
+    int appels;
+
+    static int total() {
+        return appels;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(total());
+    }
+}
+
+@@EX 29 · P5 · Des numéros de dossier automatiques
+app: AppDepassement
+signature: public int etape29()
+fichier_classe: Dossier
+notions: H1
+>>consigne
+Dans `Dossier.java`, chaque nouveau dossier doit recevoir automatiquement un numéro : le premier dossier créé reçoit 1, le suivant 2, et ainsi de suite. Ajoute un attribut `static` qui compte les dossiers créés, et complète le constructeur pour qu'il donne au dossier le numéro suivant. Dans l'étape 29, crée deux dossiers et crée `ecart` : le numéro du second moins celui du premier.
+>>solution
+Dossier premier = new Dossier("succession");
+Dossier second = new Dossier("donation");
+int ecart = second.getNumero() - premier.getNumero();
+>>apres
+return ecart;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 29 : la classe Dossier
+public class Dossier {
+
+    private String objet;
+    private int numero;
+
+    // Ajoute ici l'attribut static qui compte les dossiers créés.
+    // Votre code ici
+
+    // Fin de votre code
+
+    public Dossier(String objet) {
+        this.objet = objet;
+        // Donne ici au dossier le numéro suivant.
+        // Votre code ici
+
+        // Fin de votre code
+    }
+
+    public int getNumero() {
+        return numero;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 29 : la classe Dossier
+public class Dossier {
+
+    private String objet;
+    private int numero;
+
+    // Ajoute ici l'attribut static qui compte les dossiers créés.
+    // Votre code ici
+    private static int dossiersCrees;
+    // Fin de votre code
+
+    public Dossier(String objet) {
+        this.objet = objet;
+        // Donne ici au dossier le numéro suivant.
+        // Votre code ici
+        dossiersCrees++;
+        this.numero = dossiersCrees;
+        // Fin de votre code
+    }
+
+    public int getNumero() {
+        return numero;
+    }
+}
+>>tests
+ex "deux dossiers créés à la suite" : etape29() => 1
+"chaque nouveau dossier a le numéro suivant" {
+    Dossier a = new Dossier("a");
+    Dossier b = new Dossier("b");
+    Dossier c = new Dossier("c");
+    assertEquals(a.getNumero() + 1, b.getNumero());
+    assertEquals(b.getNumero() + 1, c.getNumero());
+}
+"les numéros commencent à 1 ou plus" {
+    assertTrue(new Dossier("d").getNumero() >= 1);
+}
+>>indice
+Combien de compteurs faut-il pour toute la classe : un par dossier, ou un seul ? Que doit faire le constructeur à ce compteur, puis au numéro du dossier ?
+>>decomposition
+- `private static int dossiersCrees;` : un seul compteur, partagé par tous les dossiers, à 0 au départ.
+- Dans le constructeur : on augmente le compteur, puis on le recopie dans l'attribut `numero` de ce dossier.
+- Les tests comparent des numéros consécutifs, sans supposer qu'ils partent de 1 : les tests peuvent s'exécuter dans n'importe quel ordre, et chacun crée ses propres dossiers.
+>>erreur
+- Oublier `static` : chaque dossier a son propre compteur, à 0, et tous reçoivent le numéro 1. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 29 : la classe Dossier
+public class Dossier {
+
+    private String objet;
+    private int numero;
+
+    // Ajoute ici l'attribut static qui compte les dossiers créés.
+    // Votre code ici
+    private int dossiersCrees;
+    // Fin de votre code
+
+    public Dossier(String objet) {
+        this.objet = objet;
+        // Donne ici au dossier le numéro suivant.
+        // Votre code ici
+        dossiersCrees++;
+        this.numero = dossiersCrees;
+        // Fin de votre code
+    }
+
+    public int getNumero() {
+        return numero;
+    }
+}
+
+@@EX 30 · P5 · Une boîte à outils de conversion
+app: AppDepassement
+signature: public long etape30()
+fichier_classe: Conversion
+notions: H1
+>>consigne
+Dans `Conversion.java`, écris deux méthodes `static` : `enCentimes(double euros)`, qui renvoie le montant en centimes arrondi (`Math.round`, série 1), et `enEuros(long centimes)`, qui renvoie le montant en euros (`double`). Dans l'étape 30, crée `total` : la somme, en centimes, de 19,99 € et de 0,01 €, en appelant `enCentimes` sur la classe, sans créer d'objet.
+>>solution
+long total = Conversion.enCentimes(19.99) + Conversion.enCentimes(0.01);
+>>apres
+return total;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 30 : la classe Conversion
+public class Conversion {
+
+    // Écris ici les méthodes static enCentimes(double euros) et enEuros(long centimes).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 30 : la classe Conversion
+public class Conversion {
+
+    public static long enCentimes(double euros) {
+        return Math.round(euros * 100);
+    }
+
+    public static double enEuros(long centimes) {
+        return centimes / 100.0;
+    }
+}
+>>tests
+ex "19,99 € + 0,01 €" : etape30() => 2000L
+"enCentimes arrondit" : Conversion.enCentimes(2.346) => 235L
+"enEuros" : Conversion.enEuros(1999) ~> 19.99
+"enEuros ne fait pas de division entière" : Conversion.enEuros(5) ~> 0.05
+>>rappel
+Arrondir avec la classe Math (série 1, Notion H1) : `Math.round(x)` arrondit un `double` à l'entier le plus proche et renvoie un `long`. Exemple d'une autre forme :
+
+```java
+long kilometres = Math.round(12.6);   // 13
+```
+>>indice
+Une méthode qui n'utilise aucun attribut peut-elle être appelée sans objet ? Quel mot-clé faut-il pour cela ? Pour `enEuros`, comment éviter la division entière ?
+>>decomposition
+- `public static long enCentimes(double euros)` : s'appelle `Conversion.enCentimes(19.99)`.
+- `Math.round(euros * 100)` renvoie un `long` (19.99 × 100 vaut 1998.9999999999998, arrondi à 1999).
+- `centimes / 100.0` : un `double` dans la division, donc une division réelle.
+>>erreur
+- Oublier `static` : la méthode ne peut plus s'appeler sur la classe. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 30 : la classe Conversion
+public class Conversion {
+
+    public long enCentimes(double euros) {
+        return Math.round(euros * 100);
+    }
+
+    public static double enEuros(long centimes) {
+        return centimes / 100.0;
+    }
+}
+
+@@PALIER 5 — Dépassement · B. Comparer deux objets
+>>intro
+`==` compare des références : pour dire que deux objets distincts ont le même contenu, une classe redéfinit `equals`.
+
+@@NOTION H2 · Redéfinir equals
+fichier: EqualsObjetDemo
+horscours: oui
+piege: run
+>>idee
+Comme pour les `String`, `==` entre deux objets compare les références ; et, tant qu'elle n'est pas redéfinie, la méthode `equals` héritée fait la même chose. Pour qu'une classe dise quand deux objets ont le même contenu, on redéfinit `public boolean equals(Object autre)` : on vérifie que `autre` n'est pas `null` et qu'il est de la même classe, puis on compare les attributs (avec `equals` pour les `String`). Quand on redéfinit `equals`, on redéfinit aussi `hashCode` (utilisé par les ensembles et les tableaux associatifs, chapitre 10) : VS Code peut les écrire pour toi : clic droit dans la classe, « Source Action », puis « Generate hashCode() and equals() ».
+>>syntaxe
+@Override
+public boolean equals(Object autre) {
+    if (autre == null || getClass() != autre.getClass()) {
+        return false;
+    }
+    NomDeLaClasse o = (NomDeLaClasse) autre;
+    return attributNombre == o.attributNombre && attributTexte.equals(o.attributTexte);
+}
+>>code
+public class EqualsObjetDemo {
+    public static void main(String[] args) {
+        Siege a = new Siege("B", 12);
+        Siege b = new Siege("B", 12);
+        System.out.println(a == b);
+        System.out.println(a.equals(b));
+        System.out.println(a.equals(null));
+    }
+}
+
+class Siege {
+    private String rang;
+    private int numero;
+
+    Siege(String rang, int numero) {
+        this.rang = rang;
+        this.numero = numero;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        Siege s = (Siege) autre;
+        return numero == s.numero && rang.equals(s.rang);
+    }
+
+    @Override
+    public int hashCode() {
+        return rang.hashCode() * 31 + numero;
+    }
+}
+>>retenir
+- Le paramètre est de type `Object` : n'importe quel objet peut être comparé, d'où la vérification de classe puis le cast `(Siege) autre`.
+- Sans redéfinition, `a.equals(b)` vaudrait `false`, comme `a == b`.
+- `@Override` fait vérifier la redéfinition par le compilateur : sur `public boolean equals(Siege autre)`, VS Code afficherait `The method equals(Siege) of type Siege must override or implement a supertype method`.
+>>piege
+écrire `equals(Siege autre)` au lieu de `equals(Object autre)` : ce n'est pas une redéfinition, mais une autre méthode ; une comparaison faite avec une variable de type `Object` utilise alors l'ancienne version, et affiche {PIEGE}.
+>>piege_code
+public class PiegeEqualsObjet {
+    public static void main(String[] args) {
+        Siege a = new Siege(12);
+        Object b = new Siege(12);
+        System.out.println(a.equals(b));
+    }
+}
+
+class Siege {
+    private int numero;
+
+    Siege(int numero) {
+        this.numero = numero;
+    }
+
+    public boolean equals(Siege autre) {
+        return autre != null && numero == autre.numero;
+    }
+}
+
+@@EX 31 · P5 · Deux adresses identiques
+app: AppDepassement
+signature: public boolean etape31()
+fichier_classe: Adresse
+notions: H2
+>>consigne
+Dans `Adresse.java`, redéfinis `equals(Object autre)` : deux adresses sont égales si elles ont le même numéro, la même rue et le même code postal. (Le `hashCode()` cohérent est déjà écrit.) Dans l'étape 31, crée deux objets distincts pour le 12 rue des Lilas, 31000, et crée `memes` : le résultat de `equals` entre les deux.
+>>solution
+Adresse a = new Adresse(12, "rue des Lilas", "31000");
+Adresse b = new Adresse(12, "rue des Lilas", "31000");
+boolean memes = a.equals(b);
+>>apres
+return memes;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 31 : la classe Adresse
+public class Adresse {
+
+    private int numero;
+    private String rue;
+    private String codePostal;
+
+    public Adresse(int numero, String rue, String codePostal) {
+        this.numero = numero;
+        this.rue = rue;
+        this.codePostal = codePostal;
+    }
+
+    // Redéfinis ici equals(Object autre).
+    // Votre code ici
+
+    // Fin de votre code
+
+    @Override
+    public int hashCode() {
+        return (rue.hashCode() * 31 + codePostal.hashCode()) * 31 + numero;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 31 : la classe Adresse
+public class Adresse {
+
+    private int numero;
+    private String rue;
+    private String codePostal;
+
+    public Adresse(int numero, String rue, String codePostal) {
+        this.numero = numero;
+        this.rue = rue;
+        this.codePostal = codePostal;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        Adresse a = (Adresse) autre;
+        return numero == a.numero && rue.equals(a.rue) && codePostal.equals(a.codePostal);
+    }
+
+    @Override
+    public int hashCode() {
+        return (rue.hashCode() * 31 + codePostal.hashCode()) * 31 + numero;
+    }
+}
+>>tests
+ex "deux objets, même contenu" : etape31() => true
+"même contenu, puis un seul champ différent" {
+    Adresse a = new Adresse(12, "rue des Lilas", "31000");
+    assertTrue(a.equals(new Adresse(12, "rue des Lilas", "31000")));
+    assertFalse(a.equals(new Adresse(14, "rue des Lilas", "31000")));
+    assertFalse(a.equals(new Adresse(12, "rue des Lilas", "31200")));
+}
+"rue construite pendant l'exécution" {
+    String debut = "rue des ";
+    Adresse a = new Adresse(3, "rue des Lilas", "31000");
+    assertTrue(a.equals(new Adresse(3, debut + "Lilas", "31000")));
+}
+>>rappel
+Comparer le contenu de deux chaînes (série 3, Notion N3) : `a.equals(b)` compare les caractères, alors que `==` compare les références. Exemple d'une autre forme :
+
+```java
+boolean memeVille = ville.equals("Toulouse");
+```
+>>indice
+Quel type a le paramètre d'`equals` ? Avant de comparer les attributs, que faut-il vérifier, puis convertir ?
+>>decomposition
+- `equals(Object autre)` : la signature exacte, précédée de `@Override`.
+- `autre == null || getClass() != autre.getClass()` : rien à comparer avec `null` ou avec un objet d'une autre classe.
+- `(Adresse) autre` : maintenant qu'on sait que c'est une adresse, on la convertit pour lire ses attributs.
+- `rue.equals(a.rue)` : les `String` se comparent avec `equals`, jamais `==`.
+>>erreur
+- Comparer les rues avec `==` : une rue construite pendant l'exécution n'est pas le même objet. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 31 : la classe Adresse
+public class Adresse {
+
+    private int numero;
+    private String rue;
+    private String codePostal;
+
+    public Adresse(int numero, String rue, String codePostal) {
+        this.numero = numero;
+        this.rue = rue;
+        this.codePostal = codePostal;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        Adresse a = (Adresse) autre;
+        return numero == a.numero && rue == a.rue && codePostal.equals(a.codePostal);
+    }
+
+    @Override
+    public int hashCode() {
+        return (rue.hashCode() * 31 + codePostal.hashCode()) * 31 + numero;
+    }
+}
+
+@@EX 32 · P5 · Une comparaison qui ne plante pas
+app: AppDepassement
+signature: public boolean etape32()
+fichier_classe: Plaque
+notions: H2
+>>consigne
+Dans `Plaque.java`, `equals` compare déjà le code de deux plaques de bureau, mais il lève une exception si on lui passe `null` ou un objet d'une autre classe. Corrige-le pour qu'il renvoie `false` dans ces deux cas. Dans l'étape 32, crée `resultat` : vrai si une plaque `B-204` n'est égale ni à `null`, ni à la chaîne `"B-204"`.
+>>solution
+Plaque plaque = new Plaque("B-204");
+boolean resultat = !plaque.equals(null) && !plaque.equals("B-204");
+>>apres
+return resultat;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 32 : la classe Plaque
+public class Plaque {
+
+    private String code;
+
+    public Plaque(String code) {
+        this.code = code;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        // Votre code ici
+        Plaque p = (Plaque) autre;
+        return code.equals(p.code);
+        // Fin de votre code
+    }
+
+    @Override
+    public int hashCode() {
+        return code.hashCode();
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 32 : la classe Plaque
+public class Plaque {
+
+    private String code;
+
+    public Plaque(String code) {
+        this.code = code;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        // Votre code ici
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        Plaque p = (Plaque) autre;
+        return code.equals(p.code);
+        // Fin de votre code
+    }
+
+    @Override
+    public int hashCode() {
+        return code.hashCode();
+    }
+}
+>>tests
+ex "ni null, ni une chaîne" : etape32() => true
+"comparée à null" : new Plaque("A-1").equals(null) => false
+"comparée à une chaîne" : new Plaque("A-1").equals("A-1") => false
+"même code, autre code, puis null" {
+    Plaque plaque = new Plaque("A-1");
+    assertTrue(plaque.equals(new Plaque("A-1")));
+    assertFalse(plaque.equals(new Plaque("A-2")));
+    assertFalse(plaque.equals(null));
+}
+>>indice
+Qu'arrive-t-il quand on convertit `null`, ou une `String`, en `Plaque` puis qu'on lit son code ? Que faut-il tester avant la conversion ?
+>>decomposition
+- Avec `null`, `p.code` lève une `NullPointerException` ; avec une `String`, le cast `(Plaque) autre` lève une `ClassCastException`.
+- Le test `autre == null || getClass() != autre.getClass()` élimine les deux cas avant le cast.
+>>erreur
+- Tester la classe sans tester `null` d'abord : `autre.getClass()` lève une exception quand `autre` vaut `null`. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 32 : la classe Plaque
+public class Plaque {
+
+    private String code;
+
+    public Plaque(String code) {
+        this.code = code;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        // Votre code ici
+        if (getClass() != autre.getClass()) {
+            return false;
+        }
+        Plaque p = (Plaque) autre;
+        return code.equals(p.code);
+        // Fin de votre code
+    }
+
+    @Override
+    public int hashCode() {
+        return code.hashCode();
+    }
+}
+
+@@EX 33 · P5 · Retrouver un contribuable
+app: AppDepassement
+signature: public int etape33(Contribuable recherche)
+fichier_classe: Contribuable
+notions: H2, N2
+>>consigne
+Dans `Contribuable.java`, redéfinis `equals` : deux contribuables sont égaux s'ils ont le même numéro fiscal (le nom n'est pas comparé). Dans l'étape 33, un tableau de trois contribuables est déjà créé ; crée `position` : l'indice du premier contribuable égal à `recherche` (au sens d'`equals`), ou -1 s'il n'y en a pas.
+>>avant
+Contribuable[] fichier = {
+    new Contribuable("1234567890123", "MARTIN"),
+    new Contribuable("2345678901234", "DURAND"),
+    new Contribuable("3456789012345", "PETIT")
+};
+>>solution
+int position = -1;
+for (int i = 0; i < fichier.length; i++) {
+    if (position == -1 && fichier[i].equals(recherche)) {
+        position = i;
+    }
+}
+>>apres
+return position;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 33 : la classe Contribuable
+public class Contribuable {
+
+    private String numeroFiscal;
+    private String nom;
+
+    public Contribuable(String numeroFiscal, String nom) {
+        this.numeroFiscal = numeroFiscal;
+        this.nom = nom;
+    }
+
+    // Redéfinis ici equals(Object autre) : seul le numéro fiscal compte.
+    // Votre code ici
+
+    // Fin de votre code
+
+    @Override
+    public int hashCode() {
+        return numeroFiscal.hashCode();
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 33 : la classe Contribuable
+public class Contribuable {
+
+    private String numeroFiscal;
+    private String nom;
+
+    public Contribuable(String numeroFiscal, String nom) {
+        this.numeroFiscal = numeroFiscal;
+        this.nom = nom;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        Contribuable c = (Contribuable) autre;
+        return numeroFiscal.equals(c.numeroFiscal);
+    }
+
+    @Override
+    public int hashCode() {
+        return numeroFiscal.hashCode();
+    }
+}
+>>tests
+montre etape33(new Contribuable("2345678901234", "Durand"))  →  1
+"même numéro, nom écrit autrement" : etape33(new Contribuable("2345678901234", "Durand")) => 1
+"le premier" : etape33(new Contribuable("1234567890123", "MARTIN")) => 0
+"inconnu" : etape33(new Contribuable("9999999999999", "MARTIN")) => -1
+"recherche de null" : etape33(null) => -1
+>>indice
+Dans la boucle, quelle méthode faut-il appeler pour comparer, et sur quel objet, pour que `recherche` puisse valoir `null` sans erreur ? Comment garder le premier trouvé, et pas le dernier ?
+>>decomposition
+- `equals` ne compare que le numéro fiscal : « Durand » et « DURAND » désignent le même contribuable.
+- `fichier[i].equals(recherche)` : appelé sur un objet du tableau (jamais `null`), il gère lui-même le cas `recherche == null`.
+- `position == -1 &&` : une fois un contribuable trouvé, les suivants ne remplacent plus sa position.
+>>plus_loin
+Avec `break` (série 2, Notion H3), la boucle s'arrêterait dès le premier contribuable trouvé, au lieu de parcourir le reste du tableau.
+>>erreur
+- Comparer avec `==` dans la boucle : `recherche` est un autre objet que ceux du tableau, même avec le même numéro. {MSG}
+>>erreur_code
+int position = -1;
+for (int i = 0; i < fichier.length; i++) {
+    if (position == -1 && fichier[i] == recherche) {
+        position = i;
+    }
+}
+
+@@EX 34 · P5 · Les passages au portique
+app: AppDepassement
+signature: public int etape34()
+fichier_classe: CarteAcces
+notions: H1, H2
+>>consigne
+Dans `CarteAcces.java`, `equals` est déjà écrit : deux cartes sont égales si elles ont le même code. Écris la méthode `static` `occurrences(CarteAcces[] cartes, CarteAcces cherchee)`, qui renvoie le nombre de cartes du tableau égales à `cherchee`. Dans l'étape 34, le tableau des passages au portique est déjà créé ; crée `nombre` : le nombre de passages de la carte `B-17`, en appelant `occurrences` sur la classe.
+>>avant
+CarteAcces[] passages = {
+    new CarteAcces("B-17"),
+    new CarteAcces("C-02"),
+    new CarteAcces("B-17"),
+    new CarteAcces("B-71"),
+    new CarteAcces("B-17")
+};
+>>solution
+int nombre = CarteAcces.occurrences(passages, new CarteAcces("B-17"));
+>>apres
+return nombre;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 34 : la classe CarteAcces
+public class CarteAcces {
+
+    private String code;
+
+    public CarteAcces(String code) {
+        this.code = code;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        CarteAcces c = (CarteAcces) autre;
+        return code.equals(c.code);
+    }
+
+    @Override
+    public int hashCode() {
+        return code.hashCode();
+    }
+
+    // Écris ici la méthode static occurrences(CarteAcces[] cartes, CarteAcces cherchee).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 34 : la classe CarteAcces
+public class CarteAcces {
+
+    private String code;
+
+    public CarteAcces(String code) {
+        this.code = code;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        CarteAcces c = (CarteAcces) autre;
+        return code.equals(c.code);
+    }
+
+    @Override
+    public int hashCode() {
+        return code.hashCode();
+    }
+
+    public static int occurrences(CarteAcces[] cartes, CarteAcces cherchee) {
+        int nombre = 0;
+        for (int i = 0; i < cartes.length; i++) {
+            if (cartes[i].equals(cherchee)) {
+                nombre++;
+            }
+        }
+        return nombre;
+    }
+}
+>>tests
+ex "trois passages de B-17" : etape34() => 3
+"aucun passage" : CarteAcces.occurrences(new CarteAcces[] { new CarteAcces("A-1") }, new CarteAcces("Z-9")) => 0
+"tableau vide" : CarteAcces.occurrences(new CarteAcces[0], new CarteAcces("A-1")) => 0
+"code construit pendant l'exécution" {
+    String lettre = "A";
+    CarteAcces[] cartes = { new CarteAcces("A-1"), new CarteAcces(lettre + "-1") };
+    assertEquals(2, CarteAcces.occurrences(cartes, new CarteAcces("A-1")));
+}
+>>indice
+Une méthode qui ne dépend d'aucune carte en particulier : quel mot-clé ? Dans la boucle, quelle méthode compare deux cartes par leur contenu ?
+>>decomposition
+- `public static int occurrences(CarteAcces[] cartes, CarteAcces cherchee)` : une méthode de la classe, qui travaille sur le tableau reçu ; elle s'appelle `CarteAcces.occurrences(passages, new CarteAcces("B-17"))`, sans objet.
+- `cartes[i].equals(cherchee)` : l'égalité de contenu redéfinie dans `CarteAcces`.
+- `new CarteAcces("B-17")` dans l'étape : un objet neuf, qui n'est aucun de ceux du tableau, mais qui est égal à trois d'entre eux.
+>>erreur
+- Comparer avec `==` : la carte cherchée n'est aucun des objets du tableau, le résultat est toujours 0. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 34 : la classe CarteAcces
+public class CarteAcces {
+
+    private String code;
+
+    public CarteAcces(String code) {
+        this.code = code;
+    }
+
+    @Override
+    public boolean equals(Object autre) {
+        if (autre == null || getClass() != autre.getClass()) {
+            return false;
+        }
+        CarteAcces c = (CarteAcces) autre;
+        return code.equals(c.code);
+    }
+
+    @Override
+    public int hashCode() {
+        return code.hashCode();
+    }
+
+    public static int occurrences(CarteAcces[] cartes, CarteAcces cherchee) {
+        int nombre = 0;
+        for (int i = 0; i < cartes.length; i++) {
+            if (cartes[i] == cherchee) {
+                nombre++;
+            }
+        }
+        return nombre;
+    }
+}
+
+@@PALIER 5 — Dépassement · C. Des objets toujours valides
+>>intro
+Un objet bien conçu refuse les valeurs absurdes dès sa construction ; certains objets, comme les `String`, ne changent même jamais une fois créés.
+
+@@EX 35 · P5 · Un montant jamais négatif
+app: AppDepassement
+signature: public Montant etape35(long centimes)
+fichier_classe: Montant
+notions: N3
+>>consigne
+Dans `Montant.java`, complète le constructeur : si `centimes` est négatif, il lève une `IllegalArgumentException` avec le message `"montant négatif : "` suivi de la valeur reçue (par exemple `montant négatif : -250`) ; sinon il enregistre la valeur. Dans l'étape 35, crée `montant` : un `Montant` de `centimes` centimes.
+>>solution
+Montant montant = new Montant(centimes);
+>>apres
+return montant;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 35 : la classe Montant
+public class Montant {
+
+    private long centimes;
+
+    public Montant(long centimes) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+
+    public long getCentimes() {
+        return centimes;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 35 : la classe Montant
+public class Montant {
+
+    private long centimes;
+
+    public Montant(long centimes) {
+        // Votre code ici
+        if (centimes < 0) {
+            throw new IllegalArgumentException("montant négatif : " + centimes);
+        }
+        this.centimes = centimes;
+        // Fin de votre code
+    }
+
+    public long getCentimes() {
+        return centimes;
+    }
+}
+>>tests
+ex "15 €" : etape35(1500).getCentimes() => 1500L
+ex "zéro est accepté" : etape35(0).getCentimes() => 0L
+ex "négatif" : etape35(-1) !> IllegalArgumentException
+"le message donne la valeur reçue" : new Montant(-250) !> IllegalArgumentException "montant négatif : -250"
+>>rappel
+Lever une exception (série 2, Notion H1) : `throw new IllegalArgumentException(message);` arrête la méthode à cette ligne, et l'appelant reçoit l'exception. Exemple d'une autre forme :
+
+```java
+if (personnes == 0) {
+    throw new IllegalArgumentException("aucune personne dans le foyer");
+}
+```
+>>indice
+Où placer le test : avant ou après avoir enregistré la valeur ? Un constructeur qui lève une exception produit-il un objet ?
+>>decomposition
+- `if (centimes < 0)` : seul cas refusé ; zéro est un montant valide.
+- `throw new IllegalArgumentException("montant négatif : " + centimes);` : le constructeur s'arrête, aucun objet n'est créé, et `new Montant(-1)` ne renvoie rien.
+- `this.centimes = centimes;` n'est atteint que pour une valeur valide : un `Montant` existant est toujours positif ou nul.
+>>erreur
+- Écrire `centimes <= 0` : un montant de zéro, valide, est refusé. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 35 : la classe Montant
+public class Montant {
+
+    private long centimes;
+
+    public Montant(long centimes) {
+        // Votre code ici
+        if (centimes <= 0) {
+            throw new IllegalArgumentException("montant négatif : " + centimes);
+        }
+        this.centimes = centimes;
+        // Fin de votre code
+    }
+
+    public long getCentimes() {
+        return centimes;
+    }
+}
+
+@@EX 36 · P5 · Un taux qui reste valide
+app: AppDepassement
+signature: public double etape36()
+fichier_classe: Taux
+notions: N6
+>>consigne
+Dans `Taux.java`, le constructeur passe déjà par le setter. Complète `setPourcentage` : un pourcentage négatif ou supérieur à 100 est refusé avec une `IllegalArgumentException` (message `"pourcentage invalide : "` suivi de la valeur, par exemple `pourcentage invalide : -1.0`), et l'ancien pourcentage est alors conservé. Dans l'étape 36, crée un taux de 20 %, passe-le à 5,5 % avec le setter, puis crée `valeur` : son pourcentage.
+>>solution
+Taux taux = new Taux(20);
+taux.setPourcentage(5.5);
+double valeur = taux.getPourcentage();
+>>apres
+return valeur;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 36 : la classe Taux
+public class Taux {
+
+    private double pourcentage;
+
+    public Taux(double pourcentage) {
+        setPourcentage(pourcentage);
+    }
+
+    public double getPourcentage() {
+        return pourcentage;
+    }
+
+    public void setPourcentage(double pourcentage) {
+        // Votre code ici
+
+        // Fin de votre code
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 36 : la classe Taux
+public class Taux {
+
+    private double pourcentage;
+
+    public Taux(double pourcentage) {
+        setPourcentage(pourcentage);
+    }
+
+    public double getPourcentage() {
+        return pourcentage;
+    }
+
+    public void setPourcentage(double pourcentage) {
+        // Votre code ici
+        if (pourcentage < 0 || pourcentage > 100) {
+            throw new IllegalArgumentException("pourcentage invalide : " + pourcentage);
+        }
+        this.pourcentage = pourcentage;
+        // Fin de votre code
+    }
+}
+>>tests
+ex "20 %, puis 5,5 %" : etape36() ~> 5.5
+"le constructeur refuse aussi" : new Taux(150) !> IllegalArgumentException
+"0 et 100 acceptés" {
+    Taux taux = new Taux(0);
+    taux.setPourcentage(100);
+    assertEquals(100, taux.getPourcentage(), 1e-9);
+}
+"refus au-dessus de 100, ancien taux gardé" {
+    Taux taux = new Taux(10);
+    try {
+        taux.setPourcentage(100.5);
+        fail("100.5 aurait dû être refusé");
+    } catch (IllegalArgumentException e) {
+        assertEquals(10, taux.getPourcentage(), 1e-9);
+    }
+}
+"refus en dessous de 0, avec le message" : new Taux(10).setPourcentage(-1) !> IllegalArgumentException "pourcentage invalide : -1.0"
+>>indice
+Que doit-il se passer en premier dans le setter : la vérification ou l'enregistrement ? Pourquoi le constructeur n'a-t-il rien à vérifier lui-même ?
+>>decomposition
+- La vérification vient avant `this.pourcentage = pourcentage;` : en cas de refus, l'attribut garde son ancienne valeur.
+- Le constructeur appelle `setPourcentage` : la règle n'est écrite qu'une fois, et elle protège aussi la création (`new Taux(150)` est refusé).
+- `"pourcentage invalide : " + pourcentage` : un `double` s'affiche avec `.0` (`-1.0`).
+>>erreur
+- Enregistrer la valeur avant de la vérifier : l'exception est bien levée, mais le taux refusé est déjà enregistré. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 36 : la classe Taux
+public class Taux {
+
+    private double pourcentage;
+
+    public Taux(double pourcentage) {
+        setPourcentage(pourcentage);
+    }
+
+    public double getPourcentage() {
+        return pourcentage;
+    }
+
+    public void setPourcentage(double pourcentage) {
+        // Votre code ici
+        this.pourcentage = pourcentage;
+        if (pourcentage < 0 || pourcentage > 100) {
+            throw new IllegalArgumentException("pourcentage invalide : " + pourcentage);
+        }
+        // Fin de votre code
+    }
+}
+
+@@NOTION H3 · Les objets immuables
+fichier: ImmuableDemo
+horscours: oui
+piege: ecj
+>>idee
+Un attribut `final` (le mot-clé des « constantes » de la série 1) reçoit sa valeur une seule fois, dans le constructeur, puis ne peut plus changer. Une classe dont tous les attributs sont `private final`, sans setter, produit des objets immuables, comme les `String` (série 3, Notion N8) : pour « modifier » un tel objet, une méthode renvoie un nouvel objet, et l'original reste intact. Un objet immuable peut être partagé sans risque : personne ne peut le changer à l'insu des autres.
+>>syntaxe
+private final int valeur;                 // affecté une seule fois, dans le constructeur
+
+public Prix augmenter(int hausse) {       // renvoie un nouvel objet
+    return new Prix(valeur + hausse);
+}
+>>code
+public class ImmuableDemo {
+    public static void main(String[] args) {
+        Version actuelle = new Version(1, 4);
+        Version prochaine = actuelle.suivante();
+        System.out.println(actuelle + " puis " + prochaine);
+    }
+}
+
+class Version {
+    private final int majeur;
+    private final int mineur;
+
+    Version(int majeur, int mineur) {
+        this.majeur = majeur;
+        this.mineur = mineur;
+    }
+
+    Version suivante() {
+        return new Version(majeur, mineur + 1);
+    }
+
+    @Override
+    public String toString() {
+        return majeur + "." + mineur;
+    }
+}
+>>retenir
+- `suivante()` ne touche pas à `actuelle` : elle fabrique un autre objet, sur le même principe que `texte.toUpperCase()`.
+- Le compilateur vérifie que chaque attribut `final` reçoit bien une valeur dans le constructeur.
+>>piege
+modifier un attribut `final` dans une méthode : avec `mineur++;`, VS Code affiche {PIEGE}.
+>>piege_code
+public class PiegeFinal {
+    private final int mineur;
+
+    PiegeFinal(int mineur) {
+        this.mineur = mineur;
+    }
+
+    void suivante() {
+        mineur++;
+    }
+
+    public static void main(String[] args) {
+        new PiegeFinal(4).suivante();
+    }
+}
+
+@@EX 37 · P5 · Une période prolongée
+app: AppDepassement
+signature: public String etape37()
+fichier_classe: Periode
+notions: H3
+>>consigne
+Dans `Periode.java`, rends la classe immuable : ses deux attributs deviennent `final`, et `prolonger(int mois)` ne modifie plus la période, mais renvoie une nouvelle période qui se termine `mois` mois plus tard. Dans l'étape 37, crée la période de janvier (1) à mars (3), prolonge-la de 2 mois, et crée `bilan` : la première période, `" / "`, puis la seconde (leur `toString` donne par exemple `1-3`).
+>>solution
+Periode trimestre = new Periode(1, 3);
+Periode prolongee = trimestre.prolonger(2);
+String bilan = trimestre + " / " + prolongee;
+>>apres
+return bilan;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 37 : la classe Periode
+public class Periode {
+
+    // Rends ces deux attributs final.
+    private int premierMois;
+    private int dernierMois;
+
+    public Periode(int premierMois, int dernierMois) {
+        this.premierMois = premierMois;
+        this.dernierMois = dernierMois;
+    }
+
+    // Réécris cette méthode : elle doit renvoyer une nouvelle Periode, sans modifier celle-ci.
+    public void prolonger(int mois) {
+        dernierMois = dernierMois + mois;
+    }
+
+    @Override
+    public String toString() {
+        return premierMois + "-" + dernierMois;
+    }
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 37 : la classe Periode
+public class Periode {
+
+    private final int premierMois;
+    private final int dernierMois;
+
+    public Periode(int premierMois, int dernierMois) {
+        this.premierMois = premierMois;
+        this.dernierMois = dernierMois;
+    }
+
+    public Periode prolonger(int mois) {
+        return new Periode(premierMois, dernierMois + mois);
+    }
+
+    @Override
+    public String toString() {
+        return premierMois + "-" + dernierMois;
+    }
+}
+>>tests
+import java.lang.reflect.Modifier
+helper champ
+ex "janvier à mars, prolongée de 2 mois" : etape37() => "1-3 / 1-5"
+"l'original ne change pas" {
+    Periode p = new Periode(4, 6);
+    Periode q = p.prolonger(6);
+    assertEquals("4-6", p.toString());
+    assertEquals("4-12", q.toString());
+}
+"attributs final" {
+    assertTrue(Modifier.isFinal(champ(Periode.class, "premierMois").getModifiers()), "premierMois doit être final");
+    assertTrue(Modifier.isFinal(champ(Periode.class, "dernierMois").getModifiers()), "dernierMois doit être final");
+}
+>>rappel
+Le mot-clé `final` (série 1, Notion N1) : une variable `final` reçoit une valeur une seule fois. Exemple d'une autre forme :
+
+```java
+final int JOURS_PAR_SEMAINE = 7;
+```
+>>indice
+Quel type doit renvoyer `prolonger` ? Avec des attributs `final`, peut-on encore modifier `dernierMois` ? Que reste-t-il comme solution ?
+>>decomposition
+- `private final int premierMois;` : affecté une fois dans le constructeur, plus jamais ensuite.
+- `public Periode prolonger(int mois)` : la méthode renvoie une `Periode`, et non plus `void`.
+- `return new Periode(premierMois, dernierMois + mois);` : un nouvel objet ; `trimestre` vaut toujours `1-3`.
+>>erreur
+- Créer la nouvelle période sans la renvoyer : avec `return this;`, l'appelant reçoit la période d'origine, inchangée. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 37 : la classe Periode
+public class Periode {
+
+    private final int premierMois;
+    private final int dernierMois;
+
+    public Periode(int premierMois, int dernierMois) {
+        this.premierMois = premierMois;
+        this.dernierMois = dernierMois;
+    }
+
+    public Periode prolonger(int mois) {
+        new Periode(premierMois, dernierMois + mois);
+        return this;
+    }
+
+    @Override
+    public String toString() {
+        return premierMois + "-" + dernierMois;
+    }
+}
+
+@@EX 38 · P5 · Un prix remisé
+app: AppDepassement
+signature: public long etape38()
+fichier_classe: Prix
+notions: H3, N7
+>>consigne
+Dans `Prix.java`, la classe est immuable et son constructeur refuse un prix négatif. Écris la méthode `remise(int pourcentage)` : elle refuse un pourcentage négatif ou supérieur à 100 (`IllegalArgumentException`, message de ton choix), puis renvoie un nouveau `Prix`, diminué de ce pourcentage (`centimes * pourcentage / 100`, en division entière). Dans l'étape 38, crée un prix de 80 €, applique-lui une remise de 25 %, et crée `difference` : l'ancien prix moins le nouveau, en centimes.
+>>solution
+Prix prix = new Prix(8000);
+Prix remise = prix.remise(25);
+long difference = prix.getCentimes() - remise.getCentimes();
+>>apres
+return difference;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 38 : la classe Prix
+public class Prix {
+
+    private final long centimes;
+
+    public Prix(long centimes) {
+        if (centimes < 0) {
+            throw new IllegalArgumentException("prix négatif : " + centimes);
+        }
+        this.centimes = centimes;
+    }
+
+    public long getCentimes() {
+        return centimes;
+    }
+
+    // Écris ici la méthode remise(int pourcentage).
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 38 : la classe Prix
+public class Prix {
+
+    private final long centimes;
+
+    public Prix(long centimes) {
+        if (centimes < 0) {
+            throw new IllegalArgumentException("prix négatif : " + centimes);
+        }
+        this.centimes = centimes;
+    }
+
+    public long getCentimes() {
+        return centimes;
+    }
+
+    public Prix remise(int pourcentage) {
+        if (pourcentage < 0 || pourcentage > 100) {
+            throw new IllegalArgumentException("remise invalide : " + pourcentage);
+        }
+        return new Prix(centimes - centimes * pourcentage / 100);
+    }
+}
+>>tests
+ex "80 €, remise de 25 %" : etape38() => 2000L
+"l'original ne change pas" {
+    Prix prix = new Prix(1000);
+    Prix remise = prix.remise(10);
+    assertEquals(1000, prix.getCentimes());
+    assertEquals(900, remise.getCentimes());
+}
+"remises de 0 % et de 100 %" {
+    Prix prix = new Prix(999);
+    assertEquals(999, prix.remise(0).getCentimes());
+    assertEquals(0, prix.remise(100).getCentimes());
+}
+"remise de 120 % refusée" : new Prix(1000).remise(120) !> IllegalArgumentException
+"remise négative refusée" : new Prix(1000).remise(-5) !> IllegalArgumentException
+>>indice
+Que renvoie `remise` : rien, ou un objet ? Comment l'écrire alors que `centimes` est `final` ? Dans quel ordre : la vérification, puis le nouvel objet ?
+>>decomposition
+- `public Prix remise(int pourcentage)` : la méthode renvoie un nouveau prix ; `prix` vaut toujours 8 000 centimes, d'où la différence de 2 000.
+- `centimes - centimes * pourcentage / 100` : calcul en `long`, multiplication d'abord, puis division entière.
+- Une remise de 120 % serait de toute façon refusée par le constructeur (le prix deviendrait négatif) ; une remise négative, elle, augmenterait le prix sans erreur : seul le test de `remise` l'empêche.
+>>erreur
+- Ne vérifier que le maximum : une remise de -5 % donne un prix plus élevé, sans erreur. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 38 : la classe Prix
+public class Prix {
+
+    private final long centimes;
+
+    public Prix(long centimes) {
+        if (centimes < 0) {
+            throw new IllegalArgumentException("prix négatif : " + centimes);
+        }
+        this.centimes = centimes;
+    }
+
+    public long getCentimes() {
+        return centimes;
+    }
+
+    public Prix remise(int pourcentage) {
+        if (pourcentage > 100) {
+            throw new IllegalArgumentException("remise invalide : " + pourcentage);
+        }
+        return new Prix(centimes - centimes * pourcentage / 100);
+    }
+}
+
+@@EX 39 · P5 · Mini-projet : la carte carburant
+app: AppDepassement
+signature: public long etape39()
+fichier_classe: CarteCarburant
+notions: H1, N7
+>>consigne
+Une carte carburant de service a un plafond mensuel, le même pour toutes les cartes. Dans `CarteCarburant.java`, ajoute la constante `public static final long PLAFOND_MENSUEL` (30 000 centimes), puis écris deux méthodes. `payer(long centimes)` refuse (`IllegalArgumentException`, message de ton choix) un montant nul ou négatif, ou un paiement qui ferait dépasser le plafond ; la dépense ne change pas en cas de refus. `resteDisponible()` renvoie ce qu'on peut encore dépenser. Dans l'étape 39, crée une carte, paie 120 € puis 95,50 €, et crée `reste` : le montant encore disponible, en centimes.
+>>solution
+CarteCarburant carte = new CarteCarburant();
+carte.payer(12000);
+carte.payer(9550);
+long reste = carte.resteDisponible();
+>>apres
+return reste;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 39 : la classe CarteCarburant
+public class CarteCarburant {
+
+    // Ajoute ici la constante PLAFOND_MENSUEL.
+    // Votre code ici
+
+    // Fin de votre code
+
+    private long depense;
+
+    public long getDepense() {
+        return depense;
+    }
+
+    // Écris ici payer(long centimes) et resteDisponible().
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 39 : la classe CarteCarburant
+public class CarteCarburant {
+
+    // Ajoute ici la constante PLAFOND_MENSUEL.
+    // Votre code ici
+    public static final long PLAFOND_MENSUEL = 30000;
+    // Fin de votre code
+
+    private long depense;
+
+    public long getDepense() {
+        return depense;
+    }
+
+    // Écris ici payer(long centimes) et resteDisponible().
+    // Votre code ici
+    public void payer(long centimes) {
+        if (centimes <= 0) {
+            throw new IllegalArgumentException("montant invalide : " + centimes);
+        }
+        if (depense + centimes > PLAFOND_MENSUEL) {
+            throw new IllegalArgumentException("plafond dépassé : " + (depense + centimes));
+        }
+        depense = depense + centimes;
+    }
+
+    public long resteDisponible() {
+        return PLAFOND_MENSUEL - depense;
+    }
+    // Fin de votre code
+}
+>>tests
+import java.lang.reflect.Field
+import java.lang.reflect.Modifier
+helper champ
+ex "120 €, puis 95,50 €" : etape39() => 8450L
+"le plafond vaut 300 €" : CarteCarburant.PLAFOND_MENSUEL => 30000L
+"constante static et final" {
+    Field f = champ(CarteCarburant.class, "PLAFOND_MENSUEL");
+    assertTrue(Modifier.isStatic(f.getModifiers()) && Modifier.isFinal(f.getModifiers()), "PLAFOND_MENSUEL doit être static et final");
+}
+"jusqu'au plafond exactement" {
+    CarteCarburant carte = new CarteCarburant();
+    carte.payer(30000);
+    assertEquals(0, carte.resteDisponible());
+}
+"dépassement refusé, dépense inchangée" {
+    CarteCarburant carte = new CarteCarburant();
+    carte.payer(29000);
+    try {
+        carte.payer(1001);
+        fail("le paiement de 1001 aurait dû être refusé");
+    } catch (IllegalArgumentException e) {
+        assertEquals(29000, carte.getDepense());
+    }
+}
+"montant nul refusé" : new CarteCarburant().payer(0) !> IllegalArgumentException
+>>indice
+Une constante commune à toutes les cartes : quels deux mots-clés ? Dans `payer`, que faut-il tester avant d'ajouter le montant à la dépense ?
+>>decomposition
+- `public static final long PLAFOND_MENSUEL = 30000;` : `static`, une seule valeur pour toute la classe ; `final`, elle ne change jamais. Les constantes s'écrivent en majuscules, avec `_` entre les mots.
+- Les deux refus viennent avant `depense = depense + centimes;` : en cas d'exception, la dépense n'a pas bougé.
+- `depense + centimes > PLAFOND_MENSUEL` : atteindre exactement le plafond est permis.
+>>erreur
+- Ajouter le montant, puis vérifier le plafond : le paiement est refusé, mais la dépense a déjà augmenté. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 39 : la classe CarteCarburant
+public class CarteCarburant {
+
+    // Ajoute ici la constante PLAFOND_MENSUEL.
+    // Votre code ici
+    public static final long PLAFOND_MENSUEL = 30000;
+    // Fin de votre code
+
+    private long depense;
+
+    public long getDepense() {
+        return depense;
+    }
+
+    // Écris ici payer(long centimes) et resteDisponible().
+    // Votre code ici
+    public void payer(long centimes) {
+        if (centimes <= 0) {
+            throw new IllegalArgumentException("montant invalide : " + centimes);
+        }
+        depense = depense + centimes;
+        if (depense > PLAFOND_MENSUEL) {
+            throw new IllegalArgumentException("plafond dépassé : " + depense);
+        }
+    }
+
+    public long resteDisponible() {
+        return PLAFOND_MENSUEL - depense;
+    }
+    // Fin de votre code
+}
+
+@@EX 40 · P5 · Mini-projet : le quotient familial
+app: AppDepassement
+signature: public long etape40()
+fichier_classe: Foyer
+notions: H3, N3, N7
+>>consigne
+Dans `Foyer.java`, un foyer fiscal est immuable : son revenu imposable (en euros) et son nombre de parts sont `final`, et l'impôt d'une part avec le barème simplifié de la série 2 est déjà calculé par `impotPourUnePart`. Complète le constructeur : il refuse (`IllegalArgumentException`) un revenu négatif ou moins d'une part. Écris ensuite `impot()` : l'impôt d'une part calculé sur le revenu divisé par le nombre de parts, multiplié par le nombre de parts, et arrondi à l'euro avec `Math.round`. Dans l'étape 40, crée `economie` : l'impôt d'une personne seule (1 part) ayant 60 000 € de revenu imposable, moins celui d'un couple (2 parts) ayant le même revenu.
+>>solution
+Foyer seul = new Foyer(60000, 1);
+Foyer couple = new Foyer(60000, 2);
+long economie = seul.impot() - couple.impot();
+>>apres
+return economie;
+>>classe_squelette
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 40 : la classe Foyer
+public class Foyer {
+
+    private static final double[] SEUILS = { 0, 10000, 25000, 75000, 160000 };
+    private static final double[] TAUX = { 0, 0.11, 0.30, 0.41, 0.45 };
+
+    private final long revenuImposable;
+    private final double parts;
+
+    public Foyer(long revenuImposable, double parts) {
+        // Refuse ici un revenu négatif ou moins d'une part.
+        // Votre code ici
+
+        // Fin de votre code
+        this.revenuImposable = revenuImposable;
+        this.parts = parts;
+    }
+
+    // Déjà écrite : l'impôt d'une part, avec le barème simplifié de la série 2.
+    private static double impotPourUnePart(double revenu) {
+        double impot = 0;
+        for (int t = 0; t < SEUILS.length; t++) {
+            double haut = t + 1 < SEUILS.length ? SEUILS[t + 1] : revenu;
+            if (revenu > SEUILS[t]) {
+                impot = impot + (Math.min(revenu, haut) - SEUILS[t]) * TAUX[t];
+            }
+        }
+        return impot;
+    }
+
+    // Écris ici la méthode impot() : l'impôt du foyer, arrondi à l'euro.
+    // Votre code ici
+
+    // Fin de votre code
+}
+>>classe_solution
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 40 : la classe Foyer
+public class Foyer {
+
+    private static final double[] SEUILS = { 0, 10000, 25000, 75000, 160000 };
+    private static final double[] TAUX = { 0, 0.11, 0.30, 0.41, 0.45 };
+
+    private final long revenuImposable;
+    private final double parts;
+
+    public Foyer(long revenuImposable, double parts) {
+        // Refuse ici un revenu négatif ou moins d'une part.
+        // Votre code ici
+        if (revenuImposable < 0) {
+            throw new IllegalArgumentException("revenu négatif : " + revenuImposable);
+        }
+        if (parts < 1) {
+            throw new IllegalArgumentException("nombre de parts invalide : " + parts);
+        }
+        // Fin de votre code
+        this.revenuImposable = revenuImposable;
+        this.parts = parts;
+    }
+
+    // Déjà écrite : l'impôt d'une part, avec le barème simplifié de la série 2.
+    private static double impotPourUnePart(double revenu) {
+        double impot = 0;
+        for (int t = 0; t < SEUILS.length; t++) {
+            double haut = t + 1 < SEUILS.length ? SEUILS[t + 1] : revenu;
+            if (revenu > SEUILS[t]) {
+                impot = impot + (Math.min(revenu, haut) - SEUILS[t]) * TAUX[t];
+            }
+        }
+        return impot;
+    }
+
+    // Écris ici la méthode impot() : l'impôt du foyer, arrondi à l'euro.
+    // Votre code ici
+    public long impot() {
+        return Math.round(impotPourUnePart(revenuImposable / parts) * parts);
+    }
+    // Fin de votre code
+}
+>>tests
+ex "60 000 €, 1 part puis 2 parts" : etape40() => 5850L
+"personne seule, 60 000 €" : new Foyer(60000, 1).impot() => 12150L
+"2,5 parts, 60 000 €" : new Foyer(60000, 2.5).impot() => 3850L
+"sous le premier seuil" : new Foyer(9000, 1).impot() => 0L
+"revenu négatif refusé" : new Foyer(-1, 1) !> IllegalArgumentException
+"moins d'une part refusé" : new Foyer(30000, 0.5) !> IllegalArgumentException
+>>indice
+Pour un couple à 60 000 €, sur quel revenu s'applique le barème ? Que faut-il faire ensuite du résultat ? Dans le constructeur, où placer les deux refus ?
+>>decomposition
+- Les deux `throw` viennent avant les affectations : un foyer invalide n'est jamais créé.
+- `revenuImposable / parts` : un `long` divisé par un `double`, donc une division réelle (30 000 pour le couple).
+- `impotPourUnePart(30000)` vaut 3 150 € (11 % de 15 000, plus 30 % de 5 000) ; multiplié par 2 parts : 6 300 €, contre 12 150 € pour une personne seule.
+- `Math.round(x)` renvoie un `long` : l'impôt arrondi à l'euro.
+>>exactitude
+Le vrai calcul ajoute d'autres règles (plafonnement de l'avantage des demi-parts supplémentaires, décote pour les petits impôts) et son barème change chaque année ; le principe du quotient familial, lui, est bien celui-ci.
+>>erreur
+- Oublier de multiplier par le nombre de parts : on obtient l'impôt d'une seule part. {MSG}
+>>erreur_classe
+package fr.gouv.finances.enfip.serie4;
+
+// Ex 40 : la classe Foyer
+public class Foyer {
+
+    private static final double[] SEUILS = { 0, 10000, 25000, 75000, 160000 };
+    private static final double[] TAUX = { 0, 0.11, 0.30, 0.41, 0.45 };
+
+    private final long revenuImposable;
+    private final double parts;
+
+    public Foyer(long revenuImposable, double parts) {
+        // Refuse ici un revenu négatif ou moins d'une part.
+        // Votre code ici
+        if (revenuImposable < 0) {
+            throw new IllegalArgumentException("revenu négatif : " + revenuImposable);
+        }
+        if (parts < 1) {
+            throw new IllegalArgumentException("nombre de parts invalide : " + parts);
+        }
+        // Fin de votre code
+        this.revenuImposable = revenuImposable;
+        this.parts = parts;
+    }
+
+    // Déjà écrite : l'impôt d'une part, avec le barème simplifié de la série 2.
+    private static double impotPourUnePart(double revenu) {
+        double impot = 0;
+        for (int t = 0; t < SEUILS.length; t++) {
+            double haut = t + 1 < SEUILS.length ? SEUILS[t + 1] : revenu;
+            if (revenu > SEUILS[t]) {
+                impot = impot + (Math.min(revenu, haut) - SEUILS[t]) * TAUX[t];
+            }
+        }
+        return impot;
+    }
+
+    // Écris ici la méthode impot() : l'impôt du foyer, arrondi à l'euro.
+    // Votre code ici
+    public long impot() {
+        return Math.round(impotPourUnePart(revenuImposable / parts));
+    }
+    // Fin de votre code
+}

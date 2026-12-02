@@ -1,0 +1,561 @@
+{
+ "exercices": [
+  {
+   "id": "ex01",
+   "num": 1,
+   "titre": "Le code du service",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « SIP » échoue : attendu : \"SIP\", obtenu : \"SIP-\"",
+   "ok": true
+  },
+  {
+   "id": "ex02",
+   "num": 2,
+   "titre": "Compter les majuscules",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « Centre Des Finances » échoue : attendu : 3, obtenu : 19",
+   "ok": true
+  },
+  {
+   "id": "ex03",
+   "num": 3,
+   "titre": "Les attributs d'un livre",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « titre : une chaîne privée, null par défaut » échoue : titre doit être private — la condition vérifiée est fausse",
+   "ok": true
+  },
+  {
+   "id": "ex04",
+   "num": 4,
+   "titre": "Deux objets, trois variables",
+   "type": "prediction",
+   "ok": true,
+   "sortie": "10\n25\nfalse\ntrue\n0false\n"
+  },
+  {
+   "id": "ex05",
+   "num": 5,
+   "titre": "Le constructeur d'un ticket",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « le film est rangé » échoue : attendu : \"Dune\", obtenu : null",
+   "ok": true
+  },
+  {
+   "id": "ex06",
+   "num": 6,
+   "titre": "Un agent sans fiche",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le code ne compile pas.",
+   "erreur_compile": "Tests.java:18: error: constructor Agent in class Agent cannot be applied to given types;\n            Agent a = new Agent(\"Léa\", 3);\n                      ^\n  required: no arguments\n  found:    String,int\n  reason: actual and formal argument lists differ in length\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "ex07",
+   "num": 7,
+   "titre": "Un badge protégé",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": false,
+   "erreur_message": null,
+   "ok": true
+  },
+  {
+   "id": "ex08",
+   "num": 8,
+   "titre": "Les accesseurs d'un produit",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le code ne compile pas.",
+   "erreur_compile": "Tests.java:14: error: cannot find symbol\n            assertFalse(p.isEnStock());\n                         ^\n  symbol:   method isEnStock()\n  location: variable p of type Produit\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "ex09",
+   "num": 9,
+   "titre": "Le thermostat",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 18 degrés, puis deux fois 1,5 » échoue : attendu : true, obtenu : false",
+   "ok": true
+  },
+  {
+   "id": "ex10",
+   "num": 10,
+   "titre": "La confirmation de réservation",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le code ne compile pas.",
+   "erreur_compile": "Reservation.java:17: error: missing return statement\n    }\n    ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "ex11",
+   "num": 11,
+   "titre": "Le programme de l'horloge",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « cinq lignes exactes » échoue : main doit être public static void main(String[] args)",
+   "ok": true
+  },
+  {
+   "id": "ex12",
+   "num": 12,
+   "titre": "Documenter une remise",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « une Javadoc précède la méthode » échoue : pas de /** avant la méthode — la condition vérifiée est fausse",
+   "ok": true
+  },
+  {
+   "id": "ex13",
+   "num": 13,
+   "titre": "Le livret d'épargne",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 1 500 € puis 250 € » échoue : attendu : 1750.0, obtenu : 1500.0",
+   "ok": true
+  },
+  {
+   "id": "ex14",
+   "num": 14,
+   "titre": "Le panier",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois articles » échoue : attendu : \"Panier : 3 articles, 27.5 €\", obtenu : \"Panier : 0 articles, 27.5 €\"",
+   "ok": true
+  },
+  {
+   "id": "ex15",
+   "num": 15,
+   "titre": "Le vélo de location",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « un vélo neuf est disponible » échoue : la condition vérifiée est fausse",
+   "ok": true
+  },
+  {
+   "id": "ex16",
+   "num": 16,
+   "titre": "Le rectangle",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « un rectangle 2 × 5 : son périmètre » échoue : attendu : 14.0, obtenu : 7.0",
+   "ok": true
+  },
+  {
+   "id": "ex17",
+   "num": 17,
+   "titre": "Une note qui reste sur 20",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 14, puis 25 refusé » échoue : attendu : 14.0, obtenu : 25.0",
+   "ok": true
+  },
+  {
+   "id": "ex18",
+   "num": 18,
+   "titre": "Le total d'une commande",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois lignes » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"LigneCommande.montant()\" because \"<local1>[<local4>]\" is null » — dans AppNiveauCours.etape18()",
+   "ok": true
+  },
+  {
+   "id": "ex19",
+   "num": 19,
+   "titre": "L'offre la moins chère",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois offres » échoue : attendu : \"Bravo\", obtenu : \"Alpha\"",
+   "ok": true
+  },
+  {
+   "id": "ex20",
+   "num": 20,
+   "titre": "Une durée en heures et minutes",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 1 h 50 + 75 min » échoue : attendu : \"3 h 05\", obtenu : \"1 h 125\"",
+   "ok": true
+  },
+  {
+   "id": "ex21",
+   "num": 21,
+   "titre": "Le compteur de visites",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 1 + 2 visites » échoue : attendu : 3, obtenu : 0",
+   "ok": true
+  },
+  {
+   "id": "ex22",
+   "num": 22,
+   "titre": "Deux bureaux sur un plan",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « (2, 3) et (5, 7) » échoue : attendu : 25, obtenu : -7",
+   "ok": true
+  },
+  {
+   "id": "ex23",
+   "num": 23,
+   "titre": "Des objets passés aux méthodes",
+   "type": "prediction",
+   "ok": true,
+   "sortie": "10\n10\n5\n99\n"
+  },
+  {
+   "id": "ex24",
+   "num": 24,
+   "titre": "L'identité d'un agent",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « jean dupont » échoue : attendu : \"jean DUPONT (J.D.)\", obtenu : \"jean DUPONT (j.d.)\"",
+   "ok": true
+  },
+  {
+   "id": "ex25",
+   "num": 25,
+   "titre": "Le compte sans découvert",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 100 + 50 - 30 » échoue : attendu : 120.0, obtenu : -80.0",
+   "ok": true
+  },
+  {
+   "id": "ex26",
+   "num": 26,
+   "titre": "Avant ou après cette date ?",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 1er janvier 2027 » échoue : attendu : false, obtenu : true",
+   "ok": true
+  },
+  {
+   "id": "ex27",
+   "num": 27,
+   "titre": "Une fraction simplifiée",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 6/8 » échoue : attendu : \"3/4\", obtenu : \"2/0\"",
+   "ok": true
+  },
+  {
+   "id": "ex28",
+   "num": 28,
+   "titre": "Le relevé d'un compteur d'eau",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 1 250 à 1 262 » échoue : attendu : \"Relevé : 12 m3 pour 42.0 €\", obtenu : \"Relevé : -12 m3 pour -42.0 €\"",
+   "ok": true
+  },
+  {
+   "id": "ex29",
+   "num": 29,
+   "titre": "Des numéros de dossier automatiques",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « deux dossiers créés à la suite » échoue : attendu : 1, obtenu : 0",
+   "ok": true
+  },
+  {
+   "id": "ex30",
+   "num": 30,
+   "titre": "Une boîte à outils de conversion",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le code ne compile pas.",
+   "erreur_compile": "AppDepassement.java:5: error: non-static method enCentimes(double) cannot be referenced from a static context\n        long total = Conversion.enCentimes(19.99) + Conversion.enCentimes(0.01);\n                               ^\nAppDepassement.java:5: error: non-static method enCentimes(double) cannot be referenced from a static context\n        long total = Conversion.enCentimes(19.99) + Conversion.enCentimes(0.01);\n                                                              ^\nTests.java:12: error: non-static method enCentimes(double) cannot be referenced from a static context\n            assertE",
+   "ok": true
+  },
+  {
+   "id": "ex31",
+   "num": 31,
+   "titre": "Deux adresses identiques",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « rue construite pendant l'exécution » échoue : la condition vérifiée est fausse",
+   "ok": true
+  },
+  {
+   "id": "ex32",
+   "num": 32,
+   "titre": "Une comparaison qui ne plante pas",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « ni null, ni une chaîne » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"Object.getClass()\" because \"<parameter1>\" is null » — dans Plaque.equals()",
+   "ok": true
+  },
+  {
+   "id": "ex33",
+   "num": 33,
+   "titre": "Retrouver un contribuable",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « même numéro, nom écrit autrement » échoue : attendu : 1, obtenu : -1",
+   "ok": true
+  },
+  {
+   "id": "ex34",
+   "num": 34,
+   "titre": "Les passages au portique",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « trois passages de B-17 » échoue : attendu : 3, obtenu : 0",
+   "ok": true
+  },
+  {
+   "id": "ex35",
+   "num": 35,
+   "titre": "Un montant jamais négatif",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans Montant.le constructeur",
+   "ok": true
+  },
+  {
+   "id": "ex36",
+   "num": 36,
+   "titre": "Un taux qui reste valide",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « refus au-dessus de 100, ancien taux gardé » échoue : attendu : 10.0, obtenu : 100.5",
+   "ok": true
+  },
+  {
+   "id": "ex37",
+   "num": 37,
+   "titre": "Une période prolongée",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « janvier à mars, prolongée de 2 mois » échoue : attendu : \"1-3 / 1-5\", obtenu : \"1-3 / 1-3\"",
+   "ok": true
+  },
+  {
+   "id": "ex38",
+   "num": 38,
+   "titre": "Un prix remisé",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « remise négative refusée » échoue : exception attendue : IllegalArgumentException, mais aucune exception n'a été levée",
+   "ok": true
+  },
+  {
+   "id": "ex39",
+   "num": 39,
+   "titre": "Mini-projet : la carte carburant",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « dépassement refusé, dépense inchangée » échoue : attendu : 29000L, obtenu : 30001L",
+   "ok": true
+  },
+  {
+   "id": "ex40",
+   "num": 40,
+   "titre": "Mini-projet : le quotient familial",
+   "type": "code",
+   "solution_passe": true,
+   "squelette_echoue": true,
+   "erreur_echoue": true,
+   "erreur_message": "Le test « 60 000 €, 1 part puis 2 parts » échoue : attendu : 5850L, obtenu : 9000L",
+   "ok": true
+  }
+ ],
+ "notions": [
+  {
+   "id": "notion-N1",
+   "titre": "Créer une classe et ses attributs",
+   "exemple_tourne": true,
+   "exemple_sortie": "null\n0\nfalse\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeVarAttribut.java:2: error: 'var' is not allowed here\n    private var piece = \"salon\";\n            ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N2",
+   "titre": "Instancier un objet avec new",
+   "exemple_tourne": true,
+   "exemple_sortie": "3\n0\ntrue\nfalse\n",
+   "piege_type": "execution",
+   "piege_detail": "Exception in thread \"main\" java.lang.NullPointerException: Cannot assign field \"billes\" because \"<local1>\" is null\n\tat PiegeNew.main(PiegeNew.java:4)\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N3",
+   "titre": "Le constructeur avec paramètres et this",
+   "exemple_tourne": true,
+   "exemple_sortie": "Brest 2.5\n",
+   "piege_type": "silencieux",
+   "piege_detail": "null 0.0\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N4",
+   "titre": "La perte du constructeur par défaut",
+   "exemple_tourne": true,
+   "exemple_sortie": "120 0\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeDefaut.java:3: error: constructor Salle in class Salle cannot be applied to given types;\n        Salle inconnue = new Salle();\n                         ^\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N5",
+   "titre": "L'encapsulation avec private",
+   "exemple_tourne": true,
+   "exemple_sortie": "50\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegePrive.java:4: error: contenu has private access in Coffre\n        System.out.println(coffre.contenu);\n                                 ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N6",
+   "titre": "Les getters et setters",
+   "exemple_tourne": true,
+   "exemple_sortie": "Inès\ntrue\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeIs.java:4: error: cannot find symbol\n        System.out.println(abonne.getPremium());\n                                 ^\n  symbol:   method getPremium()\n  location: variable abonne of type Abonne\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N7",
+   "titre": "Les méthodes d'une classe",
+   "exemple_tourne": true,
+   "exemple_sortie": "80\nfalse\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeReturn.java:12: error: missing return statement\n    }\n    ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N8",
+   "titre": "La méthode toString",
+   "exemple_tourne": true,
+   "exemple_sortie": "Albi (49000 habitants)\nDestination : Albi (49000 habitants)\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeOverride.java:8: error: method does not override or implement a method from a supertype\n    @Override\n    ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N9",
+   "titre": "La méthode main",
+   "exemple_tourne": true,
+   "exemple_sortie": "Ouverture du guichet\nAppel du ticket 1\nAppel du ticket 2\nAppel du ticket 3\n",
+   "piege_type": "execution",
+   "piege_detail": "Error: Main method is not static in class PiegeMain, please define the main method as:\n   public static void main(String[] args)\n",
+   "ok": true
+  },
+  {
+   "id": "notion-N10",
+   "titre": "La Javadoc",
+   "exemple_tourne": true,
+   "exemple_sortie": "10.0\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeJavadoc.java:2: error: unclosed comment\n    /**\n    ^\nPiegeJavadoc.java:7: error: reached end of file while parsing\n}\n ^\n2 errors\n",
+   "ok": true
+  },
+  {
+   "id": "notion-H1",
+   "titre": "Les membres static",
+   "exemple_tourne": true,
+   "exemple_sortie": "2 1\n3\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeStatic.java:5: error: non-static variable appels cannot be referenced from a static context\n        return appels;\n               ^\n1 error\n",
+   "ok": true
+  },
+  {
+   "id": "notion-H2",
+   "titre": "Redéfinir equals",
+   "exemple_tourne": true,
+   "exemple_sortie": "false\ntrue\nfalse\n",
+   "piege_type": "silencieux",
+   "piege_detail": "false\n",
+   "ok": true
+  },
+  {
+   "id": "notion-H3",
+   "titre": "Les objets immuables",
+   "exemple_tourne": true,
+   "exemple_sortie": "1.4 puis 1.5\n",
+   "piege_type": "compilation",
+   "piege_detail": "PiegeFinal.java:9: error: cannot assign a value to final variable mineur\n        mineur++;\n        ^\n1 error\n",
+   "ok": true
+  }
+ ]
+}

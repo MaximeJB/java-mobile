@@ -1,0 +1,738 @@
+/* java-mobile : interface (liste, exercices, notions, code libre, mémo). */
+(function () {
+  'use strict';
+
+  const PREFIXE = 'jm1:';
+  const S = {
+    lire(cle, defaut) {
+      try { const v = localStorage.getItem(PREFIXE + cle); return v === null ? defaut : JSON.parse(v); } catch (e) { return defaut; }
+    },
+    ecrire(cle, val) { try { localStorage.setItem(PREFIXE + cle, JSON.stringify(val)); } catch (e) { /* stockage plein ou interdit */ } },
+    effacer(cle) { try { localStorage.removeItem(PREFIXE + cle); } catch (e) { /* rien */ } },
+  };
+
+  const vue = document.getElementById('vue');
+  let serie = null;
+  let items = [];
+  let etat = S.lire('etat', {});           // id -> 'reussi' | 'essaye' | 'lu'
+  let minuteurSauvegarde = null;
+
+  /* ------------------------------------------------------------ utilitaires */
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function enLigne(t) {
+    return esc(t)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  }
+
+  function md(texte) {
+    if (!texte) return '';
+    const blocs = [];
+    const t = texte.replace(/```(\w*)\n([\s\S]*?)```/g, (_, l, code) => { blocs.push(code.replace(/\n$/, '')); return `\u0000${blocs.length - 1}\u0000`; });
+    let html = '';
+    let liste = null;
+    for (const brut of t.split('\n')) {
+      const l = brut;
+      const bm = l.match(/^\u0000(\d+)\u0000$/);
+      if (bm) { if (liste) { html += '</ul>'; liste = null; } html += `<pre class="code">${esc(blocs[+bm[1]])}</pre>`; continue; }
+      const li = l.match(/^- (\[ \] )?(.*)$/);
+      if (li) {
+        if (!liste) { html += '<ul>'; liste = true; }
+        html += `<li>${li[1] ? '☐ ' : ''}${enLigne(li[2])}</li>`;
+        continue;
+      }
+      if (liste) { html += '</ul>'; liste = null; }
+      if (l.trim()) html += `<p>${enLigne(l)}</p>`;
+    }
+    if (liste) html += '</ul>';
+    return html;
+  }
+
+  function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+
+  function sauverEtat() { S.ecrire('etat', etat); }
+
+  function dialogue(message, oui, non) {
+    return new Promise((resoudre) => {
+      const fond = document.getElementById('dialogue');
+      fond.innerHTML = `<div class="dialogue" role="dialog" aria-modal="true"><p>${enLigne(message)}</p>
+        <div class="dialogue-boutons">${non ? `<button type="button" class="btn secondaire" data-r="0">${esc(non)}</button>` : ''}
+        <button type="button" class="btn principal" data-r="1">${esc(oui)}</button></div></div>`;
+      fond.hidden = false;
+      const fin = (r) => { fond.hidden = true; fond.innerHTML = ''; resoudre(r); };
+      fond.onclick = (e) => { const b = e.target.closest('button'); if (b) fin(b.dataset.r === '1'); else if (e.target === fond && non) fin(false); };
+      fond.querySelector('[data-r="1"]').focus();
+    });
+  }
+
+  /* ------------------------------------------------------------ état de Java */
+  const pastille = document.getElementById('javaState');
+  let minuteurPastille = null;
+  Java.surEtat((e) => {
+    clearInterval(minuteurPastille);
+    pastille.className = 'java-state ' + e;
+    if (e === 'chargement') {
+      const maj = () => {
+        const s = Math.round((performance.now() - Java.debutChargement) / 1000);
+        pastille.textContent = `Java se prépare… ${s} s`;
+      };
+      maj();
+      minuteurPastille = setInterval(maj, 1000);
+    } else if (e === 'pret') {
+      pastille.textContent = 'Java prêt';
+    } else if (e === 'erreur') {
+      pastille.textContent = 'Java indisponible';
+    } else {
+      pastille.textContent = 'Java';
+    }
+    document.querySelectorAll('[data-attente-java]').forEach((b) => majBoutonAttente(b));
+  });
+  pastille.addEventListener('click', () => {
+    if (Java.etat === 'erreur') {
+      dialogue(`Java n'a pas pu démarrer : ${Java.erreurInit || 'erreur inconnue'}. Vérifie ta connexion, puis recharge la page.`, 'Recharger', 'Fermer')
+        .then((r) => { if (r) location.reload(); });
+    } else if (Java.etat === 'chargement') {
+      dialogue('Java se télécharge et se prépare dans ton navigateur (la première fois, cela peut prendre une minute sur un téléphone ; ensuite c\'est plus rapide). Tu peux déjà lire et écrire ton code.', 'OK');
+    } else if (Java.etat === 'pret') {
+      dialogue(`Java 11 est prêt (préparé en ${Java.dureeChargement} s). La compilation et les tests se font dans ton téléphone, rien n'est envoyé sur internet.`, 'OK');
+    }
+  });
+
+  function majBoutonAttente(b) {
+    if (b.classList.contains('occupe')) return;
+    b.querySelector('.sous') && (b.querySelector('.sous').textContent = Java.etat === 'chargement' ? 'Java se prépare, ton code partira dès qu\'il est prêt' : '');
+  }
+
+  /* ------------------------------------------------------------ explications des erreurs de javac */
+  function expliquer(e, nomsEleve) {
+    const m = e.message;
+    const sym = e.symbole || '';
+    let r;
+    const symVar = sym.match(/^variable (\w+)/);
+    const symMeth = sym.match(/^method (\w+)\(([^)]*)\)/);
+    const symClasse = sym.match(/^class (\w+)/);
+    if (/^cannot find symbol/.test(m)) {
+      if (symVar) r = `La variable \`${symVar[1]}\` n'existe pas ici : elle n'est pas encore créée, ou son nom est mal écrit (majuscules comprises).`;
+      else if (symMeth) r = `La méthode \`${symMeth[1]}(${symMeth[2]})\` n'existe pas${e.lieu ? ' dans ' + traduireLieu(e.lieu) : ''} : elle manque, ou son nom ou ses paramètres ne correspondent pas.`;
+      else if (symClasse) r = `La classe \`${symClasse[1]}\` est inconnue (nom mal écrit ?).`;
+      else r = `Nom inconnu : \`${sym}\`.`;
+    } else if (/^';' expected/.test(m)) r = 'Il manque un point-virgule `;` à la fin de l\'instruction (souvent sur la ligne indiquée ou celle d\'avant).';
+    else if (/^'\)' expected/.test(m)) r = 'Il manque une parenthèse fermante `)`.';
+    else if (/^'\(' expected/.test(m)) r = 'Il manque une parenthèse ouvrante `(`.';
+    else if (/^'\{' expected/.test(m)) r = 'Il manque une accolade ouvrante `{`.';
+    else if (/^'\}' expected|reached end of file while parsing/.test(m)) r = 'Il manque une accolade fermante `}` : chaque `{` doit avoir sa `}`.';
+    else if (/^class, interface, enum,? or record expected|^class, interface, or enum expected/.test(m)) r = 'Du code se trouve en dehors de la classe : une accolade `}` en trop ferme la classe trop tôt.';
+    else if (/^<identifier> expected/.test(m)) r = 'Java attend un nom à cet endroit : une instruction placée hors d\'une méthode, ou un mot mal placé ?';
+    else if (/^illegal start of expression/.test(m)) r = 'Début d\'instruction impossible ici : vérifie les accolades (une méthode déclarée dans une autre ?) et les symboles de la ligne.';
+    else if (/^illegal start of type/.test(m)) r = 'Instruction placée au mauvais endroit : le code exécutable va dans une méthode, pas directement dans la classe.';
+    else if (/^not a statement/.test(m)) r = 'Ce n\'est pas une instruction complète (une valeur seule, ou `==` au lieu de `=` ?).';
+    else if (/^missing return statement/.test(m)) r = 'Il manque un `return` : la méthode doit renvoyer une valeur dans tous les cas.';
+    else if (/^unreachable statement/.test(m)) r = 'Cette ligne ne sera jamais exécutée (elle suit un `return`, un `break`…).';
+    else if (/^variable (\w+) might not have been initialized/.test(m)) r = `La variable \`${m.match(/^variable (\w+)/)[1]}\` est utilisée sans avoir reçu de valeur.`;
+    else if (/^variable (\w+) is already defined/.test(m)) r = `La variable \`${m.match(/^variable (\w+)/)[1]}\` est déclarée deux fois : enlève le type devant la seconde (\`x = …\` au lieu de \`int x = …\`).`;
+    else if (/^incompatible types: (.+) cannot be converted to (.+)$/.test(m)) { const x = m.match(/^incompatible types: (.+) cannot be converted to (.+)$/); r = `Types incompatibles : une valeur de type \`${x[1]}\` ne peut pas aller là où Java attend un \`${x[2]}\`.`; }
+    else if (/^incompatible types: possible lossy conversion from (\w+) to (\w+)/.test(m)) { const x = m.match(/from (\w+) to (\w+)/); r = `Conversion avec perte : un \`${x[1]}\` ne rentre pas dans un \`${x[2]}\` sans cast explicite.`; }
+    else if (/^incompatible types: unexpected return value/.test(m)) r = 'Cette méthode est `void` : elle ne doit rien renvoyer (enlève la valeur après `return`, ou change le type de retour).';
+    else if (/^incompatible types: missing return value/.test(m)) r = '`return` seul ne suffit pas : cette méthode doit renvoyer une valeur.';
+    else if (/^(\w+) has private access in (\w+)/.test(m)) { const x = m.match(/^(\w+) has private access in (\w+)/); r = `\`${x[1]}\` est \`private\` dans \`${x[2]}\` : on ne peut pas y toucher depuis une autre classe (passe par un getter ou une méthode).`; }
+    else if (/^non-static (variable|method) (\w+)/.test(m)) { const x = m.match(/^non-static (variable|method) (\w+)/); r = `\`${x[2]}\` appartient à un objet, mais on l'utilise depuis une méthode \`static\` (comme \`main\`) : crée d'abord un objet avec \`new\`, ou rends-le \`static\`.`; }
+    else if (/^class (\w+) is public, should be declared in a file named/.test(m)) { const x = m.match(/^class (\w+)/); r = `La classe publique \`${x[1]}\` doit être dans un fichier \`${x[1]}.java\` : une seule classe \`public\` par fichier (enlève \`public\` devant les autres).`; }
+    else if (/^constructor (\w+) in class (\w+) cannot be applied to given types/.test(m)) { const x = m.match(/^constructor (\w+)/); r = `Le constructeur de \`${x[1]}\` n'accepte pas ces paramètres (nombre ou types). ${detailTypes(e)}`; }
+    else if (/^method (\w+) in class (\w+) cannot be applied to given types/.test(m)) { const x = m.match(/^method (\w+)/); r = `La méthode \`${x[1]}\` n'accepte pas ces paramètres (nombre ou types). ${detailTypes(e)}`; }
+    else if (/^invalid method declaration; return type required/.test(m)) r = 'Méthode sans type de retour : ajoute `void`, `int`, `String`… Si c\'est un constructeur, son nom doit être exactement celui de la classe.';
+    else if (/^bad operand types? for (binary|unary) operator '(.+)'/.test(m)) { const x = m.match(/operator '(.+)'/); r = `L'opérateur \`${x[1]}\` ne s'applique pas à ces types (par exemple \`&&\` entre deux nombres, ou \`>\` entre deux chaînes).`; }
+    else if (/^unclosed string literal/.test(m)) r = 'Une chaîne n\'est pas fermée : il manque un guillemet `"`.';
+    else if (/^unclosed character literal|^empty character literal/.test(m)) r = 'Un caractère s\'écrit entre apostrophes avec une seule lettre : `\'a\'`. Pour du texte, utilise des guillemets `"…"`.';
+    else if (/^'else' without 'if'/.test(m)) r = '`else` sans `if` juste avant : vérifie les accolades et le `;` après la condition.';
+    else if (/^cannot assign a value to final variable (\w+)/.test(m)) r = `\`${m.match(/variable (\w+)/)[1]}\` est \`final\` : sa valeur ne peut plus changer après la première affectation.`;
+    else if (/^'var' is not allowed here/.test(m)) r = '`var` n\'est permis que pour une variable locale (dans une méthode), pas pour un attribut ni un paramètre.';
+    else if (/^method does not override or implement a method from a supertype/.test(m)) r = '`@Override` : cette méthode ne redéfinit rien. Vérifie le nom et les paramètres exacts (par exemple `equals(Object autre)`, `toString()`).';
+    else if (/^missing method body, or declare abstract/.test(m)) r = 'La méthode n\'a pas de corps : remplace le `;` après la parenthèse par `{ … }`.';
+    else if (/^(\w+) is already defined in/.test(m)) r = 'Ce nom est déjà défini ici (méthode ou classe en double).';
+    else if (/^incomparable types/.test(m)) r = 'Ces deux valeurs ne peuvent pas être comparées avec `==` (types sans rapport).';
+    else if (/^array required, but/.test(m)) r = 'Les crochets `[ ]` ne s\'utilisent que sur un tableau.';
+    else if (/^cannot return a value from method whose result type is void/.test(m)) r = 'Cette méthode est `void` : elle ne doit rien renvoyer.';
+    else if (/^break outside switch or loop/.test(m)) r = '`break` ne s\'utilise que dans une boucle ou un `switch`.';
+    else if (/^(int|double|long|boolean|char) cannot be dereferenced/.test(m)) r = `Un \`${m.split(' ')[0]}\` est un type primitif : il n'a pas de méthodes (pas de point après).`;
+    else r = 'Le compilateur refuse cette ligne.';
+    return r;
+  }
+
+  function detailTypes(e) {
+    const req = e.suite.find((l) => /^\s*required:/.test(l));
+    const fnd = e.suite.find((l) => /^\s*found:/.test(l));
+    if (!req || !fnd) return '';
+    const r = req.replace(/^\s*required:\s*/, '').replace('no arguments', 'aucun paramètre');
+    const f = fnd.replace(/^\s*found:\s*/, '').replace('no arguments', 'aucun paramètre');
+    return `Attendu : ${r} — donné : ${f}.`;
+  }
+
+  function traduireLieu(l) {
+    const x = l.match(/^(?:class|variable \w+ of type) (\w+)/);
+    return x ? `\`${x[1]}\`` : `\`${l}\``;
+  }
+
+  function blocErreurs(erreurs, nomsEleve, surLigne) {
+    const box = el('<div class="resultats erreurs"></div>');
+    const nb = erreurs.length;
+    box.appendChild(el(`<h3 class="titre-res ko">✗ Ça ne compile pas (${nb} erreur${nb > 1 ? 's' : ''})</h3>`));
+    const pourTests = erreurs.filter((e) => !nomsEleve.includes(e.fichier));
+    const visibles = erreurs.slice(0, 6);
+    for (const e of visibles) {
+      const chezEleve = nomsEleve.includes(e.fichier);
+      const carte = el(`<div class="carte-erreur">
+        <div class="ou">${chezEleve ? `${esc(e.fichier)}, ligne ${e.ligne}` : 'Les tests utilisent quelque chose qui manque'}</div>
+        <div class="pourquoi">${enLigne(expliquer(e, nomsEleve))}</div>
+        ${chezEleve && e.codeLigne ? `<pre class="ligne-fautive">${esc(e.codeLigne.trim())}</pre>` : ''}
+        <details class="brut"><summary>Message exact de javac</summary><pre>${esc(e.message + (e.symbole ? '\n  symbole : ' + e.symbole : '') + (e.lieu ? '\n  lieu : ' + e.lieu : ''))}</pre></details>
+        ${chezEleve ? '<button type="button" class="btn lien">Aller à la ligne</button>' : ''}
+      </div>`);
+      if (chezEleve) carte.querySelector('button').addEventListener('click', () => surLigne(e.fichier, e.ligne));
+      box.appendChild(carte);
+    }
+    if (nb > visibles.length) box.appendChild(el(`<p class="note">… et ${nb - visibles.length} autre(s). Corrige d'abord la première : les suivantes en découlent souvent.</p>`));
+    else if (nb > 1) box.appendChild(el('<p class="note">Corrige d\'abord la première erreur : les suivantes en découlent souvent.</p>'));
+    if (pourTests.length && pourTests.length === erreurs.length) {
+      box.appendChild(el('<p class="note">Ton code compile, mais il ne contient pas encore tout ce que la consigne demande (un nom de méthode, de constructeur ou de classe exact). Relis la consigne : majuscules et paramètres comptent.</p>'));
+    }
+    return box;
+  }
+
+  /* ------------------------------------------------------------ navigation */
+  function aller(cible) {
+    if (location.hash !== '#' + cible) location.hash = cible;
+    else rendre();
+  }
+
+  window.addEventListener('hashchange', rendre);
+
+  document.getElementById('onglets').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const v = b.dataset.vue;
+    if (v === 'liste') aller('liste');
+    else aller(v);
+  });
+
+  function marquerOnglet(v) {
+    document.querySelectorAll('#onglets button').forEach((b) => b.classList.toggle('actif', b.dataset.vue === v));
+  }
+
+  function rendre() {
+    const h = decodeURIComponent(location.hash.replace(/^#/, '')) || 'liste';
+    BarreSymboles.el && (BarreSymboles.el.hidden = true);
+    document.body.classList.remove('clavier');
+    vue.innerHTML = '';
+    window.scrollTo(0, 0);
+    if (h === 'libre') { marquerOnglet('libre'); rendreLibre(); }
+    else if (h === 'aide') { marquerOnglet('aide'); rendreAide(); }
+    else {
+      marquerOnglet('liste');
+      const it = items.find((i) => i.id === h);
+      if (it) { S.ecrire('dernier', it.id); if (it.kind === 'notion') rendreNotion(it); else rendreExercice(it); }
+      else rendreListe();
+    }
+  }
+
+  /* ------------------------------------------------------------ liste */
+  function rendreListe() {
+    const exs = items.filter((i) => i.kind === 'exercice');
+    const faits = exs.filter((i) => etat[i.id] === 'reussi').length;
+    const dernier = S.lire('dernier', null);
+    const it = dernier && items.find((i) => i.id === dernier);
+    let html = `<section class="page liste">
+      <div class="progres"><div class="progres-txt"><b>${faits}</b> / ${exs.length} exercices réussis</div>
+      <div class="jauge"><span style="width:${Math.round(100 * faits / exs.length)}%"></span></div></div>`;
+    if (it) html += `<button type="button" class="btn principal reprendre" data-id="${it.id}">Reprendre : ${esc(libelle(it))}</button>`;
+    for (const p of serie.paliers) {
+      html += `<h2 class="palier">Palier ${p.num} — ${esc(p.titre)}</h2>`;
+      if (p.intro) html += `<div class="intro">${md(p.intro)}</div>`;
+      html += '<ul class="items">';
+      for (const i of items.filter((x) => x.palier === p.id)) {
+        const st = etat[i.id];
+        const marque = i.kind === 'notion' ? (st === 'lu' ? '✓' : '📘') : (st === 'reussi' ? '✓' : st === 'essaye' ? '•' : String(i.num));
+        const cls = i.kind === 'notion' ? 'notion' : 'exercice';
+        html += `<li><a href="#${i.id}" class="item ${cls} ${st || ''}"><span class="pastille-item">${marque}</span>
+          <span class="txt"><span class="t">${esc(i.kind === 'notion' ? 'Notion ' + i.code_notion + ' · ' + i.titre : i.titre)}</span>
+          <span class="s">${i.kind === 'notion' ? (i.hors_cours ? 'Hors cours · à lire' : 'À lire, exemples à lancer') : (i.type === 'prediction' ? 'Prédire la sortie' : 'Exercice ' + i.num + (i.notions ? ' · ' + esc(i.notions) : ''))}</span></span></a></li>`;
+      }
+      html += '</ul>';
+    }
+    html += '</section>';
+    vue.innerHTML = html;
+    const r = vue.querySelector('.reprendre');
+    if (r) r.addEventListener('click', () => aller(r.dataset.id));
+  }
+
+  function libelle(i) { return i.kind === 'notion' ? 'Notion ' + i.code_notion + ' · ' + i.titre : 'Ex ' + i.num + ' · ' + i.titre; }
+
+  function enTete(it) {
+    const idx = items.indexOf(it);
+    const prec = items[idx - 1], suiv = items[idx + 1];
+    const p = serie.paliers.find((x) => x.id === it.palier);
+    const h = el(`<div class="entete-item">
+      <div class="nav-item">
+        <a class="btn lien" href="#liste">‹ Liste</a>
+        <span class="fleches">
+          <a class="btn rond ${prec ? '' : 'inactif'}" ${prec ? `href="#${prec.id}"` : ''} aria-label="Précédent">‹</a>
+          <a class="btn rond ${suiv ? '' : 'inactif'}" ${suiv ? `href="#${suiv.id}"` : ''} aria-label="Suivant">›</a>
+        </span>
+      </div>
+      <div class="sur-titre">Palier ${p.num} — ${esc(p.titre)}${it.notions ? ' · ' + esc(it.notions) : ''}</div>
+      <h1>${esc(libelle(it))}</h1></div>`);
+    return h;
+  }
+
+  /* ------------------------------------------------------------ notion */
+  function rendreNotion(no) {
+    if (etat[no.id] !== 'lu') { etat[no.id] = 'lu'; sauverEtat(); }
+    const page = el('<section class="page notion-page"></section>');
+    page.appendChild(enTete(no));
+    page.appendChild(el(`<div class="bloc">${md(no.idee)}</div>`));
+    if (no.syntaxe) page.appendChild(el(`<div class="bloc"><h3>Syntaxe</h3><pre class="code">${esc(no.syntaxe)}</pre></div>`));
+    const ex = el(`<div class="bloc"><h3>Exemple</h3><pre class="code">${esc(no.exemple)}</pre>
+      <div class="actions"><button type="button" class="btn principal" data-attente-java>Exécuter l'exemple<span class="sous"></span></button>
+      <button type="button" class="btn secondaire">Le modifier dans Code libre</button></div><div class="sortie-zone"></div></div>`);
+    const [bExec, bLibre] = ex.querySelectorAll('button');
+    bExec.addEventListener('click', () => executerDans(bExec, ex.querySelector('.sortie-zone'), no.exemple));
+    bLibre.addEventListener('click', async () => {
+      const lib = S.lire('libre', null);
+      if (lib && lib.code && lib.code.trim() && lib.code !== no.exemple) {
+        if (!(await dialogue('Remplacer le programme actuel de « Code libre » par cet exemple ?', 'Remplacer', 'Annuler'))) return;
+      }
+      S.ecrire('libre', { code: no.exemple, entree: '' });
+      aller('libre');
+    });
+    page.appendChild(ex);
+    if (no.retenir) page.appendChild(el(`<div class="bloc"><h3>À retenir</h3>${md(no.retenir)}</div>`));
+    if (no.piege) {
+      const pg = el(`<div class="bloc piege"><h3>Piège</h3>${md(no.piege.charAt(0).toUpperCase() + no.piege.slice(1))}
+        ${no.piege_code ? `<pre class="code">${esc(no.piege_code)}</pre><div class="actions"><button type="button" class="btn secondaire" data-attente-java>Essayer le piège<span class="sous"></span></button></div><div class="sortie-zone"></div>` : ''}</div>`);
+      const b = pg.querySelector('button');
+      if (b) b.addEventListener('click', () => executerDans(b, pg.querySelector('.sortie-zone'), no.piege_code));
+      page.appendChild(pg);
+    }
+    page.appendChild(navBas(no));
+    vue.appendChild(page);
+  }
+
+  function navBas(it) {
+    const idx = items.indexOf(it);
+    const suiv = items[idx + 1];
+    return el(`<div class="nav-bas">${suiv ? `<a class="btn principal" href="#${suiv.id}">Suivant : ${esc(libelle(suiv))} ›</a>` : '<a class="btn principal" href="#liste">Retour à la liste</a>'}</div>`);
+  }
+
+  async function executerDans(bouton, zone, code, entree) {
+    const fichier = Java.nomFichier(code);
+    const classe = Java.classePrincipale(code);
+    occuper(bouton, true);
+    zone.innerHTML = '';
+    try {
+      const r = await Java.executer([{ nom: fichier, code }], classe, entree || '');
+      zone.appendChild(rendreExecution(r, [fichier], null));
+    } catch (e) {
+      zone.appendChild(el(`<div class="resultats"><p class="ko">Java n'a pas pu s'exécuter : ${esc(e.message || e)}</p></div>`));
+    } finally {
+      occuper(bouton, false);
+    }
+  }
+
+  function rendreExecution(r, noms, surLigne) {
+    if (r.etape === 'compilation') return blocErreurs(r.erreurs, noms, surLigne || (() => {}));
+    const box = el('<div class="resultats execution"></div>');
+    box.appendChild(el(`<div class="titre-sortie">Sortie <span class="duree">${(r.ms / 1000).toFixed(1)} s</span></div>`));
+    box.appendChild(el(`<pre class="sortie">${r.sortie ? esc(r.sortie) : '<span class="vide">(rien n\'a été affiché)</span>'}</pre>`));
+    if (r.erreur) box.appendChild(el(`<p class="ko exception">${esc(r.erreur)}</p>`));
+    return box;
+  }
+
+  function occuper(b, oui) {
+    if (!b.dataset.texte) b.dataset.texte = b.firstChild.textContent;
+    b.classList.toggle('occupe', oui);
+    b.disabled = oui;
+    b.firstChild.textContent = oui ? (Java.etat === 'pret' ? 'Java travaille…' : 'Java se prépare…') : b.dataset.texte;
+    const s = b.querySelector('.sous');
+    if (s) s.textContent = '';
+    if (!oui) majBoutonAttente(b);
+  }
+
+  /* ------------------------------------------------------------ exercice */
+  function codeSauve(ex) { return S.lire('code:' + ex.id, null); }
+
+  function fichiersCourants(ex) {
+    const sauve = codeSauve(ex) || {};
+    return ex.fichiers.map((f) => ({ nom: f.nom, code: f.modifiable && sauve[f.nom] != null ? sauve[f.nom] : f.code, modifiable: f.modifiable }));
+  }
+
+  function rendreExercice(ex) {
+    if (ex.type === 'prediction') return rendrePrediction(ex);
+    const page = el('<section class="page exercice-page"></section>');
+    page.appendChild(enTete(ex));
+    const consigne = el(`<div class="bloc consigne">${md(ex.consigne)}</div>`);
+    if (ex.exemples && ex.exemples.length) {
+      consigne.appendChild(el(`<div class="exemples"><h3>Exemples</h3><ul>${ex.exemples.map((x) => `<li><code>${esc(x.appel)}</code> → <code>${esc(x.resultat)}</code></li>`).join('')}</ul></div>`));
+    }
+    page.appendChild(consigne);
+    if (ex.rappel) page.appendChild(el(`<details class="bloc rappel"><summary>Rappel</summary>${md(ex.rappel)}</details>`));
+    page.appendChild(el(`<details class="bloc tests-prevus"><summary>Ce que vérifient les tests (${ex.tests_noms.length})</summary><ul>${ex.tests_noms.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>${ex.montre && ex.montre.length ? `<p class="note">${ex.montre.map(enLigne).join('<br>')}</p>` : ''}</details>`));
+
+    const fichiers = fichiersCourants(ex);
+    const onglets = el(`<div class="fichiers" role="tablist">${fichiers.map((f, i) => `<button type="button" role="tab" class="${i === 0 ? 'actif' : ''}" data-i="${i}">${esc(f.nom)} ${f.modifiable ? '' : '<span class="cadenas" title="lecture seule">🔒</span>'}</button>`).join('')}</div>`);
+    page.appendChild(onglets);
+    const zoneEd = el('<div class="zone-editeurs"></div>');
+    page.appendChild(zoneEd);
+    const editeurs = fichiers.map((f, i) => {
+      const box = el(`<div class="panneau" ${i === 0 ? '' : 'hidden'}></div>`);
+      if (!f.modifiable) box.appendChild(el('<p class="note">Fichier en lecture seule : il montre comment ta classe est utilisée. Ton travail est dans l\'autre onglet.</p>'));
+      zoneEd.appendChild(box);
+      const ed = new Editeur(box, {
+        valeur: f.code, lectureSeule: !f.modifiable, etiquette: f.nom,
+        surChangement: () => {
+          clearTimeout(minuteurSauvegarde);
+          minuteurSauvegarde = setTimeout(() => sauverCode(ex, fichiers, editeurs), 250);
+        },
+      });
+      return ed;
+    });
+    function montrerOnglet(i) {
+      onglets.querySelectorAll('button').forEach((b, j) => b.classList.toggle('actif', j === i));
+      zoneEd.querySelectorAll('.panneau').forEach((p, j) => { p.hidden = j !== i; });
+    }
+    onglets.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) montrerOnglet(+b.dataset.i); });
+
+    const actions = el(`<div class="actions barre-actions">
+      <button type="button" class="btn principal grand" data-attente-java>Vérifier<span class="sous"></span></button>
+      <button type="button" class="btn secondaire" data-a="aide">Aide</button>
+      <button type="button" class="btn secondaire" data-a="reinit" aria-label="Réinitialiser l'exercice">↺</button></div>`);
+    page.appendChild(actions);
+    const zoneAide = el('<div class="zone-aide"></div>');
+    page.appendChild(zoneAide);
+    const zoneRes = el('<div class="zone-resultats" aria-live="polite"></div>');
+    page.appendChild(zoneRes);
+    page.appendChild(navBas(ex));
+    vue.appendChild(page);
+    majBoutonAttente(actions.querySelector('[data-attente-java]'));
+
+    const surLigne = (nom, ligne) => {
+      const i = fichiers.findIndex((f) => f.nom === nom);
+      if (i < 0) return;
+      montrerOnglet(i);
+      editeurs[i].marquer([ligne]);
+      editeurs[i].allerLigne(ligne);
+    };
+
+    const bVerif = actions.querySelector('[data-attente-java]');
+    bVerif.addEventListener('click', async () => {
+      sauverCode(ex, fichiers, editeurs);
+      const fs = fichiers.map((f, i) => ({ nom: f.nom, code: editeurs[i].valeur }));
+      occuper(bVerif, true);
+      zoneRes.innerHTML = '';
+      try {
+        const r = await Java.verifier(fs, ex.tests_java);
+        afficherVerification(ex, r, zoneRes, fichiers.map((f) => f.nom), surLigne, editeurs, fichiers);
+      } catch (e) {
+        zoneRes.appendChild(el(`<div class="resultats"><p class="ko">Java n'a pas pu s'exécuter : ${esc(e.message || e)}. Recharge la page si cela continue.</p></div>`));
+      } finally {
+        occuper(bVerif, false);
+        zoneRes.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    actions.querySelector('[data-a="aide"]').addEventListener('click', () => aideSuivante(ex, zoneAide, editeurs, fichiers));
+    actions.querySelector('[data-a="reinit"]').addEventListener('click', async () => {
+      if (!(await dialogue('Remettre cet exercice à zéro ? Ton code actuel sera effacé.', 'Remettre à zéro', 'Annuler'))) return;
+      S.effacer('code:' + ex.id);
+      S.effacer('aide:' + ex.id);
+      rendre();
+    });
+    const niveau = S.lire('aide:' + ex.id, 0);
+    for (let n = 1; n <= niveau; n++) montrerAide(ex, zoneAide, n, editeurs, fichiers, false);
+  }
+
+  function sauverCode(ex, fichiers, editeurs) {
+    const o = {};
+    fichiers.forEach((f, i) => { if (f.modifiable) o[f.nom] = editeurs[i].valeur; });
+    S.ecrire('code:' + ex.id, o);
+    if (!etat[ex.id]) { etat[ex.id] = 'essaye'; sauverEtat(); }
+  }
+
+  function afficherVerification(ex, r, zone, noms, surLigne, editeurs, fichiers) {
+    if (r.etape === 'compilation') {
+      zone.appendChild(blocErreurs(r.erreurs, noms, surLigne));
+      const lignesParFichier = {};
+      for (const e of r.erreurs) (lignesParFichier[e.fichier] = lignesParFichier[e.fichier] || []).push(e.ligne);
+      fichiers.forEach((f, i) => editeurs[i].marquer(lignesParFichier[f.nom] || []));
+      if (etat[ex.id] !== 'reussi') { etat[ex.id] = 'essaye'; sauverEtat(); }
+      return;
+    }
+    const ok = r.tests.filter((t) => t.statut === 'OK').length;
+    const total = r.tests.length;
+    const reussi = total > 0 && ok === total;
+    const box = el(`<div class="resultats tests ${reussi ? 'gagne' : ''}"></div>`);
+    if (reussi) {
+      box.appendChild(el(`<h3 class="titre-res ok">✓ Bravo, exercice réussi : ${ok}/${total} tests</h3>`));
+      etat[ex.id] = 'reussi';
+    } else {
+      box.appendChild(el(`<h3 class="titre-res ko">${ok}/${total} tests réussis</h3>`));
+      if (etat[ex.id] !== 'reussi') etat[ex.id] = 'essaye';
+    }
+    sauverEtat();
+    const ul = el('<ul class="liste-tests"></ul>');
+    for (const t of r.tests) {
+      ul.appendChild(el(`<li class="${t.statut === 'OK' ? 'ok' : 'ko'}"><span class="ic">${t.statut === 'OK' ? '✓' : '✗'}</span><span><b>${esc(t.nom)}</b>${t.statut === 'OK' ? '' : `<span class="msg">${esc(t.message)}</span>`}</span></li>`));
+    }
+    box.appendChild(ul);
+    if (total === 0) box.appendChild(el('<p class="ko">Aucun test n\'a pu tourner. Recharge la page si cela recommence.</p>'));
+    if (r.affiche && r.affiche.trim()) box.appendChild(el(`<details class="affiche"><summary>Ce que ton code a affiché</summary><pre class="sortie">${esc(r.affiche)}</pre></details>`));
+    box.appendChild(el(`<p class="duree-txt">Compilé et testé en ${(r.ms / 1000).toFixed(1)} s</p>`));
+    if (reussi) {
+      const idx = items.indexOf(ex);
+      const suiv = items[idx + 1];
+      if (suiv) box.appendChild(el(`<a class="btn principal" href="#${suiv.id}">Continuer : ${esc(libelle(suiv))} ›</a>`));
+    }
+    zone.appendChild(box);
+  }
+
+  const AIDES = ['Indice', 'Décomposition', 'Erreur fréquente', 'Solution'];
+
+  async function aideSuivante(ex, zone, editeurs, fichiers) {
+    const niveau = S.lire('aide:' + ex.id, 0);
+    if (niveau >= 4) { zone.lastElementChild && zone.lastElementChild.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (niveau === 3) {
+      if (!(await dialogue('Voir la solution ? Essaie d\'abord avec l\'indice et la décomposition : tu retiens mieux ce que tu trouves toi-même.', 'Voir la solution', 'Je continue'))) return;
+    }
+    S.ecrire('aide:' + ex.id, niveau + 1);
+    montrerAide(ex, zone, niveau + 1, editeurs, fichiers, true);
+  }
+
+  function montrerAide(ex, zone, n, editeurs, fichiers, defiler) {
+    let corps = '';
+    if (n === 1) corps = md(ex.indice);
+    else if (n === 2) corps = md(ex.decomposition);
+    else if (n === 3) corps = md(ex.erreur);
+    else if (n === 4) {
+      if (ex.type === 'prediction') corps = `<pre class="code">${esc(ex.solution_commentee)}</pre>`;
+      else corps = ex.solution.filter((f, i) => ex.fichiers[i].modifiable).map((f) => `<div class="sol"><div class="sol-nom">${esc(f.nom)}</div><pre class="code">${esc(f.code)}</pre></div>`).join('') +
+        '<button type="button" class="btn secondaire" data-copier>Copier la solution dans l\'éditeur</button>';
+    }
+    const b = el(`<div class="bloc aide aide-${n}"><h3>${AIDES[n - 1]}</h3>${corps}${n < 4 ? `<p class="note">Encore bloqué ? Appuie à nouveau sur « Aide » pour : ${AIDES[n].toLowerCase()}.</p>` : ''}</div>`);
+    const copier = b.querySelector('[data-copier]');
+    if (copier) copier.addEventListener('click', async () => {
+      if (!(await dialogue('Remplacer ton code par la solution ?', 'Remplacer', 'Annuler'))) return;
+      ex.solution.forEach((f, i) => { if (ex.fichiers[i].modifiable) editeurs[i].valeur = f.code; });
+      sauverCode(ex, fichiers, editeurs);
+    });
+    zone.appendChild(b);
+    if (defiler) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ------------------------------------------------------------ prédiction */
+  function rendrePrediction(ex) {
+    const page = el('<section class="page exercice-page prediction"></section>');
+    page.appendChild(enTete(ex));
+    page.appendChild(el(`<div class="bloc consigne">${md(ex.consigne)}</div>`));
+    const prog = el('<div class="bloc"><h3>Le programme</h3></div>');
+    new Editeur(prog, { valeur: ex.programme, lectureSeule: true, etiquette: 'Programme à lire', lignes: 8 });
+    page.appendChild(prog);
+    const sauve = S.lire('code:' + ex.id, null);
+    const nbLignes = (ex.sortie_attendue || '').replace(/\n$/, '').split('\n').length;
+    const zp = el(`<div class="bloc"><h3>Ta prédiction</h3><p class="note">Une ligne par ligne affichée (${nbLignes} lignes).</p>
+      <textarea class="prediction-zone" rows="${nbLignes + 1}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ta prédiction"></textarea></div>`);
+    const ta = zp.querySelector('textarea');
+    ta.value = sauve && sauve.prediction ? sauve.prediction : '';
+    ta.addEventListener('input', () => { S.ecrire('code:' + ex.id, { prediction: ta.value }); if (!etat[ex.id]) { etat[ex.id] = 'essaye'; sauverEtat(); } });
+    page.appendChild(zp);
+    const actions = el(`<div class="actions barre-actions"><button type="button" class="btn principal grand" data-attente-java>Vérifier<span class="sous"></span></button>
+      <button type="button" class="btn secondaire" data-a="aide">Aide</button></div>`);
+    page.appendChild(actions);
+    const zoneAide = el('<div class="zone-aide"></div>');
+    page.appendChild(zoneAide);
+    const zoneRes = el('<div class="zone-resultats" aria-live="polite"></div>');
+    page.appendChild(zoneRes);
+    page.appendChild(navBas(ex));
+    vue.appendChild(page);
+    const b = actions.querySelector('[data-attente-java]');
+    majBoutonAttente(b);
+    b.addEventListener('click', async () => {
+      if (!ta.value.trim()) { dialogue('Écris d\'abord ta prédiction : une ligne par ligne affichée.', 'OK'); return; }
+      occuper(b, true);
+      zoneRes.innerHTML = '';
+      try {
+        const r = await Java.executer([{ nom: ex.programme_classe + '.java', code: ex.programme }], ex.programme_classe, '');
+        if (r.etape !== 'execution') throw new Error('le programme ne compile pas');
+        const reel = r.sortie.replace(/\s+$/, '').split('\n').map((l) => l.replace(/\s+$/, ''));
+        const pred = ta.value.replace(/\r/g, '').replace(/\s+$/, '').split('\n').map((l) => l.replace(/\s+$/, '').replace(/^\s+/, ''));
+        const n = Math.max(reel.length, pred.length);
+        let bons = 0;
+        let lignes = '';
+        for (let i = 0; i < n; i++) {
+          const ok = reel[i] !== undefined && pred[i] === reel[i];
+          if (ok) bons++;
+          lignes += `<tr class="${ok ? 'ok' : 'ko'}"><td>${i + 1}</td><td><code>${esc(pred[i] === undefined ? '(rien)' : pred[i])}</code></td><td><code>${esc(reel[i] === undefined ? '(rien)' : reel[i])}</code></td><td>${ok ? '✓' : '✗'}</td></tr>`;
+        }
+        const gagne = bons === n && reel.length === pred.length;
+        etat[ex.id] = gagne ? 'reussi' : (etat[ex.id] === 'reussi' ? 'reussi' : 'essaye');
+        sauverEtat();
+        const box = el(`<div class="resultats ${gagne ? 'gagne' : ''}"><h3 class="titre-res ${gagne ? 'ok' : 'ko'}">${gagne ? '✓ Bravo, prédiction exacte' : `${bons}/${n} lignes justes`}</h3>
+          <table class="comparaison"><thead><tr><th>#</th><th>Ta prédiction</th><th>Sortie réelle</th><th></th></tr></thead><tbody>${lignes}</tbody></table>
+          ${gagne ? '' : '<p class="note">Relis les lignes en rouge avec l\'indice et la décomposition (bouton « Aide »).</p>'}</div>`);
+        if (gagne) {
+          const suiv = items[items.indexOf(ex) + 1];
+          if (suiv) box.appendChild(el(`<a class="btn principal" href="#${suiv.id}">Continuer : ${esc(libelle(suiv))} ›</a>`));
+        }
+        zoneRes.appendChild(box);
+      } catch (e) {
+        zoneRes.appendChild(el(`<div class="resultats"><p class="ko">Java n'a pas pu lancer le programme : ${esc(e.message || e)}</p></div>`));
+      } finally {
+        occuper(b, false);
+        zoneRes.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    actions.querySelector('[data-a="aide"]').addEventListener('click', () => aideSuivante(ex, zoneAide, [], []));
+    const niveau = S.lire('aide:' + ex.id, 0);
+    for (let n = 1; n <= niveau; n++) montrerAide(ex, zoneAide, n, [], [], false);
+  }
+
+  /* ------------------------------------------------------------ code libre */
+  const MODELES = [
+    { nom: 'Bonjour', code: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Bonjour !");\n    }\n}\n' },
+    { nom: 'Lire une saisie (Scanner)', code: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String prenom = sc.nextLine();\n        int age = sc.nextInt();\n        System.out.println("Bonjour " + prenom + ", tu as " + age + " ans.");\n    }\n}\n', entree: 'Nas\n30\n' },
+    { nom: 'Une classe et deux objets', code: 'public class Main {\n    public static void main(String[] args) {\n        Compte a = new Compte("Martin", 100);\n        Compte b = new Compte("Durand", 50);\n        a.deposer(25);\n        System.out.println(a);\n        System.out.println(b);\n    }\n}\n\nclass Compte {\n    private String titulaire;\n    private double solde;\n\n    public Compte(String titulaire, double solde) {\n        this.titulaire = titulaire;\n        this.solde = solde;\n    }\n\n    public void deposer(double montant) {\n        solde = solde + montant;\n    }\n\n    @Override\n    public String toString() {\n        return titulaire + " : " + solde + " €";\n    }\n}\n' },
+    { nom: 'Une liste', code: 'import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> villes = new ArrayList<>();\n        villes.add("Toulouse");\n        villes.add("Versailles");\n        for (String v : villes) {\n            System.out.println(v.toUpperCase());\n        }\n        System.out.println(villes.size() + " villes");\n    }\n}\n' },
+  ];
+
+  function rendreLibre() {
+    const sauve = S.lire('libre', null) || { code: MODELES[0].code, entree: '' };
+    const page = el(`<section class="page libre">
+      <h1>Code libre</h1>
+      <p class="note">Écris n'importe quel programme Java 11 et exécute-le. Plusieurs classes peuvent tenir dans ce fichier : une seule est <code>public</code>, et c'est celle qui contient <code>main</code> qui est lancée.</p>
+      <div class="ligne-modeles"><label for="modele">Partir d'un modèle :</label>
+        <select id="modele"><option value="">—</option>${MODELES.map((m, i) => `<option value="${i}">${esc(m.nom)}</option>`).join('')}</select></div>
+    </section>`);
+    const zoneEd = el('<div></div>');
+    page.appendChild(zoneEd);
+    const ed = new Editeur(zoneEd, { valeur: sauve.code, etiquette: 'Ton programme', lignes: 16, surChangement: () => sauver() });
+    const entree = el(`<details class="bloc entree" ${sauve.entree ? 'open' : ''}><summary>Entrée (pour Scanner)</summary>
+      <p class="note">Ce que le programme lira avec <code>Scanner</code>, une valeur par ligne.</p>
+      <textarea rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Entrée du programme"></textarea></details>`);
+    const taEntree = entree.querySelector('textarea');
+    taEntree.value = sauve.entree || '';
+    taEntree.addEventListener('input', () => sauver());
+    page.appendChild(entree);
+    const actions = el(`<div class="actions barre-actions"><button type="button" class="btn principal grand" data-attente-java>Exécuter<span class="sous"></span></button>
+      <button type="button" class="btn secondaire" data-a="effacer">Effacer la sortie</button></div>`);
+    page.appendChild(actions);
+    const zoneRes = el('<div class="zone-resultats" aria-live="polite"></div>');
+    page.appendChild(zoneRes);
+    vue.appendChild(page);
+    function sauver() { S.ecrire('libre', { code: ed.valeur, entree: taEntree.value }); }
+    const b = actions.querySelector('[data-attente-java]');
+    majBoutonAttente(b);
+    b.addEventListener('click', async () => {
+      sauver();
+      const code = ed.valeur;
+      const nom = Java.nomFichier(code);
+      const classe = Java.classePrincipale(code);
+      occuper(b, true);
+      zoneRes.innerHTML = '';
+      try {
+        const r = await Java.executer([{ nom, code }], classe, taEntree.value);
+        if (r.etape === 'compilation') {
+          ed.marquer(r.erreurs.filter((e) => e.fichier === nom).map((e) => e.ligne));
+          zoneRes.appendChild(blocErreurs(r.erreurs, [nom], (f, l) => { ed.marquer([l]); ed.allerLigne(l); }));
+        } else {
+          zoneRes.appendChild(rendreExecution(r, [nom]));
+        }
+      } catch (e) {
+        zoneRes.appendChild(el(`<div class="resultats"><p class="ko">Java n'a pas pu s'exécuter : ${esc(e.message || e)}</p></div>`));
+      } finally {
+        occuper(b, false);
+        zoneRes.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    actions.querySelector('[data-a="effacer"]').addEventListener('click', () => { zoneRes.innerHTML = ''; });
+    page.querySelector('#modele').addEventListener('change', async (e) => {
+      const i = e.target.value;
+      if (i === '') return;
+      const m = MODELES[+i];
+      if (ed.valeur.trim() && ed.valeur !== m.code) {
+        if (!(await dialogue(`Remplacer ton programme par le modèle « ${m.nom} » ?`, 'Remplacer', 'Annuler'))) { e.target.value = ''; return; }
+      }
+      ed.valeur = m.code;
+      taEntree.value = m.entree || '';
+      if (m.entree) entree.open = true;
+      sauver();
+      e.target.value = '';
+    });
+  }
+
+  /* ------------------------------------------------------------ mémo & aide */
+  function rendreAide() {
+    const page = el(`<section class="page aide-page">
+      <h1>Mémo &amp; aide</h1>
+      <div class="bloc"><h3>Comment ça marche</h3><ul>
+        <li><b>Exercices</b> : lis la consigne, complète le code dans l'onglet modifiable (entre « Votre code ici » et « Fin de votre code »), puis appuie sur <b>Vérifier</b>. Java compile ton code et lance les tests, directement dans ton téléphone.</li>
+        <li><b>Aide</b> : chaque appui révèle un niveau de plus : indice, décomposition, erreur fréquente, puis la solution.</li>
+        <li><b>Notions</b> (📘) : le cours, avec des exemples que tu peux exécuter et modifier.</li>
+        <li><b>Code libre</b> : écris et exécute n'importe quel programme.</li>
+        <li>Ton code et ta progression sont enregistrés automatiquement dans ce navigateur.</li>
+        <li>La barre de symboles (<code>{ } ( ) ;</code>…) apparaît au-dessus du clavier dès que tu écris du code.</li>
+        <li>La première ouverture télécharge Java (quelques dizaines de Mo) : prévois du Wi-Fi et un peu de patience. Les suivantes sont plus rapides.</li>
+      </ul></div>
+      <div class="bloc"><h3>Mémo de la série</h3><pre class="code">${esc(serie.memo || '')}</pre></div>
+      <div class="bloc"><h3>Je sais faire</h3>${md(serie.je_sais || '')}</div>
+      <div class="bloc"><h3>Réglages</h3>
+        <div class="reglage"><span>Taille du code</span><span><button type="button" class="btn secondaire" data-t="-1" aria-label="Plus petit">A−</button> <button type="button" class="btn secondaire" data-t="1" aria-label="Plus grand">A+</button></span></div>
+        <div class="reglage"><span>Recommencer toute la série</span><button type="button" class="btn danger" data-a="raz">Tout effacer</button></div>
+      </div>
+      <p class="note">Java 11 tourne dans ton navigateur grâce à CheerpJ (gratuit pour un usage personnel). Rien n'est envoyé sur un serveur : ton code reste sur ton téléphone.</p>
+    </section>`);
+    page.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
+      const p = S.lire('prefs', {});
+      p.taille = Math.max(12, Math.min(22, (p.taille || 16) + +b.dataset.t));
+      S.ecrire('prefs', p);
+      appliquerPrefs();
+    }));
+    page.querySelector('[data-a="raz"]').addEventListener('click', async () => {
+      if (!(await dialogue('Effacer tout ton code et ta progression sur cette série ? C\'est définitif.', 'Tout effacer', 'Annuler'))) return;
+      try {
+        Object.keys(localStorage).filter((k) => k.startsWith(PREFIXE)).forEach((k) => localStorage.removeItem(k));
+      } catch (e) { /* rien */ }
+      etat = {};
+      aller('liste');
+    });
+    vue.appendChild(page);
+  }
+
+  function appliquerPrefs() {
+    const p = S.lire('prefs', {});
+    document.documentElement.style.setProperty('--taille-code', (p.taille || 16) + 'px');
+  }
+
+  /* ------------------------------------------------------------ premier lancement */
+  async function bienvenue() {
+    if (S.lire('intro', false)) return;
+    await dialogue('Bienvenue ! Ici tu écris du vrai Java, compilé et testé dans ton téléphone. **La première ouverture télécharge Java** : compte jusqu\'à une minute, en Wi-Fi de préférence. Ensuite : lis la consigne, complète le code, appuie sur **Vérifier**. Le bouton **Aide** donne un indice, puis plus si besoin.', 'C\'est parti');
+    S.ecrire('intro', true);
+  }
+
+  /* ------------------------------------------------------------ démarrage */
+  async function demarrer() {
+    appliquerPrefs();
+    BarreSymboles.init();
+    Java.demarrer().catch(() => { /* affiché par la pastille */ });
+    try {
+      const r = await fetch('data/serie4.json', { cache: 'no-cache' });
+      serie = await r.json();
+    } catch (e) {
+      vue.innerHTML = '<section class="page"><p class="ko">Impossible de charger les exercices. Vérifie ta connexion puis recharge la page.</p></section>';
+      return;
+    }
+    items = serie.items;
+    window.__jm = { serie, items, S, Java };
+    rendre();
+    bienvenue();
+  }
+
+  demarrer();
+})();
