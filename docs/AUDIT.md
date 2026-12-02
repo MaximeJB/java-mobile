@@ -69,3 +69,55 @@ Jugées contre ta demande : s'entraîner sur mobile, écrire du code, compiler, 
 - **Exceptions** : le type et l'explication sont donnés, mais pas le numéro de ligne (non fourni par la JVM du navigateur).
 - Les messages de javac sont en anglais à l'origine : l'app les explique en français pour les cas courants et garde le message exact à côté.
 - CheerpJ est gratuit pour un usage personnel ; l'app dépend de son serveur pour charger la JVM.
+
+---
+
+# Lot 3 (2 décembre) : tous les cours et le menu
+
+Demande : importer tous les exercices générés sans déranger le travail en cours (série 4), avec un menu pour choisir le cours, sans friction ; puis revue par la MOA.
+
+## Ce qui a été fait
+- **7 cours** : séries 1 à 6 (240 exercices, 76 notions) et « Le cinéma » (23 étapes, tests JUnit 5). Menu `#cours` (en-tête « Java · Série 4 ▾ » et carte « Changer de cours › »).
+- **Série 4 intacte** : mêmes ids, squelettes et noms de fichiers ; mêmes clés de stockage (`jm1:code:exNN`, `jm1:etat`, `jm1:dernier`, `jm1:aide:exNN`) et mêmes liens (`#ex05`) ; la série 4 reste le cours ouvert par défaut. Seule différence dans ses données : `Tests extends jm.Verif` (la bibliothèque a maintenant un package).
+- Moteur : packages et sous-packages (séries 5 et 6), deux classes du même nom dans deux packages (`jm.Javac`), `assertArrayEquals`, `source()`/`fichier()`, mini JUnit 5 pour le cinéma, 3 essais pour charger la bibliothèque.
+
+## Note du lot E (critères ajoutés au contrôle qualité)
+| ID | Critère | Poids | Verdict | Preuve |
+|---|---|---|---|---|
+| E1 | Tous les cours importés | 3 | OK | 6 × 40 exercices, 76 notions, 23 étapes |
+| E2 | Série 4 intacte | 3 | OK | Comparaison des données avant/après (0 différence hors `jm.Verif`) ; tests K4, K9, K10 |
+| E3 | Menu en un appui, avec progression | 3 | OK | Test K1 (7 cours, 375 px), K2 |
+| E4 | Progressions séparées, effacement par cours | 2 | OK | Tests K4, K9 |
+| E5 | Solutions qui passent, squelettes qui échouent, partout | 3 | OK | JDK local : 240/240 (dont 6 marqués Java 14/15), notions 76/76, cinéma 23/23 ; navigateur en ligne : Chrome, tous les exercices à code de chaque cours (solution passe, squelette et erreur fréquente échouent) : série 1 38/38, série 2 35/35, série 3 37/37, série 4 38/38, série 5 39/39, série 6 39/39, cinéma 23/23 ; WebKit : cinéma 23/23, série 5 10/10 (dont les deux classes du même nom) |
+| E6 | Projet guidé faisable sur téléphone | 2 | OK | Tests K5, K6, K7, K11, K12 (touche `//`), consignes sans PC |
+| E7 | Java 14/15 signalé sans bloquer | 1 | OK | Test K8 ; exercices hors du total (série 2 : 37, série 3 : 39) |
+| | **Total** | **17** | **17 / 17** | |
+
+Contrôles navigateur du lot (menu, cours, cinéma) : Chrome 14/14 et WebKit 14/14 ; régression de la série 4 : Chrome 57/57 et WebKit 57/57.
+
+## Revue MOA : décisions
+La MOA a donné **6/10 en « sans friction »** sur la première version. Décisions, jugées contre la demande :
+
+| # | Proposition | Décision | Pourquoi / preuve |
+|---|---|---|---|
+| 1 | Cinéma : « rien écrit » alors que le code est écrit sous le TODO | **Faite** | Bloquant. « Intact » compare maintenant le TODO et les lignes autour ; le corrigé ne s'ajoute plus à côté du code. Test K11 |
+| 2 | Série 1 ex 2 et 5 : code faux exprès bloqué par « rien écrit » | **Faite** | Bloquant. Ces exercices sont compilés dès le premier « Vérifier ». Test K13 |
+| 3 | Consignes impossibles sur iPhone (`Ctrl+:`, « Fractionner à droite », décommenter 35 lignes) | **Faite** | Touche `//` dans la barre de symboles (commenter/décommenter), consignes réécrites. Test K12 |
+| 4 | Renvois à une « Doc » absente | **Faite** | Les renvois sont retirés, l'explication qu'ils contenaient est gardée ; « (voir le README) » → « (voir la consigne de l'étape 23) » |
+| 5 | Le modèle est dans un autre onglet | **Faite** | La méthode jumelle de `ListeDAttente` est affichée dans l'étape (11 étapes). Test K12 |
+| 6 | Trouver l'endroit où écrire | **Faite en partie** | Bouton « Aller au TODO › », onglet de l'étape visible. Pas de défilement automatique à l'ouverture (il cacherait le sujet) |
+| 7 | Notions des séries 1–3 et 5–6 sans « En bref » ni exemples en plus | **Faite en partie** | L'explication est ouverte quand il n'y a pas d'« En bref ». Écrire un « En bref » et 2 exemples pour 63 notions est un gros travail : proposé à Nas, pas fait |
+| 8 | Java 14/15 : exemples non exécutables, progression bloquée | **Faite** | Exemples en lecture seule, version Java 11 de l'exemple N1 (série 3), exercices hors du total. Passer à Java 17 : non (le cours est Java 11, tout serait à revérifier) |
+| 9 | Consignes encore écrites pour le terminal | **Faite** | Série 1 ex 8, série 5 N1 |
+| 10 | Textes faux sur les fichiers en lecture seule | **Faite** | « Classe fournie… Ton travail est dans les onglets sans 🔒 » ; « rien écrit » vise le bon fichier |
+| 11 | Menu : le projet guidé caché, « en cours » ambigu | **Faite en partie** | Description du projet, « ouvert ». L'ordre reste séries puis projet (la série 4 ouverte reste visible sans défiler) |
+| 12 | Mémo & aide du cinéma | **Faite** | Texte propre au projet |
+| 13 | Durées affichées | **Faite** | Retirées de la liste, des titres et des intros |
+| 14 | Mise à jour après publication (cache) | **Faite** | `?v=` sur les fichiers de l'app et de la bibliothèque |
+| 15 | Cours qui ne se charge pas : mauvais exercice affiché | **Faite** | Message d'erreur et lien vers le menu ; changement de cours rapide sans mélange (bug trouvé par les tests, corrigé) |
+| 16 | Documentation et preuves | **Faite** | README, ce document, rapports à jour |
+
+## Limites du lot
+- Switch à flèches (Java 14) et blocs de texte (Java 15) : Java 11 ne les compile pas (série 2 : ex 32 à 34 et notion H2 ; série 3 : ex 3 et l'exemple de la notion N1). Ils le disent en haut de page.
+- Les notions des séries 1–3, 5 et 6 ont un seul exemple chacune (pas d'« En bref ») : seule la série 4 a été enrichie.
+- Toujours pas de test sur un vrai iPhone.

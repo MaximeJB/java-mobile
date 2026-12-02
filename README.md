@@ -15,7 +15,7 @@ Une app web pour s'entraîner à Java **sur téléphone** : on écrit du vrai co
 - Chargement de Java visible : barre de progression et pourcentage en haut ; si rien ne bouge pendant 30 s, l'app le signale et propose « Relancer Java ».
 
 ### Limite connue
-Java 11 ne connaît ni le switch à flèches (Java 14) ni les blocs de texte `"""` (Java 15). Les 3 exercices et la notion qui s'en servent (série 2 : ex 32 à 34, notion H2 ; série 3 : ex 3, et l'exemple de la notion N1) le disent en haut de page : à essayer dans VS Code.
+Java 11 ne connaît ni le switch à flèches (Java 14) ni les blocs de texte `"""` (Java 15). Les 4 exercices et les 2 notions qui s'en servent (série 2 : ex 32 à 34 et notion H2 ; série 3 : ex 3 et notion N1) le disent en haut de page ; ils ne comptent pas dans la progression. La notion N1 de la série 3 a aussi une version Java 11 de son exemple, exécutable.
 
 ## Comment ça marche
 - [CheerpJ](https://cheerpj.com) fait tourner une JVM Java 11 en WebAssembly dans le navigateur ; on utilise le `javac` qu'elle contient. CheerpJ est gratuit pour un usage personnel.

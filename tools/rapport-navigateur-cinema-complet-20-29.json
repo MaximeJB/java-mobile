@@ -1,0 +1,47 @@
+{
+ "url": "https://maximejb.github.io/java-mobile/",
+ "moteur": "chromium",
+ "controles": [
+  {
+   "id": "A7-navigateur-cinema",
+   "ok": true,
+   "detail": "3/3 étapes du cinéma vérifiées dans le navigateur"
+  },
+  {
+   "id": "C-erreurs-js",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "mesures": {
+  "preparation_java_s": 13.9,
+  "verifier_median_ms": 7422,
+  "verifier_max_ms": 7756
+ },
+ "complet": [
+  {
+   "id": "e21",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 7259,
+   "detail": ""
+  },
+  {
+   "id": "e22",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 7422,
+   "detail": ""
+  },
+  {
+   "id": "e23",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 7756,
+   "detail": ""
+  }
+ ]
+}

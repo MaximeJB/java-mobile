@@ -45,7 +45,7 @@
   {
    "id": "K7-cinema-remplir-et-lancer",
    "ok": true,
-   "detail": "Sortie\n7.6 s\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour I"
+   "detail": "Sortie\n8.6 s\nLe Roi lion - 88 min - animation\nIntouchables - 112 min - comédie\nDurée totale : 0 min\nIntouchables disponible : false\nVente de 3 places pour Intouchables : false\nVente de 3 places pour I"
   },
   {
    "id": "K13-code-a-corriger",
@@ -54,13 +54,13 @@
   },
   {
    "id": "K8-java14-signale",
-   "ok": false,
-   "detail": ""
+   "ok": true,
+   "detail": "Java 14 et plus. Le switch à flèches (case 1 -> …) : c'est arrivé avec Java 14. Le Java de cette app"
   },
   {
    "id": "K9-effacer-un-seul-cours",
-   "ok": false,
-   "detail": "[9, '{\"AppRappels.java\":\"// travail de la série 4\"}', '{\"ex03\":\"reussi\"}']"
+   "ok": true,
+   "detail": "[0, '{\"AppRappels.java\":\"// travail de la série 4\"}', '{\"ex03\":\"reussi\"}']"
   },
   {
    "id": "K10-ancien-lien-serie4",

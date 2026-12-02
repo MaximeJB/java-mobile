@@ -1,0 +1,119 @@
+{
+ "url": "https://maximejb.github.io/java-mobile/",
+ "moteur": "webkit",
+ "controles": [
+  {
+   "id": "A7-navigateur-cinema",
+   "ok": true,
+   "detail": "12/12 étapes du cinéma vérifiées dans le navigateur"
+  },
+  {
+   "id": "C-erreurs-js",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "mesures": {
+  "preparation_java_s": 13.1,
+  "verifier_median_ms": 10438,
+  "verifier_max_ms": 13087
+ },
+ "complet": [
+  {
+   "id": "e01",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 8612,
+   "detail": ""
+  },
+  {
+   "id": "e02",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 9459,
+   "detail": ""
+  },
+  {
+   "id": "e03",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 8072,
+   "detail": ""
+  },
+  {
+   "id": "e04",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 8610,
+   "detail": ""
+  },
+  {
+   "id": "e05",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 13087,
+   "detail": ""
+  },
+  {
+   "id": "e06",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 8560,
+   "detail": ""
+  },
+  {
+   "id": "e07",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 9661,
+   "detail": ""
+  },
+  {
+   "id": "e08",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 10438,
+   "detail": ""
+  },
+  {
+   "id": "e09",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 11699,
+   "detail": ""
+  },
+  {
+   "id": "e10",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 10604,
+   "detail": ""
+  },
+  {
+   "id": "e11",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 10716,
+   "detail": ""
+  },
+  {
+   "id": "e12",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": null,
+   "ms_solution": 11814,
+   "detail": ""
+  }
+ ]
+}

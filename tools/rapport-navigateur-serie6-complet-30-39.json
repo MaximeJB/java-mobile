@@ -1,0 +1,95 @@
+{
+ "url": "https://maximejb.github.io/java-mobile/",
+ "moteur": "chromium",
+ "controles": [
+  {
+   "id": "A7-navigateur",
+   "ok": true,
+   "detail": "9/9 exercices à code vérifiés dans le navigateur (solution passe, squelette et erreur échouent)"
+  },
+  {
+   "id": "C-erreurs-js",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "mesures": {
+  "preparation_java_s": 14.4,
+  "verifier_median_ms": 6233,
+  "verifier_max_ms": 7620
+ },
+ "complet": [
+  {
+   "id": "ex32",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5516,
+   "detail": ""
+  },
+  {
+   "id": "ex33",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6320,
+   "detail": ""
+  },
+  {
+   "id": "ex34",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6192,
+   "detail": ""
+  },
+  {
+   "id": "ex35",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6493,
+   "detail": ""
+  },
+  {
+   "id": "ex36",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5959,
+   "detail": ""
+  },
+  {
+   "id": "ex37",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6518,
+   "detail": ""
+  },
+  {
+   "id": "ex38",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 7620,
+   "detail": ""
+  },
+  {
+   "id": "ex39",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 6233,
+   "detail": ""
+  },
+  {
+   "id": "ex40",
+   "sol_ok": true,
+   "sk_echoue": true,
+   "er_echoue": true,
+   "ms_solution": 5429,
+   "detail": ""
+  }
+ ]
+}
