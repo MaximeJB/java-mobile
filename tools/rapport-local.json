@@ -195,7 +195,7 @@
    "solution_passe": true,
    "squelette_echoue": true,
    "erreur_echoue": true,
-   "erreur_message": "Le test « trois lignes » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"LigneCommande.montant()\" because \"<local1>[<local4>]\" is null » — dans AppNiveauCours.etape18()",
+   "erreur_message": "Le test « trois lignes » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"LigneCommande.montant()\" because \"<local1>[<local4>]\" is null » — dans AppNiveauCours.etape18() (ligne 8)",
    "ok": true
   },
   {
@@ -347,7 +347,7 @@
    "solution_passe": true,
    "squelette_echoue": true,
    "erreur_echoue": true,
-   "erreur_message": "Le test « ni null, ni une chaîne » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"Object.getClass()\" because \"<parameter1>\" is null » — dans Plaque.equals()",
+   "erreur_message": "Le test « ni null, ni une chaîne » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"Object.getClass()\" because \"<parameter1>\" is null » — dans Plaque.equals() (ligne 13)",
    "ok": true
   },
   {
@@ -380,7 +380,7 @@
    "solution_passe": true,
    "squelette_echoue": true,
    "erreur_echoue": true,
-   "erreur_message": "Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans le constructeur de Montant",
+   "erreur_message": "Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans le constructeur de Montant (ligne 9)",
    "ok": true
   },
   {
@@ -443,6 +443,20 @@
   {
    "id": "notion-N1",
    "titre": "Créer une classe et ses attributs",
+   "exemples_plus": [
+    {
+     "titre": "Un attribut par information, chacun son type",
+     "ok": true,
+     "sortie": "null\n0.0\nfalse\n",
+     "detail": ""
+    },
+    {
+     "titre": "Chaque objet a ses propres attributs",
+     "ok": true,
+     "sortie": "12 et 305\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "null\n0\nfalse\n",
    "piege_type": "compilation",
@@ -452,6 +466,26 @@
   {
    "id": "notion-N2",
    "titre": "Instancier un objet avec new",
+   "exemples_plus": [
+    {
+     "titre": "Deux fichiers, comme en TP : Livre.java définit, App.java utilise",
+     "ok": true,
+     "sortie": "Dune\nFondation\n",
+     "detail": ""
+    },
+    {
+     "titre": "new crée l'objet, la variable le désigne",
+     "ok": true,
+     "sortie": "SIP-12\n",
+     "detail": ""
+    },
+    {
+     "titre": "Le même mot, trois rôles : Type variable = new Type()",
+     "ok": true,
+     "sortie": "Dune / Fondation\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "3\n0\ntrue\nfalse\n",
    "piege_type": "execution",
@@ -461,6 +495,20 @@
   {
    "id": "notion-N3",
    "titre": "Le constructeur avec paramètres et this",
+   "exemples_plus": [
+    {
+     "titre": "Le constructeur remplit l'objet dès sa création",
+     "ok": true,
+     "sortie": "Durand travaille au SIE Toulouse\n",
+     "detail": ""
+    },
+    {
+     "titre": "Sans conflit de nom, this est facultatif",
+     "ok": true,
+     "sortie": "20.0\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "Brest 2.5\n",
    "piege_type": "silencieux",
@@ -470,6 +518,20 @@
   {
    "id": "notion-N4",
    "titre": "La perte du constructeur par défaut",
+   "exemples_plus": [
+    {
+     "titre": "Dès qu'on écrit un constructeur, celui « vide » disparaît",
+     "ok": true,
+     "sortie": "FR76\n",
+     "detail": ""
+    },
+    {
+     "titre": "On peut garder les deux constructeurs",
+     "ok": true,
+     "sortie": "0 10\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "120 0\n",
    "piege_type": "compilation",
@@ -479,6 +541,20 @@
   {
    "id": "notion-N5",
    "titre": "L'encapsulation avec private",
+   "exemples_plus": [
+    {
+     "titre": "private : seul le code de la classe y touche",
+     "ok": true,
+     "sortie": "700\n",
+     "detail": ""
+    },
+    {
+     "titre": "La classe protège ses règles",
+     "ok": true,
+     "sortie": "30\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "50\n",
    "piege_type": "compilation",
@@ -488,6 +564,20 @@
   {
    "id": "notion-N6",
    "titre": "Les getters et setters",
+   "exemples_plus": [
+    {
+     "titre": "Un getter lit, un setter modifie",
+     "ok": true,
+     "sortie": "Martin\nMARTIN\n",
+     "detail": ""
+    },
+    {
+     "titre": "is pour un booléen, et un setter qui vérifie",
+     "ok": true,
+     "sortie": "true\n0\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "Inès\ntrue\n",
    "piege_type": "compilation",
@@ -497,6 +587,26 @@
   {
    "id": "notion-N7",
    "titre": "Les méthodes d'une classe",
+   "exemples_plus": [
+    {
+     "titre": "Où mettre la méthode ? Dans la classe de l'objet ; App ne fait que l'appeler",
+     "ok": true,
+     "sortie": "75.0\n",
+     "detail": ""
+    },
+    {
+     "titre": "Une méthode qui calcule et renvoie",
+     "ok": true,
+     "sortie": "300.0\n",
+     "detail": ""
+    },
+    {
+     "titre": "Une méthode void qui modifie l'objet",
+     "ok": true,
+     "sortie": "7\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "80\nfalse\n",
    "piege_type": "compilation",
@@ -506,6 +616,20 @@
   {
    "id": "notion-N8",
    "titre": "La méthode toString",
+   "exemples_plus": [
+    {
+     "titre": "toString décide du texte de l'objet",
+     "ok": true,
+     "sortie": "12 rue Alsace-Lorraine\nEnvoi : 12 rue Alsace-Lorraine\n",
+     "detail": ""
+    },
+    {
+     "titre": "Sans toString : un texte technique",
+     "ok": true,
+     "sortie": "true\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "Albi (49000 habitants)\nDestination : Albi (49000 habitants)\n",
    "piege_type": "compilation",
@@ -515,6 +639,20 @@
   {
    "id": "notion-N9",
    "titre": "La méthode main",
+   "exemples_plus": [
+    {
+     "titre": "main peut créer des objets d'autres classes",
+     "ok": true,
+     "sortie": "Tickets appelés : 2\n",
+     "detail": ""
+    },
+    {
+     "titre": "Depuis main (static), on passe par un objet",
+     "ok": true,
+     "sortie": "5\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "Ouverture du guichet\nAppel du ticket 1\nAppel du ticket 2\nAppel du ticket 3\n",
    "piege_type": "execution",
@@ -524,6 +662,20 @@
   {
    "id": "notion-N10",
    "titre": "La Javadoc",
+   "exemples_plus": [
+    {
+     "titre": "Une Javadoc complète",
+     "ok": true,
+     "sortie": "120.0\n",
+     "detail": ""
+    },
+    {
+     "titre": "Javadoc d'une classe et d'un attribut",
+     "ok": true,
+     "sortie": "AB-123-CD\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "10.0\n",
    "piege_type": "compilation",
@@ -533,6 +685,20 @@
   {
    "id": "notion-H1",
    "titre": "Les membres static",
+   "exemples_plus": [
+    {
+     "titre": "Un compteur static partagé par tous les objets",
+     "ok": true,
+     "sortie": "3\n",
+     "detail": ""
+    },
+    {
+     "titre": "Une méthode static : un outil sans objet",
+     "ok": true,
+     "sortie": "1250\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "2 1\n3\n",
    "piege_type": "compilation",
@@ -542,6 +708,20 @@
   {
    "id": "notion-H2",
    "titre": "Redéfinir equals",
+   "exemples_plus": [
+    {
+     "titre": "== compare les références, equals le contenu",
+     "ok": true,
+     "sortie": "false\ntrue\n",
+     "detail": ""
+    },
+    {
+     "titre": "equals et null ne plantent pas",
+     "ok": true,
+     "sortie": "false\nfalse\ntrue\n",
+     "detail": ""
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "false\ntrue\nfalse\n",
    "piege_type": "silencieux",
@@ -551,6 +731,20 @@
   {
    "id": "notion-H3",
    "titre": "Les objets immuables",
+   "exemples_plus": [
+    {
+     "titre": "final : l'objet ne change plus après sa création",
+     "ok": true,
+     "sortie": "1500 2000\n",
+     "detail": ""
+    },
+    {
+     "titre": "Le constructeur refuse un objet invalide (le programme s'arrête)",
+     "ok": true,
+     "sortie": "20.0\n",
+     "detail": "Exception in thread \"main\" java.lang.IllegalArgumentException: taux invalide : 150.0\n\tat Taux.<init>(ValideDemo.java:14)\n\tat ValideDemo.main(ValideDemo.java:4)\n"
+    }
+   ],
    "exemple_tourne": true,
    "exemple_sortie": "1.4 puis 1.5\n",
    "piege_type": "compilation",

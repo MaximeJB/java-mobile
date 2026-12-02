@@ -131,7 +131,29 @@
    "exemple_classe": "ClasseDemo",
    "retenir": "- Valeurs par défaut des attributs (cours, page 41) : `0`, `0.0`, `false`, `'\\0'` pour un `char`, et `null` pour une référence d'objet. Une variable locale, elle, n'en a pas.\n- `var` est interdit pour un attribut.\n- L'exemple met deux classes dans un même fichier pour pouvoir le lancer tel quel ; dans un projet, chaque classe publique a son propre fichier.",
    "piege": "déclarer un attribut avec `var` : `private var piece = \"salon\";` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegeVarAttribut {\n    private var piece = \"salon\";\n\n    public static void main(String[] args) {\n        System.out.println(\"fin\");\n    }\n}"
+   "piege_code": "public class PiegeVarAttribut {\n    private var piece = \"salon\";\n\n    public static void main(String[] args) {\n        System.out.println(\"fin\");\n    }\n}",
+   "en_bref": "Une classe est le plan d'un objet ; ses attributs sont les informations que chaque objet garde (déclarées dans la classe, hors des méthodes, en général `private`).",
+   "exemples_plus": [
+    {
+     "titre": "Un attribut par information, chacun son type",
+     "fichiers": [
+      {
+       "nom": "AttributsDemo.java",
+       "code": "public class AttributsDemo {\n    public static void main(String[] args) {\n        Avis avis = new Avis();\n        System.out.println(avis.numeroFiscal);   // null : une String sans valeur\n        System.out.println(avis.montant);        // 0.0 : un double sans valeur\n        System.out.println(avis.paye);           // false\n    }\n}\n\nclass Avis {\n    String numeroFiscal;\n    double montant;\n    boolean paye;\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Chaque objet a ses propres attributs",
+     "fichiers": [
+      {
+       "nom": "DeuxObjetsDemo.java",
+       "code": "public class DeuxObjetsDemo {\n    public static void main(String[] args) {\n        Bureau b1 = new Bureau();\n        Bureau b2 = new Bureau();\n        b1.numero = 12;\n        b2.numero = 305;\n        System.out.println(b1.numero + \" et \" + b2.numero);\n    }\n}\n\nclass Bureau {\n    int numero;\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -209,7 +231,42 @@
    "exemple_classe": "NewDemo",
    "retenir": "- `memePot` et `rouge` désignent le même objet : changer l'un se voit par l'autre.\n- `==` entre deux objets compare les références (le cours le dit aussi pour les `String`) : `rouge == bleu` est faux, même si les deux pots étaient identiques.",
    "piege": "utiliser une variable objet qui vaut `null` (aucun objet créé) : `Pot pot = null; pot.billes = 2;` compile, mais s'arrête sur ce que montre le bouton « Essayer le piège ».",
-   "piege_code": "public class PiegeNew {\n    public static void main(String[] args) {\n        Pot pot = null;\n        pot.billes = 2;\n    }\n}\n\nclass Pot {\n    int billes;\n}"
+   "piege_code": "public class PiegeNew {\n    public static void main(String[] args) {\n        Pot pot = null;\n        pot.billes = 2;\n    }\n}\n\nclass Pot {\n    int billes;\n}",
+   "en_bref": "`new` fabrique un objet à partir de la classe ; la variable ne contient pas l'objet, elle le désigne.",
+   "exemples_plus": [
+    {
+     "titre": "Deux fichiers, comme en TP : Livre.java définit, App.java utilise",
+     "fichiers": [
+      {
+       "nom": "App.java",
+       "code": "public class App {\n    public static void main(String[] args) {\n        // Livre        : le TYPE (la classe, écrite dans Livre.java)\n        // livre        : le NOM de la variable (en minuscule, au choix)\n        // new Livre(…) : l'OBJET créé, avec le constructeur de Livre.java\n        Livre livre = new Livre(\"Dune\");\n        Livre autre = new Livre(\"Fondation\");\n        System.out.println(livre.getTitre());\n        System.out.println(autre.getTitre());\n    }\n}\n"
+      },
+      {
+       "nom": "Livre.java",
+       "code": "public class Livre {\n    private String titre;\n\n    public Livre(String titre) {\n        this.titre = titre;\n    }\n\n    public String getTitre() {\n        return titre;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "new crée l'objet, la variable le désigne",
+     "fichiers": [
+      {
+       "nom": "NewDemo2.java",
+       "code": "public class NewDemo2 {\n    public static void main(String[] args) {\n        Dossier d;              // une variable, pas encore d'objet\n        d = new Dossier();      // l'objet existe maintenant\n        d.reference = \"SIP-12\";\n        System.out.println(d.reference);\n    }\n}\n\nclass Dossier {\n    String reference;\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Le même mot, trois rôles : Type variable = new Type()",
+     "fichiers": [
+      {
+       "nom": "MemeMotDemo.java",
+       "code": "public class MemeMotDemo {\n    public static void main(String[] args) {\n        // Livre : le type ; livre : la variable ; new Livre() : l'objet créé\n        Livre livre = new Livre();\n        livre.titre = \"Dune\";\n        Livre autre = new Livre();   // un autre nom de variable, un autre objet\n        autre.titre = \"Fondation\";\n        System.out.println(livre.titre + \" / \" + autre.titre);\n    }\n}\n\nclass Livre {\n    String titre;\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": "**Lire `Livre livre = new Livre(\"Dune\");` de droite à gauche :** `new Livre(\"Dune\")` fabrique un objet avec le constructeur de `Livre.java` ; `=` le range dans une variable ; cette variable s'appelle `livre` et son type est `Livre`. Le même mot revient trois fois parce que le type, le constructeur et (par habitude) la variable portent le nom de la classe."
   },
   {
    "kind": "exercice",
@@ -244,7 +301,29 @@
    "exemple_classe": "ConstructeurDemo",
    "retenir": "- Dans ce cours, un constructeur commence par `public`, puis le nom de la classe (l'exemple l'omet seulement parce que ses deux classes sont dans un même fichier).\n- VS Code peut le générer : clic droit, « Action de la source », puis « Generate Constructors » (cours, page 43).",
    "piege": "oublier `this` : avec `destination = destination;`, le paramètre est recopié dans lui-même et l'attribut garde sa valeur par défaut. Le programme affiche alors ce que montre le bouton « Essayer le piège », et VS Code signale « The assignment to variable destination has no effect ».",
-   "piege_code": "public class PiegeThis {\n    public static void main(String[] args) {\n        Colis colis = new Colis(\"Brest\", 2.5);\n        System.out.println(colis.destination + \" \" + colis.poids);\n    }\n}\n\nclass Colis {\n    String destination;\n    double poids;\n\n    Colis(String destination, double poids) {\n        destination = destination;\n        poids = poids;\n    }\n}"
+   "piege_code": "public class PiegeThis {\n    public static void main(String[] args) {\n        Colis colis = new Colis(\"Brest\", 2.5);\n        System.out.println(colis.destination + \" \" + colis.poids);\n    }\n}\n\nclass Colis {\n    String destination;\n    double poids;\n\n    Colis(String destination, double poids) {\n        destination = destination;\n        poids = poids;\n    }\n}",
+   "en_bref": "Le constructeur porte le nom de la classe, n'a pas de type de retour, et remplit l'objet au moment du `new`. `this.nom` désigne l'attribut, `nom` seul le paramètre.",
+   "exemples_plus": [
+    {
+     "titre": "Le constructeur remplit l'objet dès sa création",
+     "fichiers": [
+      {
+       "nom": "ConstructeurDemo2.java",
+       "code": "public class ConstructeurDemo2 {\n    public static void main(String[] args) {\n        Agent a = new Agent(\"Durand\", \"SIE Toulouse\");\n        System.out.println(a.nom + \" travaille au \" + a.service);\n    }\n}\n\nclass Agent {\n    String nom;\n    String service;\n\n    Agent(String nom, String service) {\n        this.nom = nom;          // this.nom : l'attribut ; nom : le paramètre\n        this.service = service;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Sans conflit de nom, this est facultatif",
+     "fichiers": [
+      {
+       "nom": "SansThisDemo.java",
+       "code": "public class SansThisDemo {\n    public static void main(String[] args) {\n        Taxe t = new Taxe(20.0);\n        System.out.println(t.taux);\n    }\n}\n\nclass Taxe {\n    double taux;\n\n    Taxe(double valeur) {\n        taux = valeur;   // aucun paramètre ne s'appelle taux : pas d'ambiguïté\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -321,7 +400,29 @@
    "exemple_classe": "DefautDemo",
    "retenir": "- Le constructeur vide ne fait rien : les attributs gardent leurs valeurs par défaut (0 ici).\n- Le message du cours (« The constructor Voiture() is undefined ») est celui de VS Code ; dans cette app, javac écrit « constructor … cannot be applied to given types », expliqué en français sous le message.",
    "piege": "supprimer le constructeur vide de `Salle` en gardant `new Salle()` : le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegeDefaut {\n    public static void main(String[] args) {\n        Salle inconnue = new Salle();\n        System.out.println(inconnue.places);\n    }\n}\n\nclass Salle {\n    int places;\n\n    Salle(int places) {\n        this.places = places;\n    }\n}"
+   "piege_code": "public class PiegeDefaut {\n    public static void main(String[] args) {\n        Salle inconnue = new Salle();\n        System.out.println(inconnue.places);\n    }\n}\n\nclass Salle {\n    int places;\n\n    Salle(int places) {\n        this.places = places;\n    }\n}",
+   "en_bref": "Tant qu'on n'écrit aucun constructeur, Java en fournit un vide ; dès qu'on en écrit un, celui-là disparaît.",
+   "exemples_plus": [
+    {
+     "titre": "Dès qu'on écrit un constructeur, celui « vide » disparaît",
+     "fichiers": [
+      {
+       "nom": "PerteDemo.java",
+       "code": "public class PerteDemo {\n    public static void main(String[] args) {\n        Compte c = new Compte(\"FR76\");\n        // new Compte() ne compilerait plus : il faut le réécrire si on en a besoin\n        System.out.println(c.iban);\n    }\n}\n\nclass Compte {\n    String iban;\n\n    Compte(String iban) {\n        this.iban = iban;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "On peut garder les deux constructeurs",
+     "fichiers": [
+      {
+       "nom": "DeuxConstructeursDemo.java",
+       "code": "public class DeuxConstructeursDemo {\n    public static void main(String[] args) {\n        Compteur a = new Compteur();\n        Compteur b = new Compteur(10);\n        System.out.println(a.valeur + \" \" + b.valeur);\n    }\n}\n\nclass Compteur {\n    int valeur;\n\n    Compteur() {\n    }\n\n    Compteur(int depart) {\n        valeur = depart;\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -398,7 +499,29 @@
    "exemple_classe": "EncapsulationDemo",
    "retenir": "- Le coffre refuse le dépôt de -1000 : comme `contenu` est privé, personne ne peut le modifier sans passer par `deposer`, qui contrôle la valeur.\n- Le cours le conseille fortement : tous les attributs `private`, et des méthodes d'accès (Notion N6).",
    "piege": "lire un attribut privé depuis une autre classe : `coffre.contenu` dans `main` ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegePrive {\n    public static void main(String[] args) {\n        Coffre coffre = new Coffre();\n        System.out.println(coffre.contenu);\n    }\n}\n\nclass Coffre {\n    private int contenu;\n}"
+   "piege_code": "public class PiegePrive {\n    public static void main(String[] args) {\n        Coffre coffre = new Coffre();\n        System.out.println(coffre.contenu);\n    }\n}\n\nclass Coffre {\n    private int contenu;\n}",
+   "en_bref": "`private` cache un attribut : seul le code de sa propre classe peut le lire ou le modifier.",
+   "exemples_plus": [
+    {
+     "titre": "private : seul le code de la classe y touche",
+     "fichiers": [
+      {
+       "nom": "PriveDemo.java",
+       "code": "public class PriveDemo {\n    public static void main(String[] args) {\n        Coffre c = new Coffre(1000);\n        c.retirer(300);\n        System.out.println(c.consulter());\n        // c.solde = -5; ne compilerait pas : solde est private\n    }\n}\n\nclass Coffre {\n    private int solde;\n\n    Coffre(int solde) {\n        this.solde = solde;\n    }\n\n    void retirer(int montant) {\n        if (montant <= solde) {\n            solde = solde - montant;\n        }\n    }\n\n    int consulter() {\n        return solde;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "La classe protège ses règles",
+     "fichiers": [
+      {
+       "nom": "RegleDemo.java",
+       "code": "public class RegleDemo {\n    public static void main(String[] args) {\n        Age age = new Age();\n        age.changer(-4);           // refusé par la classe\n        age.changer(30);\n        System.out.println(age.lire());\n    }\n}\n\nclass Age {\n    private int valeur;\n\n    void changer(int nouvelle) {\n        if (nouvelle >= 0) {\n            valeur = nouvelle;\n        }\n    }\n\n    int lire() {\n        return valeur;\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -475,7 +598,29 @@
    "exemple_classe": "AccesseurDemo",
    "retenir": "- Après `get`, `set` ou `is`, le nom de l'attribut commence par une majuscule : `prenom` donne `getPrenom`.\n- Un attribut peut n'avoir qu'un getter (lecture seule) : c'est la classe qui choisit.",
    "piege": "appeler `getPremium()` pour un booléen : la méthode s'appelle `isPremium()`, et le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegeIs {\n    public static void main(String[] args) {\n        Abonne abonne = new Abonne();\n        System.out.println(abonne.getPremium());\n    }\n}\n\nclass Abonne {\n    private boolean premium;\n\n    public boolean isPremium() {\n        return premium;\n    }\n}"
+   "piege_code": "public class PiegeIs {\n    public static void main(String[] args) {\n        Abonne abonne = new Abonne();\n        System.out.println(abonne.getPremium());\n    }\n}\n\nclass Abonne {\n    private boolean premium;\n\n    public boolean isPremium() {\n        return premium;\n    }\n}",
+   "en_bref": "Un getter (`getNom()`, ou `isActif()` pour un booléen) lit un attribut privé ; un setter (`setNom(...)`) le modifie, en vérifiant la valeur si besoin.",
+   "exemples_plus": [
+    {
+     "titre": "Un getter lit, un setter modifie",
+     "fichiers": [
+      {
+       "nom": "GetSetDemo.java",
+       "code": "public class GetSetDemo {\n    public static void main(String[] args) {\n        Contribuable c = new Contribuable(\"Martin\");\n        System.out.println(c.getNom());\n        c.setNom(\"MARTIN\");\n        System.out.println(c.getNom());\n    }\n}\n\nclass Contribuable {\n    private String nom;\n\n    Contribuable(String nom) {\n        this.nom = nom;\n    }\n\n    public String getNom() {\n        return nom;\n    }\n\n    public void setNom(String nom) {\n        this.nom = nom;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "is pour un booléen, et un setter qui vérifie",
+     "fichiers": [
+      {
+       "nom": "IsDemo.java",
+       "code": "public class IsDemo {\n    public static void main(String[] args) {\n        Badge b = new Badge();\n        b.setActif(true);\n        System.out.println(b.isActif());\n        b.setEtage(-2);                 // refusé : l'étage reste 0\n        System.out.println(b.getEtage());\n    }\n}\n\nclass Badge {\n    private boolean actif;\n    private int etage;\n\n    public boolean isActif() { return actif; }\n    public void setActif(boolean actif) { this.actif = actif; }\n    public int getEtage() { return etage; }\n    public void setEtage(int etage) {\n        if (etage >= 0) {\n            this.etage = etage;\n        }\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": "**Quand écrire un getter ou un setter ?**\n- Un **getter** quand une autre classe a besoin de **lire** l'information (afficher le titre d'un livre, faire un calcul avec un solde).\n- Un **setter** seulement si l'information a le droit de **changer après la création** (un nom corrigé) ; s'il faut une règle (pas de solde négatif), le setter la vérifie.\n- Pas de setter pour ce qui ne doit jamais changer (un numéro de dossier) : on le donne au constructeur, c'est tout.\n- **Pourquoi ne pas mettre l'attribut `public` ?** Parce qu'alors n'importe quel code pourrait y mettre n'importe quoi ; avec `private` + setter, la classe garde le contrôle."
   },
   {
    "kind": "exercice",
@@ -557,7 +702,42 @@
    "exemple_classe": "MethodeDemo",
    "retenir": "- `remplir` modifie l'état de l'objet (type `void`) ; `niveau` et `estPleine` calculent un résultat sans rien modifier.\n- Chaque objet a ses propres attributs : deux jauges se remplissent indépendamment.",
    "piege": "oublier le `return` d'une méthode qui annonce un type : le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegeReturn {\n    public static void main(String[] args) {\n        System.out.println(new Jauge().niveau());\n    }\n}\n\nclass Jauge {\n    private int litres;\n\n    public int niveau() {\n        litres = litres + 0;\n    }\n}"
+   "piege_code": "public class PiegeReturn {\n    public static void main(String[] args) {\n        System.out.println(new Jauge().niveau());\n    }\n}\n\nclass Jauge {\n    private int litres;\n\n    public int niveau() {\n        litres = litres + 0;\n    }\n}",
+   "en_bref": "Une méthode est une action de l'objet : elle peut renvoyer un résultat (`int total()`) ou modifier l'objet sans rien renvoyer (`void remplir(...)`).",
+   "exemples_plus": [
+    {
+     "titre": "Où mettre la méthode ? Dans la classe de l'objet ; App ne fait que l'appeler",
+     "fichiers": [
+      {
+       "nom": "App.java",
+       "code": "public class App {\n    public static void main(String[] args) {\n        Compte compte = new Compte();\n        compte.deposer(50);         // on l'appelle sur un objet : objet.methode(...)\n        compte.deposer(25);\n        System.out.println(compte.getSolde());\n    }\n}\n"
+      },
+      {
+       "nom": "Compte.java",
+       "code": "public class Compte {\n    private double solde;\n\n    public void deposer(double montant) {   // la méthode vit dans la classe Compte\n        solde = solde + montant;\n    }\n\n    public double getSolde() {\n        return solde;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Une méthode qui calcule et renvoie",
+     "fichiers": [
+      {
+       "nom": "CalculDemo.java",
+       "code": "public class CalculDemo {\n    public static void main(String[] args) {\n        Facture f = new Facture(100.0, 3);\n        System.out.println(f.total());\n    }\n}\n\nclass Facture {\n    private double prixUnitaire;\n    private int quantite;\n\n    Facture(double prixUnitaire, int quantite) {\n        this.prixUnitaire = prixUnitaire;\n        this.quantite = quantite;\n    }\n\n    double total() {\n        return prixUnitaire * quantite;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Une méthode void qui modifie l'objet",
+     "fichiers": [
+      {
+       "nom": "VoidDemo.java",
+       "code": "public class VoidDemo {\n    public static void main(String[] args) {\n        Jauge j = new Jauge();\n        j.remplir(3);\n        j.remplir(4);\n        System.out.println(j.niveau());\n    }\n}\n\nclass Jauge {\n    private int litres;\n\n    void remplir(int ajout) {      // void : ne renvoie rien, change l'état\n        litres = litres + ajout;\n    }\n\n    int niveau() {\n        return litres;\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -639,7 +819,29 @@
    "exemple_classe": "ToStringDemo",
    "retenir": "- `toString` ne prend aucun paramètre et renvoie une `String` : elle n'affiche rien elle-même.\n- `@Override` demande au compilateur de vérifier qu'on redéfinit bien la méthode existante : une faute de frappe (`tostring`) devient une erreur au lieu de passer inaperçue.",
    "piege": "écrire `@Override` sur une méthode mal nommée : `public String tostring()` (sans majuscule) ne compile pas, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegeOverride {\n    public static void main(String[] args) {\n        System.out.println(new Ville());\n    }\n}\n\nclass Ville {\n    @Override\n    public String tostring() {\n        return \"Albi\";\n    }\n}"
+   "piege_code": "public class PiegeOverride {\n    public static void main(String[] args) {\n        System.out.println(new Ville());\n    }\n}\n\nclass Ville {\n    @Override\n    public String tostring() {\n        return \"Albi\";\n    }\n}",
+   "en_bref": "`toString()` donne le texte d'un objet ; `println(objet)` et la concaténation l'appellent tout seuls.",
+   "exemples_plus": [
+    {
+     "titre": "toString décide du texte de l'objet",
+     "fichiers": [
+      {
+       "nom": "ToStringDemo2.java",
+       "code": "public class ToStringDemo2 {\n    public static void main(String[] args) {\n        Adresse a = new Adresse(12, \"rue Alsace-Lorraine\");\n        System.out.println(a);                 // appelle toString() tout seul\n        System.out.println(\"Envoi : \" + a);    // la concaténation aussi\n    }\n}\n\nclass Adresse {\n    private int numero;\n    private String voie;\n\n    Adresse(int numero, String voie) {\n        this.numero = numero;\n        this.voie = voie;\n    }\n\n    @Override\n    public String toString() {\n        return numero + \" \" + voie;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Sans toString : un texte technique",
+     "fichiers": [
+      {
+       "nom": "SansToStringDemo.java",
+       "code": "public class SansToStringDemo {\n    public static void main(String[] args) {\n        Brut b = new Brut();\n        String texte = b.toString();\n        System.out.println(texte.startsWith(\"Brut@\"));   // true : NomDeClasse@code\n    }\n}\n\nclass Brut {\n    int x;\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -720,7 +922,29 @@
    "exemple_classe": "MainDemo",
    "retenir": "- `static` (Notion H1, palier 5) : `main` s'exécute sans qu'aucun objet de la classe n'existe encore.\n- Le cours dit qu'« une classe ne peut déclarer qu'une seule méthode main » ; en réalité, une classe ne peut avoir qu'une méthode `main(String[] args)`, mais rien n'interdit d'autres méthodes nommées `main` avec d'autres paramètres (ce qui est déconseillé).",
    "piege": "oublier `static` : `public void main(String[] args)` compile, mais le lancement s'arrête sur ce que montre le bouton « Essayer le piège ».",
-   "piege_code": "public class PiegeMain {\n    public void main(String[] args) {\n        System.out.println(\"bonjour\");\n    }\n\n    public static void lancer() {\n    }\n}"
+   "piege_code": "public class PiegeMain {\n    public void main(String[] args) {\n        System.out.println(\"bonjour\");\n    }\n\n    public static void lancer() {\n    }\n}",
+   "en_bref": "`public static void main(String[] args)` est le point de départ d'un programme ; comme elle est `static`, elle crée des objets avec `new` pour s'en servir.",
+   "exemples_plus": [
+    {
+     "titre": "main peut créer des objets d'autres classes",
+     "fichiers": [
+      {
+       "nom": "ProgrammeDemo.java",
+       "code": "public class ProgrammeDemo {\n    public static void main(String[] args) {\n        Guichet g = new Guichet();\n        g.appeler();\n        g.appeler();\n        System.out.println(\"Tickets appelés : \" + g.dernier());\n    }\n}\n\nclass Guichet {\n    private int numero;\n\n    void appeler() {\n        numero++;\n    }\n\n    int dernier() {\n        return numero;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Depuis main (static), on passe par un objet",
+     "fichiers": [
+      {
+       "nom": "StaticMainDemo.java",
+       "code": "public class StaticMainDemo {\n    int compteur = 5;\n\n    public static void main(String[] args) {\n        // System.out.println(compteur); ne compilerait pas : main est static\n        StaticMainDemo moi = new StaticMainDemo();\n        System.out.println(moi.compteur);\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -797,7 +1021,29 @@
    "exemple_classe": "JavadocDemo",
    "retenir": "- La Javadoc ne change rien à l'exécution ; l'outil `javadoc` du JDK en tire une documentation HTML.\n- On documente d'abord les membres publics ; le cours le rappelle, un code lisible compte plus qu'une documentation exhaustive.",
    "piege": "un commentaire `/*` (une seule étoile) n'est pas de la Javadoc : VS Code ne l'affiche pas au survol. Et une Javadoc mal fermée transforme tout le code qui suit en commentaire : le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegeJavadoc {\n    /**\n     * Point d'entrée.\n    public static void main(String[] args) {\n        System.out.println(\"bonjour\");\n    }\n}"
+   "piege_code": "public class PiegeJavadoc {\n    /**\n     * Point d'entrée.\n    public static void main(String[] args) {\n        System.out.println(\"bonjour\");\n    }\n}",
+   "en_bref": "La Javadoc est un commentaire `/** ... */` juste avant une méthode, avec `@param` pour chaque paramètre et `@return` pour le résultat.",
+   "exemples_plus": [
+    {
+     "titre": "Une Javadoc complète",
+     "fichiers": [
+      {
+       "nom": "JavadocDemo2.java",
+       "code": "public class JavadocDemo2 {\n    /**\n     * Calcule le montant TTC.\n     * @param ht le montant hors taxes, en euros\n     * @param taux le taux de TVA, en pourcentage\n     * @return le montant toutes taxes comprises\n     */\n    static double ttc(double ht, double taux) {\n        return ht * (1 + taux / 100);\n    }\n\n    public static void main(String[] args) {\n        System.out.println(ttc(100, 20));\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Javadoc d'une classe et d'un attribut",
+     "fichiers": [
+      {
+       "nom": "JavadocClasseDemo.java",
+       "code": "/**\n * Un véhicule du parc de la direction.\n */\npublic class JavadocClasseDemo {\n    /** La plaque d'immatriculation, par exemple AB-123-CD. */\n    private String plaque = \"AB-123-CD\";\n\n    public static void main(String[] args) {\n        System.out.println(new JavadocClasseDemo().plaque);\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -1217,7 +1463,7 @@
    "rappel": "",
    "indice": "Un tableau d'objets se crée comme un tableau de nombres, avec des `new` dans les accolades. Que faut-il additionner à chaque tour ?",
    "decomposition": "- Le tableau se crée et se remplit en une instruction : entre les accolades, trois `new LigneCommande(article, quantite, prixUnitaire)` séparés par des virgules.\n- `lignes[i].montant()` : chaque case contient un objet, dont on appelle la méthode.\n- 3,00 + 12,00 + 9,00 = 24,00 €.",
-   "erreur": "- Oublier de créer les objets : `new LigneCommande[3]` crée un tableau de trois cases vides (`null`), et l'appel de méthode s'arrête. → Le test « trois lignes » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"LigneCommande.montant()\" because \"<local1>[<local4>]\" is null » — dans AppNiveauCours.etape18()",
+   "erreur": "- Oublier de créer les objets : `new LigneCommande[3]` crée un tableau de trois cases vides (`null`), et l'appel de méthode s'arrête. → Le test « trois lignes » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"LigneCommande.montant()\" because \"<local1>[<local4>]\" is null » — dans AppNiveauCours.etape18() (ligne 8)",
    "plus_loin": "",
    "exactitude": "",
    "type": "code",
@@ -1916,7 +2162,29 @@
    "exemple_classe": "StaticDemo",
    "retenir": "- `appels` compte pour chaque guichet (2 et 1) ; `appelsDuJour` est commun aux deux (3).\n- On écrit `Guichet.appelsDuJour` (le nom de la classe), pas `a.appelsDuJour`, pour montrer qu'il est partagé.",
    "piege": "utiliser un attribut d'objet dans une méthode static : dans `static int total() { return appels; }`, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegeStatic {\n    int appels;\n\n    static int total() {\n        return appels;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(total());\n    }\n}"
+   "piege_code": "public class PiegeStatic {\n    int appels;\n\n    static int total() {\n        return appels;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(total());\n    }\n}",
+   "en_bref": "Un membre `static` appartient à la classe, pas à un objet : un seul exemplaire, partagé, utilisable sans `new`.",
+   "exemples_plus": [
+    {
+     "titre": "Un compteur static partagé par tous les objets",
+     "fichiers": [
+      {
+       "nom": "StaticDemo2.java",
+       "code": "public class StaticDemo2 {\n    public static void main(String[] args) {\n        new Ticket();\n        new Ticket();\n        new Ticket();\n        System.out.println(Ticket.nombre);   // 3 : un seul compteur pour la classe\n    }\n}\n\nclass Ticket {\n    static int nombre = 0;\n\n    Ticket() {\n        nombre++;\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Une méthode static : un outil sans objet",
+     "fichiers": [
+      {
+       "nom": "OutilDemo.java",
+       "code": "public class OutilDemo {\n    public static void main(String[] args) {\n        System.out.println(Euros.enCentimes(12.5));   // pas de new\n    }\n}\n\nclass Euros {\n    static long enCentimes(double euros) {\n        return Math.round(euros * 100);\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -2064,7 +2332,29 @@
    "exemple_classe": "EqualsObjetDemo",
    "retenir": "- Le paramètre est de type `Object` : n'importe quel objet peut être comparé, d'où la vérification de classe puis le cast `(Siege) autre`.\n- Sans redéfinition, `a.equals(b)` vaudrait `false`, comme `a == b`.\n- `@Override` fait vérifier la redéfinition par le compilateur : sur `public boolean equals(Siege autre)`, VS Code afficherait `The method equals(Siege) of type Siege must override or implement a supertype method`.",
    "piege": "écrire `equals(Siege autre)` au lieu de `equals(Object autre)` : ce n'est pas une redéfinition, mais une autre méthode ; une comparaison faite avec une variable de type `Object` utilise alors l'ancienne version, et affiche ce que montre le bouton « Essayer le piège ».",
-   "piege_code": "public class PiegeEqualsObjet {\n    public static void main(String[] args) {\n        Siege a = new Siege(12);\n        Object b = new Siege(12);\n        System.out.println(a.equals(b));\n    }\n}\n\nclass Siege {\n    private int numero;\n\n    Siege(int numero) {\n        this.numero = numero;\n    }\n\n    public boolean equals(Siege autre) {\n        return autre != null && numero == autre.numero;\n    }\n}"
+   "piege_code": "public class PiegeEqualsObjet {\n    public static void main(String[] args) {\n        Siege a = new Siege(12);\n        Object b = new Siege(12);\n        System.out.println(a.equals(b));\n    }\n}\n\nclass Siege {\n    private int numero;\n\n    Siege(int numero) {\n        this.numero = numero;\n    }\n\n    public boolean equals(Siege autre) {\n        return autre != null && numero == autre.numero;\n    }\n}",
+   "en_bref": "`==` compare deux références (le même objet ?) ; `equals`, redéfini, compare le contenu.",
+   "exemples_plus": [
+    {
+     "titre": "== compare les références, equals le contenu",
+     "fichiers": [
+      {
+       "nom": "EqualsDemo2.java",
+       "code": "public class EqualsDemo2 {\n    public static void main(String[] args) {\n        Siren a = new Siren(\"123456789\");\n        Siren b = new Siren(\"123456789\");\n        System.out.println(a == b);        // false : deux objets\n        System.out.println(a.equals(b));   // true : même contenu\n    }\n}\n\nclass Siren {\n    private String numero;\n\n    Siren(String numero) {\n        this.numero = numero;\n    }\n\n    @Override\n    public boolean equals(Object autre) {\n        if (this == autre) return true;\n        if (autre == null || getClass() != autre.getClass()) return false;\n        Siren s = (Siren) autre;\n        return numero.equals(s.numero);\n    }\n\n    @Override\n    public int hashCode() {\n        return numero.hashCode();\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "equals et null ne plantent pas",
+     "fichiers": [
+      {
+       "nom": "EqualsNullDemo.java",
+       "code": "public class EqualsNullDemo {\n    public static void main(String[] args) {\n        Code c = new Code(\"X1\");\n        System.out.println(c.equals(null));          // false, sans exception\n        System.out.println(c.equals(\"X1\"));          // false : pas la même classe\n        System.out.println(c.equals(new Code(\"X1\"))); // true\n    }\n}\n\nclass Code {\n    private String valeur;\n\n    Code(String valeur) {\n        this.valeur = valeur;\n    }\n\n    @Override\n    public boolean equals(Object autre) {\n        if (autre == null || getClass() != autre.getClass()) return false;\n        return valeur.equals(((Code) autre).valeur);\n    }\n\n    @Override\n    public int hashCode() {\n        return valeur.hashCode();\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",
@@ -2143,7 +2433,7 @@
    "rappel": "",
    "indice": "Qu'arrive-t-il quand on convertit `null`, ou une `String`, en `Plaque` puis qu'on lit son code ? Que faut-il tester avant la conversion ?",
    "decomposition": "- Avec `null`, `p.code` lève une `NullPointerException` ; avec une `String`, le cast `(Plaque) autre` lève une `ClassCastException`.\n- Le test `autre == null || getClass() != autre.getClass()` élimine les deux cas avant le cast.",
-   "erreur": "- Tester la classe sans tester `null` d'abord : `autre.getClass()` lève une exception quand `autre` vaut `null`. → Le test « ni null, ni une chaîne » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"Object.getClass()\" because \"<parameter1>\" is null » — dans Plaque.equals()",
+   "erreur": "- Tester la classe sans tester `null` d'abord : `autre.getClass()` lève une exception quand `autre` vaut `null`. → Le test « ni null, ni une chaîne » échoue : Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — message : « Cannot invoke \"Object.getClass()\" because \"<parameter1>\" is null » — dans Plaque.equals() (ligne 13)",
    "plus_loin": "",
    "exactitude": "",
    "type": "code",
@@ -2340,7 +2630,7 @@
    "rappel": "Lever une exception (série 2, Notion H1) : `throw new IllegalArgumentException(message);` arrête la méthode à cette ligne, et l'appelant reçoit l'exception. Exemple d'une autre forme :\n\n```java\nif (personnes == 0) {\n    throw new IllegalArgumentException(\"aucune personne dans le foyer\");\n}\n```",
    "indice": "Où placer le test : avant ou après avoir enregistré la valeur ? Un constructeur qui lève une exception produit-il un objet ?",
    "decomposition": "- `if (centimes < 0)` : seul cas refusé ; zéro est un montant valide.\n- `throw new IllegalArgumentException(\"montant négatif : \" + centimes);` : le constructeur s'arrête, aucun objet n'est créé, et `new Montant(-1)` ne renvoie rien.\n- `this.centimes = centimes;` n'est atteint que pour une valeur valide : un `Montant` existant est toujours positif ou nul.",
-   "erreur": "- Écrire `centimes <= 0` : un montant de zéro, valide, est refusé. → Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans le constructeur de Montant",
+   "erreur": "- Écrire `centimes <= 0` : un montant de zéro, valide, est refusé. → Le test « zéro est accepté » échoue : Exception IllegalArgumentException : valeur refusée — message : « montant négatif : 0 » — dans le constructeur de Montant (ligne 9)",
    "plus_loin": "",
    "exactitude": "",
    "type": "code",
@@ -2487,7 +2777,29 @@
    "exemple_classe": "ImmuableDemo",
    "retenir": "- `suivante()` ne touche pas à `actuelle` : elle fabrique un autre objet, sur le même principe que `texte.toUpperCase()`.\n- Le compilateur vérifie que chaque attribut `final` reçoit bien une valeur dans le constructeur.",
    "piege": "modifier un attribut `final` dans une méthode : avec `mineur++;`, le compilateur refuse (appuie sur « Essayer le piège » pour voir son message).",
-   "piege_code": "public class PiegeFinal {\n    private final int mineur;\n\n    PiegeFinal(int mineur) {\n        this.mineur = mineur;\n    }\n\n    void suivante() {\n        mineur++;\n    }\n\n    public static void main(String[] args) {\n        new PiegeFinal(4).suivante();\n    }\n}"
+   "piege_code": "public class PiegeFinal {\n    private final int mineur;\n\n    PiegeFinal(int mineur) {\n        this.mineur = mineur;\n    }\n\n    void suivante() {\n        mineur++;\n    }\n\n    public static void main(String[] args) {\n        new PiegeFinal(4).suivante();\n    }\n}",
+   "en_bref": "Un objet immuable a des attributs `final` : on le crée valide (le constructeur refuse le reste), et on ne le modifie plus ; on en crée un autre.",
+   "exemples_plus": [
+    {
+     "titre": "final : l'objet ne change plus après sa création",
+     "fichiers": [
+      {
+       "nom": "ImmuableDemo2.java",
+       "code": "public class ImmuableDemo2 {\n    public static void main(String[] args) {\n        Montant m = new Montant(1500);\n        Montant plus = m.ajouter(500);     // un NOUVEL objet\n        System.out.println(m.getCentimes() + \" \" + plus.getCentimes());\n    }\n}\n\nfinal class Montant {\n    private final long centimes;\n\n    Montant(long centimes) {\n        this.centimes = centimes;\n    }\n\n    long getCentimes() {\n        return centimes;\n    }\n\n    Montant ajouter(long autres) {\n        return new Montant(centimes + autres);\n    }\n}\n"
+      }
+     ]
+    },
+    {
+     "titre": "Le constructeur refuse un objet invalide (le programme s'arrête)",
+     "fichiers": [
+      {
+       "nom": "ValideDemo.java",
+       "code": "public class ValideDemo {\n    public static void main(String[] args) {\n        System.out.println(new Taux(20).getValeur());   // accepté\n        new Taux(150);                                  // refusé : le programme s'arrête ici\n        System.out.println(\"jamais affiché\");\n    }\n}\n\nclass Taux {\n    private final double valeur;\n\n    Taux(double valeur) {\n        if (valeur < 0 || valeur > 100) {\n            throw new IllegalArgumentException(\"taux invalide : \" + valeur);\n        }\n        this.valeur = valeur;\n    }\n\n    double getValeur() {\n        return valeur;\n    }\n}\n"
+      }
+     ]
+    }
+   ],
+   "complement": ""
   },
   {
    "kind": "exercice",

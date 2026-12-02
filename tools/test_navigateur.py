@@ -82,10 +82,13 @@ def base(page, t0):
     ctrl('B2-clavier', attrs['ac'] == 'off' and attrs['co'] == 'off' and attrs['sp'] == 'false' and attrs['fs'] >= 16 and 'maximum-scale=1' in attrs['vp'], attrs)
     sw = page.evaluate("document.documentElement.scrollWidth")
     ctrl('B1-exercice-375', sw <= 375, f'scrollWidth={sw}')
+    data = page.evaluate("window.__jm.items.find(i => i.id === 'ex01')")
+    poser_code(page, 0, data['solution'][0]['code'].replace("indexOf('-'));", "indexOf('-'))"))
     d = cliquer_verifier(page)
     txt = page.inner_text('.zone-resultats')
-    rapport['mesures']['verifier_ex01_squelette_s'] = round(d or -1, 1)
-    ctrl('A8-erreur-compilation', 'ne compile pas' in txt and "n'existe pas" in txt and 'ligne' in txt, txt[:200])
+    rapport['mesures']['verifier_ex01_point_virgule_s'] = round(d or -1, 1)
+    etats_c2 = ['compilation' if 'ne compile pas' in txt else '?']
+    ctrl('A8-erreur-compilation', 'ne compile pas' in txt and 'point-virgule' in txt and 'ligne' in txt, txt[:200])
     marque = page.evaluate("document.querySelectorAll('.gouttiere .marque').length")
     ctrl('A8-ligne-marquee', marque >= 1, f'{marque} ligne(s) marquée(s)')
     page.screenshot(path=str(CAPT / '03-erreur-compilation.png'))
@@ -95,14 +98,16 @@ def base(page, t0):
     d = cliquer_verifier(page)
     txt = page.inner_text('.zone-resultats')
     rapport['mesures']['verifier_ex01_faute_s'] = round(d or -1, 1)
+    etats_c2.append('echec' if ('tests réussis' in txt and 'Bravo' not in txt) else '?')
     ctrl('A4-test-rate', 'tests réussis' in txt and 'attendu' in txt and 'obtenu' in txt, txt[:220])
     page.screenshot(path=str(CAPT / '04-test-rate.png'))
     poser_code(page, 0, data['solution'][0]['code'])
     d = cliquer_verifier(page)
     txt = page.inner_text('.zone-resultats')
     rapport['mesures']['verifier_ex01_solution_s'] = round(d or -1, 1)
+    etats_c2.append('reussite' if 'Bravo' in txt else '?')
     ctrl('A4-test-reussi', 'Bravo' in txt, txt[:120])
-    ctrl('C2-pas-de-cache', True, 'trois vérifications successives, trois résultats différents (compilation / échec / réussite)')
+    ctrl('C2-pas-de-cache', etats_c2 == ['compilation', 'echec', 'reussite'], f'trois vérifications successives : {etats_c2}')
     ctrl('B6-temps', d is not None and d < 10, f'vérification en {round(d or -1, 1)} s une fois Java prêt')
     page.screenshot(path=str(CAPT / '05-reussi.png'))
 
@@ -212,6 +217,96 @@ def base(page, t0):
     ctrl('B9-reinit-confirmee', dlg and 'substring' in val, 'annuler garde le code')
 
 
+def verifier_ui(page, ident, codes, effacer=False):
+    if effacer:
+        page.evaluate("(id) => localStorage.removeItem('jm1:code:' + id)", ident)
+    page.goto(URL + '#aide')
+    page.wait_for_selector('.aide-page')
+    page.goto(URL + '#' + ident)
+    page.wait_for_selector('.panneau textarea')
+    for i, c in enumerate(codes):
+        if c is not None:
+            poser_code(page, i, c)
+    t0 = time.time()
+    d = cliquer_verifier(page)
+    return page.inner_text('.zone-resultats'), time.time() - t0
+
+
+def libre_ui(page, codes, entree=''):
+    page.evaluate("([codes, entree]) => localStorage.setItem('jm1:libre', JSON.stringify({fichiers: codes.map(c => ({code: c})), entree, actif: 0}))", [codes, entree])
+    page.goto(URL + '#aide')
+    page.wait_for_selector('.aide-page')
+    page.goto(URL + '#libre')
+    page.wait_for_selector('.libre textarea.zone-code')
+    t0 = time.time()
+    page.click('.libre [data-attente-java]')
+    attendre(page, "!document.querySelector('.libre [data-attente-java]').classList.contains('occupe') && document.querySelector('.zone-resultats').children.length > 0", 150)
+    return page.inner_text('.zone-resultats'), time.time() - t0
+
+
+def reactif(page):
+    t0 = time.time()
+    page.evaluate("1 + 1")
+    return time.time() - t0 < 2
+
+
+def ameliorations(page):
+    data = lambda ident: page.evaluate("(id) => window.__jm.items.find(i => i.id === id)", ident)
+    ex05, ex08, ex02 = data('ex05'), data('ex08'), data('ex02')
+    sol = lambda ex, nom: next(f['code'] for f in ex['solution'] if f['nom'] == nom)
+    # Boucles sans accolades / avec « ; »
+    txt, dt = libre_ui(page, ['public class Main {\n    public static void main(String[] args) {\n        int i = 0;\n        while (i < 3); {\n            i++;\n        }\n        System.out.println("fin");\n    }\n}\n'])
+    ctrl('M1-while-point-virgule', 'trop longtemps' in txt and reactif(page), f'{dt:.1f} s : ' + txt[:120])
+    txt, dt = libre_ui(page, ['public class Main {\n    public static void main(String[] args) {\n        int i = 0;\n        while (i < 3) System.out.println(i);\n    }\n}\n'])
+    premiere = txt.strip().split('\n')[0]
+    ctrl('M2-sortie-sans-fin', ('trop' in premiere) and reactif(page) and len(txt) < 80000, f'{dt:.1f} s, {len(txt)} caractères, 1re ligne : {premiere[:120]}')
+    txt, dt = libre_ui(page, ['package fr.gouv.finances.enfip.serie4;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println("ok avec package");\n    }\n}\n'])
+    ctrl('M3-package', 'ok avec package' in txt, txt[:100])
+    modele = page.evaluate("1")
+    txt, dt = libre_ui(page, ['public class App {\n    public static void main(String[] args) {\n        Livre livre = new Livre("Dune");\n        System.out.println(livre.getTitre());\n    }\n}\n',
+                              'public class Livre {\n    private String titre;\n    public Livre(String titre) { this.titre = titre; }\n    public String getTitre() { return titre; }\n}\n'])
+    onglets = page.evaluate("[...document.querySelectorAll('.libre .fichiers [data-i]')].map(b => b.firstChild.textContent)")
+    ctrl('M8-libre-deux-fichiers', 'Dune' in txt and onglets == ['App.java', 'Livre.java'], f'{onglets} : ' + txt[:80])
+    # Messages ciblés
+    app05 = sol(ex05, 'AppProgression.java')
+    txt, _ = verifier_ui(page, 'ex05', [sol(ex05, 'Ticket.java'), app05.replace('new Ticket(film, salle)', 'Ticket(film, salle)')])
+    ctrl('M4-oubli-new', 'new' in txt and 'créer un objet' in txt, txt[:200])
+    txt, _ = verifier_ui(page, 'ex05', [sol(ex05, 'Ticket.java').replace('public Ticket(String film', 'public void Ticket(String film'), app05])
+    ctrl('M7-constructeur-void', 'pas de type de retour' in txt, txt[:200])
+    app02 = sol(ex02, 'AppRappels.java')
+    txt, _ = verifier_ui(page, 'ex02', [app02.replace('texte.length()', 'texte.length')])
+    ctrl('M5-length', 'length()' in txt and '_G' not in txt, txt[:200])
+    app08 = sol(ex08, 'AppProgression.java')
+    txt, _ = verifier_ui(page, 'ex08', [sol(ex08, 'Produit.java'), app08.replace('cle.getPrix() * 1.1', 'cle.getPrix * 1.1')])
+    ctrl('M6-parentheses-methode', 'parenthèses' in txt, txt[:200])
+    txt, _ = verifier_ui(page, 'ex08', [sol(ex08, 'Produit.java'), app08.replace('double prix = cle.getPrix();', 'double prix = cle.getprix();')])
+    ctrl('M10-majuscules', 'majuscules comptent' in txt and 'getPrix' in txt, txt[:200])
+    txt, _ = verifier_ui(page, 'ex08', [], effacer=True)
+    ctrl('M9-exercice-vide', "rien écrit" in txt and 'ne compile pas' not in txt, txt[:120])
+    boucle = app02.replace('for (int i = 0; i < texte.length(); i++) {', 'int i = 0;\n        while (i < texte.length()) {')
+    txt, dt = verifier_ui(page, 'ex02', [boucle])
+    ctrl('M11-boucle-dans-test', 'trop longtemps' in txt and 'Pas lancé' in txt and dt < 15 and reactif(page), f'{dt:.1f} s : ' + txt[:160].replace('\n', ' | '))
+    # Notions : En bref + plusieurs exemples, exemple en deux fichiers exécuté
+    page.goto(URL + '#notion-N2')
+    page.wait_for_selector('.notion-page')
+    n_ex = page.evaluate("document.querySelectorAll('.notion-page .exemple').length")
+    bref = page.evaluate("!!document.querySelector('.en-bref')")
+    page.click('.notion-page .exemple:nth-of-type(2) [data-attente-java]')
+    attendre(page, "document.querySelectorAll('.notion-page .sortie').length > 0 && !document.querySelector('.notion-page .occupe')", 120)
+    sortie = page.evaluate("(document.querySelector('.notion-page .sortie') || {}).innerText || ''")
+    ctrl('M12-notions-exemples', bref and n_ex >= 3, f'En bref={bref}, {n_ex} exemples')
+    ctrl('M13-exemple-deux-fichiers', 'Dune' in sortie and 'Fondation' in sortie, sortie.replace('\n', ' | ')[:120])
+    # Retour à la ligne
+    page.goto(URL + '#ex15')
+    page.wait_for_selector('[data-pref="retour"]')
+    page.click('[data-pref="retour"]')
+    etat = page.evaluate("({body: document.body.classList.contains('retour-ligne'), gout: getComputedStyle(document.querySelector('.gouttiere')).display, wrap: document.querySelector('.zone-code').getAttribute('wrap')})")
+    page.click('[data-pref="retour"]')
+    ctrl('M14-retour-ligne', etat['body'] and etat['gout'] == 'none' and etat['wrap'] == 'soft', etat)
+    fleche = page.evaluate("getComputedStyle(document.querySelector('details > summary'), '::before').content")
+    ctrl('M15-fleches-details', '▸' in fleche, fleche)
+
+
 def complet(page):
     items = page.evaluate("window.__jm.items.filter(i => i.kind === 'exercice' && i.type === 'code').map(i => i.id)")
     if PLAGE:
@@ -265,6 +360,7 @@ def main():
             rapport['mesures']['preparation_java_s'] = round(time.time() - t0, 1)
         else:
             base(page, t0)
+            ameliorations(page)
         if COMPLET:
             complet(page)
         ctrl('C-erreurs-js', not erreurs_js, erreurs_js[:3])

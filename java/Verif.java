@@ -27,13 +27,23 @@ public class Verif {
 
     private static int reussis;
     private static int rates;
+    private static boolean boucleVue;
+    /** La vraie sortie : les résultats y sont écrits même si le code de l'élève affiche sans fin. */
+    private static PrintStream vraie = System.out;
 
     // ------------------------------------------------------------------ déroulement
 
     public static void debut(String[] args) {
         reussis = 0;
         rates = 0;
+        boucleVue = false;
+        vraie = System.out;
         if (args != null && args.length > 0) nettoyer(args[0]);
+        try {
+            System.setOut(new PrintStream(new _G.Limite(vraie, 30_000), true, "UTF-8"));
+        } catch (java.io.UnsupportedEncodingException e) {
+            // UTF-8 existe toujours
+        }
         System.out.flush();
     }
 
@@ -61,6 +71,11 @@ public class Verif {
     }
 
     public static void test(String nom, Bloc bloc) {
+        if (boucleVue) {
+            rates++;
+            ligne("KO", nom, "Pas lancé : une boucle sans fin a été détectée dans un test précédent. Corrige-la d'abord.");
+            return;
+        }
         _G.reset();
         String message = null;
         try {
@@ -68,9 +83,11 @@ public class Verif {
         } catch (Echec e) {
             message = e.getMessage();
         } catch (Throwable t) {
+            Throwable c = (t instanceof InvocationTargetException && t.getCause() != null) ? t.getCause() : t;
+            if (c instanceof _G.TropLong || c instanceof _G.TropDeSortie) boucleVue = true;
             message = decrire(t);
         }
-        System.out.flush();
+        try { System.out.flush(); } catch (Throwable t) { /* sortie pleine */ }
         if (message == null) {
             reussis++;
             ligne("OK", nom, "");
@@ -85,8 +102,8 @@ public class Verif {
     }
 
     private static void ligne(String statut, String nom, String message) {
-        System.out.print("\n@@R\t" + statut + "\t" + propre(nom) + "\t" + propre(message) + "\n");
-        System.out.flush();
+        vraie.print("\n@@R\t" + statut + "\t" + propre(nom) + "\t" + propre(message) + "\n");
+        vraie.flush();
     }
 
     private static String propre(String s) {
@@ -99,7 +116,10 @@ public class Verif {
     public static String decrire(Throwable t) {
         if (t instanceof InvocationTargetException && t.getCause() != null) t = t.getCause();
         if (t instanceof _G.TropLong) {
-            return "Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie la condition et ce qui la fait évoluer).";
+            return "Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'y a pas de « ; » juste après « while (...) »).";
+        }
+        if (t instanceof _G.TropDeSortie) {
+            return "Ton code affiche beaucoup trop de texte : probablement une boucle qui ne s'arrête jamais autour d'un println.";
         }
         if (t instanceof StackOverflowError || t.getStackTrace().length > 400) {
             return "Ta méthode s'appelle elle-même sans fin (" + premiereLigneEleve(t) + ") : il manque une condition d'arrêt.";
@@ -141,10 +161,11 @@ public class Verif {
             }
             String m = e.getMethodName();
             String classe = c.replace('$', '.');
-            if (m.equals("<init>")) return "le constructeur de " + classe;
-            if (m.equals("<clinit>")) return "l'initialisation de " + classe;
-            if (m.startsWith("lambda$")) return classe;
-            return classe + "." + m + "()";
+            String ligne = e.getLineNumber() > 0 ? " (ligne " + e.getLineNumber() + ")" : "";
+            if (m.equals("<init>")) return "le constructeur de " + classe + ligne;
+            if (m.equals("<clinit>")) return "l'initialisation de " + classe + ligne;
+            if (m.startsWith("lambda$")) return classe + ligne;
+            return classe + "." + m + "()" + ligne;
         }
         return "";
     }

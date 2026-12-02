@@ -114,8 +114,30 @@ def verify_exercise(ex):
     return rep
 
 
+def run_files(fichiers):
+    d = Path(tempfile.mkdtemp(prefix='multi_'))
+    try:
+        for f in fichiers:
+            (d / f['nom']).write_text(f['code'], encoding='utf-8')
+        c, out, err = run(['javac', '--release', '11', '-encoding', 'UTF-8', '-d', 'out'] + [f['nom'] for f in fichiers], cwd=d)
+        if c != 0:
+            return {'compile': False, 'erreurs': (out + err)[:800]}
+        principal = next(f for f in fichiers if 'static void main' in f['code'])
+        cls = first_public_class(principal['code'])
+        c, out, err = run(['java', '-Dfile.encoding=UTF-8', '-cp', 'out', cls], cwd=d)
+        return {'compile': True, 'code': c, 'sortie': out, 'stderr': err[:300]}
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def verify_notion(no):
     rep = {'id': no['id'], 'titre': no['titre']}
+    rep['exemples_plus'] = []
+    for ex in no.get('exemples_plus', []):
+        r = run_files(ex['fichiers'])
+        voulu_arret = "s'arrête" in ex['titre']
+        ok = r.get('compile') and (r.get('code') == 0 or (voulu_arret and r.get('code') != 0))
+        rep['exemples_plus'].append({'titre': ex['titre'], 'ok': bool(ok), 'sortie': r.get('sortie'), 'detail': r.get('erreurs') or r.get('stderr')})
     cls = no.get('exemple_classe') or first_public_class(no['exemple'])
     r = run_program(cls, no['exemple'])
     rep['exemple_tourne'] = bool(r.get('compile') and r.get('code') == 0)
@@ -127,7 +149,7 @@ def verify_notion(no):
         p = run_program(pc, no['piege_code'])
         rep['piege_type'] = 'compilation' if not p.get('compile') else ('execution' if p.get('code') != 0 else 'silencieux')
         rep['piege_detail'] = (p.get('erreurs') or p.get('stderr') or p.get('sortie') or '')[:400]
-    rep['ok'] = rep['exemple_tourne']
+    rep['ok'] = rep['exemple_tourne'] and all(e['ok'] for e in rep['exemples_plus'])
     return rep
 
 

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const LIB_VERSION = 'v4';
+  const LIB_VERSION = 'v5';
   const LIB_DIR = '/files/jm-lib-' + LIB_VERSION + '/';
   const LIB_FILES = ['Verif.java', '_G.java', 'Lanceur.java'];
   const enc = new TextEncoder();
@@ -30,7 +30,11 @@
     cheerpOSAddStringFile('/str/' + nom, enc.encode(contenu));
   }
 
-  /* -------- garde-fou : ajoute _G.t(); au début du corps de chaque boucle -------- */
+  /* -------- garde-fou contre les boucles infinies --------
+     Chaque condition de boucle devient « _G.c() && (condition) » ; _G.c() compte les tours et
+     arrête le programme au-delà de quelques secondes. Les boucles « while (true) » et « for (;;) »
+     (condition constante) reçoivent _G.t(); au début de leur corps. Rien n'est ajouté en fin de ligne :
+     les numéros de ligne restent ceux de l'élève. */
   function instrumenter(src) {
     const n = src.length;
     const estId = (c) => /[A-Za-z0-9_$]/.test(c);
@@ -41,6 +45,30 @@
       while (j < n && src[j] !== q && src[j] !== '\n') { if (src[j] === '\\') j++; j++; }
       return Math.min(j + 1, n);
     }
+    function sauterBlancs(k) {
+      for (;;) {
+        while (k < n && /\s/.test(src[k])) k++;
+        if (src[k] === '/' && src[k + 1] === '/') { const j = src.indexOf('\n', k); k = j < 0 ? n : j; continue; }
+        if (src[k] === '/' && src[k + 1] === '*') { const j = src.indexOf('*/', k + 2); k = j < 0 ? n : j + 2; continue; }
+        return k;
+      }
+    }
+    // k : position de « ( » ; renvoie la position de la « ) » associée et les « ; » de premier niveau
+    function parentheses(k) {
+      let prof = 0;
+      const pointsVirgules = [];
+      for (let m = k; m < n; m++) {
+        const ch = src[m];
+        if (ch === '"' || ch === "'") { m = finChaine(m, ch) - 1; continue; }
+        if (ch === '/' && src[m + 1] === '/') { const j = src.indexOf('\n', m); m = (j < 0 ? n : j) - 1; continue; }
+        if (ch === '/' && src[m + 1] === '*') { const j = src.indexOf('*/', m + 2); m = (j < 0 ? n : j + 2) - 1; continue; }
+        if (ch === '(' || ch === '{' || ch === '[') prof++;
+        else if (ch === ')' || ch === '}' || ch === ']') { prof--; if (prof === 0) return { fin: m, pv: pointsVirgules }; }
+        else if (ch === ';' && prof === 1) pointsVirgules.push(m);
+      }
+      return null;
+    }
+    const constante = (c) => /^\s*(true)?\s*$/.test(c);
     while (i < n) {
       const c = src[i];
       if (c === '/' && src[i + 1] === '/') { const j = src.indexOf('\n', i); const e = j < 0 ? n : j; out += src.slice(i, e); i = e; continue; }
@@ -53,24 +81,39 @@
         const avant = i > 0 ? src[i - 1] : '';
         out += mot;
         i = j;
-        if ((mot === 'while' || mot === 'for') && !estId(avant) && avant !== '.') {
-          let k = i;
-          while (k < n && /\s/.test(src[k])) k++;
-          if (src[k] === '(') {
-            let prof = 0, m = k;
-            for (; m < n; m++) {
-              const ch = src[m];
-              if (ch === '"' || ch === "'") { m = finChaine(m, ch) - 1; continue; }
-              if (ch === '(') prof++;
-              else if (ch === ')') { prof--; if (prof === 0) break; }
+        const motCle = !estId(avant) && avant !== '.';
+        if ((mot === 'while' || mot === 'for') && motCle) {
+          const k = sauterBlancs(i);
+          if (src[k] !== '(') continue;
+          const p = parentheses(k);
+          if (!p) continue;
+          const q = sauterBlancs(p.fin + 1);
+          const corpsAccolade = src[q] === '{';
+          if (mot === 'while') {
+            const cond = src.slice(k + 1, p.fin);
+            if (constante(cond)) {
+              if (corpsAccolade) { out += src.slice(i, q + 1) + ' _G.t();'; i = q + 1; }
+            } else {
+              out += src.slice(i, k + 1) + '_G.c() && (' + cond + ')' + src.slice(p.fin, p.fin + 1);
+              i = p.fin + 1;
             }
-            let q = m + 1;
-            while (q < n && /\s/.test(src[q])) q++;
-            if (m < n && src[q] === '{') { out += src.slice(i, q + 1) + ' _G.t();'; i = q + 1; }
+          } else if (p.pv.length === 2) {
+            const a = p.pv[0], b = p.pv[1];
+            const cond = src.slice(a + 1, b);
+            if (constante(cond)) {
+              if (corpsAccolade) { out += src.slice(i, q + 1) + ' _G.t();'; i = q + 1; }
+            } else {
+              out += src.slice(i, a + 1) + ' _G.c() && (' + cond + ')' + src.slice(b, p.fin + 1);
+              i = p.fin + 1;
+            }
+          } else if (corpsAccolade) { // for (Type x : collection) {
+            out += src.slice(i, q + 1) + ' _G.t();';
+            i = q + 1;
           }
-        } else if (mot === 'do' && !estId(avant) && avant !== '.') {
-          let k = i;
-          while (k < n && /\s/.test(src[k])) k++;
+          continue;
+        }
+        if (mot === 'do' && motCle) {
+          const k = sauterBlancs(i);
           if (src[k] === '{') { out += src.slice(i, k + 1) + ' _G.t();'; i = k + 1; }
         }
         continue;
@@ -155,21 +198,37 @@
   }
 
   /* Compile une liste de fichiers {nom, code, garde}. Renvoie {ok, erreurs, brut, dossier, ms}. */
+  /* Une ligne « package ...; » (copiée depuis VS Code) est remplacée par une ligne vide :
+     tout est compilé dans le package par défaut, et les numéros de ligne ne bougent pas. */
+  function sansPackage(code) {
+    return code.replace(/^([ \t]*)package\s+[\w.]+\s*;[ \t]*$/m, '$1');
+  }
+  Java.sansPackage = sansPackage;
+
   async function compiler(fichiers, dossier) {
     const chemins = [];
+    const originaux = {};
     for (const f of fichiers) {
-      const code = f.garde ? instrumenter(f.code) : f.code;
+      const propre = f.garde ? sansPackage(f.code) : f.code;
+      const code = f.garde ? instrumenter(propre) : propre;
+      originaux[f.nom] = f.code;
       ecrireStr(f.nom, code);
       ecrireStr('src_' + f.nom, f.code);
       chemins.push('/str/' + f.nom);
     }
     viderConsole();
     const t0 = performance.now();
-    const code = await cheerpjRunMain('com.sun.tools.javac.Main', '', '-encoding', 'UTF-8', '-nowarn', '-g:none',
+    const code = await cheerpjRunMain('com.sun.tools.javac.Main', '', '-encoding', 'UTF-8', '-nowarn',
       '-cp', LIB_DIR, '-d', dossier, ...chemins);
     const brut = lireConsole();
     const ms = Math.round(performance.now() - t0);
-    return { ok: code === 0, erreurs: code === 0 ? [] : lireErreurs(brut), brut, dossier, ms };
+    const erreurs = code === 0 ? [] : lireErreurs(brut);
+    for (const e of erreurs) {
+      // la ligne montrée est celle que l'élève a écrite, sans le garde-fou ajouté
+      const src = originaux[e.fichier];
+      if (src != null) e.codeLigne = src.split('\n')[e.ligne - 1] || e.codeLigne;
+    }
+    return { ok: code === 0, erreurs, brut, dossier, ms };
   }
 
   function lireResultats(sortie) {

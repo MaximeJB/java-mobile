@@ -20,11 +20,13 @@ public class Lanceur {
         } else {
             System.setIn(new ByteArrayInputStream(new byte[0]));
         }
-        _G.limiteNs = 5_000_000_000L;
+        _G.limiteNs = 4_000_000_000L;
         _G.reset();
+        java.io.PrintStream vraie = System.out;
+        System.setOut(new java.io.PrintStream(new _G.Limite(vraie, 60_000), true, "UTF-8"));
         Method main;
         try {
-            main = Class.forName(classe).getDeclaredMethod("main", String[].class);
+            main = Class.forName(classe).getDeclaredMethod("main", String[].class);   // classe : nom complet (avec package s'il y en a un)
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             System.out.print("\n@@E\tPas de méthode public static void main(String[] args) dans la classe " + classe + ".\n");
             return;
@@ -38,16 +40,17 @@ public class Lanceur {
         try {
             main.invoke(null, (Object) new String[0]);
             System.out.flush();
-            System.out.print("\n@@FIN\t" + ((System.nanoTime() - t0) / 1_000_000) + "\n");
+            vraie.print("\n@@FIN\t" + ((System.nanoTime() - t0) / 1_000_000) + "\n");
         } catch (Throwable lance) {
             Throwable t = lance;
             if (t instanceof InvocationTargetException && t.getCause() != null) t = t.getCause();
-            System.out.flush();
+            try { System.out.flush(); } catch (Throwable x) { /* sortie pleine */ }
             if (t instanceof java.util.NoSuchElementException) {
-                System.out.print("\n@@E\tLe programme attend une saisie (Scanner) : écris-la dans la zone « Entrée » avant d'exécuter.\n");
+                vraie.print("\n@@E\tLe programme attend une saisie (Scanner) : écris-la dans la zone « Entrée » avant d'exécuter.\n");
             } else {
-                System.out.print("\n@@E\t" + Verif.decrire(t).replace("\n", " ") + "\n");
+                vraie.print("\n@@E\t" + Verif.decrire(t).replace("\n", " ") + "\n");
             }
+            vraie.flush();
         }
     }
 }

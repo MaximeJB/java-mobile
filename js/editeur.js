@@ -43,6 +43,8 @@
       this.racine.appendChild(this.gouttiere);
       this.racine.appendChild(this.zone);
       conteneur.appendChild(this.racine);
+      Editeur.tous.add(this);
+      this.zone.setAttribute('wrap', document.body.classList.contains('retour-ligne') ? 'soft' : 'off');
       this.marques = new Set();
       this.majGouttiere();
       this.ajuster();
@@ -63,6 +65,12 @@
     set valeur(v) { this.zone.value = v; this.marques.clear(); this.majGouttiere(); this.ajuster(); }
 
     ajuster() {
+      if (document.body.classList.contains('retour-ligne')) {
+        // lignes coupées : la hauteur suit le texte affiché
+        this.zone.style.height = 'auto';
+        this.zone.style.height = (this.zone.scrollHeight + 2) + 'px';
+        return;
+      }
       const n = this.zone.value.split('\n').length;
       const lignes = Math.max(Math.min(this.options.lignes, n + 3), Math.min(n + 2, 60));
       this.zone.style.height = `calc(${lignes} * var(--ligne-code) + 20px)`;
@@ -241,6 +249,16 @@
       const bas = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
       this.el.style.bottom = bas + 'px';
     },
+  };
+
+  Editeur.tous = new Set();
+  Editeur.reajuster = function () {
+    for (const ed of Editeur.tous) {
+      if (!document.body.contains(ed.racine)) { Editeur.tous.delete(ed); continue; }
+      ed.zone.setAttribute('wrap', document.body.classList.contains('retour-ligne') ? 'soft' : 'off');
+      ed.majGouttiere();
+      ed.ajuster();
+    }
   };
 
   window.Editeur = Editeur;

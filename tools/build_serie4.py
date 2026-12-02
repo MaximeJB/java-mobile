@@ -237,6 +237,16 @@ def build():
                    'tests_java': tests_class(app, tests, imports), 'tests_noms': [t['nom'] for t in tests],
                    'exemples': examples, 'montre': montre})
         serie['items'].append(ex)
+    plus_path = ROOT / 'tools' / 'notions-plus.json'
+    if plus_path.exists():
+        plus = json.loads(plus_path.read_text(encoding='utf-8'))
+        for it in serie['items']:
+            if it['kind'] != 'notion':
+                continue
+            c = it['code_notion']
+            it['en_bref'] = plus['en_bref'].get(c, '')
+            it['exemples_plus'] = plus['exemples_plus'].get(c, [])
+            it['complement'] = plus['complement'].get(c, '')
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(serie, ensure_ascii=False, indent=1), encoding='utf-8')
     n_ex = sum(1 for i in serie['items'] if i['kind'] == 'exercice')

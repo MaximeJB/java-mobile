@@ -176,7 +176,7 @@ pre.code {
   background: var(--code-fond); overflow: hidden;
 }
 .gouttiere {
-  flex: none; width: 2.6em; padding: 10px 6px 10px 0; text-align: right; white-space: pre; overflow: hidden;
+  flex: none; width: 2.3em; padding: 10px 5px 10px 0; text-align: right; white-space: pre; overflow: hidden;
   font-family: var(--mono); font-size: calc(var(--taille-code) - 3px); line-height: var(--ligne-code);
   color: var(--doux); opacity: 0.7; user-select: none; -webkit-user-select: none; border-right: 1px solid var(--trait);
 }
@@ -256,3 +256,32 @@ pre.sortie .vide { color: #8a97a8; }
 @media (min-width: 700px) {
   h1 { font-size: 28px; }
 }
+
+/* Barre au-dessus de l'éditeur */
+.barre-editeur { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; margin: 6px 0; }
+.btn.mini { min-height: 36px; padding: 4px 10px; font-size: 14px; font-weight: 500; }
+.retour-ligne .zone-code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.retour-ligne .gouttiere { display: none; }
+.retour-ligne .editeur { border-radius: 10px; }
+
+/* Blocs repliables : une flèche visible */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--bleu); transition: transform 0.15s; }
+details[open] > summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { details > summary::before { transition: none; } }
+
+/* Notions */
+.en-bref { border-color: var(--bleu); background: var(--bleu-clair); }
+.en-bref p { font-size: 17px; }
+.exemple { border-top: 1px solid var(--trait); padding-top: 12px; margin-top: 12px; }
+.exemple h4 { font-size: 15px; margin: 0 0 8px; }
+.fichiers.petits { margin-top: 4px; }
+.fichiers.petits button { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+.complement { border-color: var(--vert); }
+.precision { border-color: var(--ambre); background: var(--ambre-clair); }
+.palier-note { font-size: 14px; color: var(--doux); font-style: italic; }
+
+/* Code libre : onglets de fichiers */
+.fichiers .ajouter { color: var(--bleu); font-family: inherit; }
+.fichiers .fermer { margin-left: 6px; color: var(--rouge); font-weight: 700; }
