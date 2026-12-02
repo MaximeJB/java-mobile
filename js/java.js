@@ -235,11 +235,20 @@
         }
         await cheerpjInit(options);
         if (!ressources) bouger({ fait: 1, total: 1 });   // sans liste : pas de pourcentage de téléchargement
-        const sources = await Promise.all(LIB_FILES.map(async (f) => {
-          const r = await fetch('java/' + f, { cache: 'no-cache' });
-          if (!r.ok) throw new Error('fichier ' + f + ' introuvable');
-          return [f, await r.text()];
-        }));
+        // les sources de la bibliothèque (jusqu'à 3 essais chacune : un réseau mobile perd parfois une requête)
+        const charger = async (f) => {
+          for (let essai = 1; ; essai++) {
+            try {
+              const r = await fetch('java/' + f + '?v=' + LIB_VERSION, { cache: 'no-cache' });
+              if (r.ok) return [f, await r.text()];
+              if (essai >= 3) throw new Error('fichier ' + f + ' introuvable (' + r.status + ')');
+            } catch (e) {
+              if (essai >= 3) throw e;
+            }
+            await new Promise((ok) => setTimeout(ok, 800 * essai));
+          }
+        };
+        const sources = await Promise.all(LIB_FILES.map(charger));
         for (const [f, s] of sources) ecrireStr(base(f), s);
         viderConsole();
         const code = await cheerpjRunMain('com.sun.tools.javac.Main', '', '-encoding', 'UTF-8', '-nowarn', '-d', LIB_DIR,

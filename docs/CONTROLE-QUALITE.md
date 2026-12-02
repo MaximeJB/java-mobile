@@ -57,3 +57,19 @@ La demande de Nas : pouvoir **s'entraîner sur mobile**, **écrire du code**, **
 | D3 | Ce qui n'a pas pu être vérifié est écrit noir sur blanc (notamment : iPhone réel) | 1 | Section « Limites » |
 
 Total possible : A 28 + B 22 + C 11 + D 5 = **66 points**.
+
+## E. Tous les cours et le menu (demande du 2 décembre)
+
+La demande : « importe tous les autres exercices générés, sans que ce soit visible pour moi et mon travail en cours. Je veux une sorte de menu où je peux choisir le cours que je veux faire […] objectif toujours sans friction ».
+
+| ID | Critère | Poids | Preuve attendue |
+|---|---|---|---|
+| E1 | Tous les cours générés sont dans l'app : séries 1 à 6 et le projet « Le cinéma » | 3 | Compte des exercices, notions, étapes |
+| E2 | Le travail en cours de la série 4 ne bouge pas : mêmes clés de stockage, mêmes liens, mêmes squelettes, série 4 ouverte par défaut | 3 | Comparaison des données avant/après ; test « ancien lien » et clés conservées |
+| E3 | Un menu des cours, accessible en un appui, qui montre la progression de chaque cours | 3 | Test du menu à 375 px |
+| E4 | Chaque cours garde son code et sa progression ; effacer un cours ne touche pas les autres | 2 | Test de séparation et d'effacement |
+| E5 | Chaque solution passe et chaque squelette échoue, dans tous les cours (packages compris) | 3 | Vérification locale (javac --release 11) et dans le navigateur |
+| E6 | Le projet guidé est faisable sur téléphone : rien qui demande un PC, aide jusqu'au corrigé, étapes d'avant remplissables | 2 | Tests du cinéma (rien écrit, sous le TODO, touche //, Lancer App, remplir) |
+| E7 | Ce que Java 11 ne sait pas faire est signalé, sans bloquer la progression | 1 | Exercices Java 14/15 marqués et hors du total |
+
+Total du lot E : **17 points**.

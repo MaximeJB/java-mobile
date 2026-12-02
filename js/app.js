@@ -355,8 +355,10 @@
 
   let vueCourante = null;
   function cleDefilement() { return 'jm-liste-y' + (cours.prefixe ? ':' + cours.id : ''); }
+  let rendus = 0;
   async function rendre() {
     if (!serie) return;   // pas encore chargé : demarrer() affichera la page
+    const jeton = ++rendus;
     let h = decodeURIComponent(location.hash.replace(/^#/, '')) || 'liste';
     // « s5:ex12 » : exercice 12 de la série 5. Un lien sans préfixe (#ex12) est un lien de la série 4.
     let voulu = null;
@@ -367,7 +369,9 @@
     if (voulu && voulu !== cours.id) {
       try {
         await chargerCours(voulu);
+        if (jeton !== rendus) return;   // l'adresse a encore changé pendant le chargement
       } catch (e) {
+        if (jeton !== rendus) return;
         vue.innerHTML = '<section class="page"><p class="ko">Ce cours n\'a pas pu se charger : vérifie ta connexion, puis réessaie.</p><p><a class="btn principal" href="#cours">Choisir un cours</a></p></section>';
         return;
       }
@@ -765,13 +769,18 @@
   }
 
   /* ------------------------------------------------------------ choix du cours */
+  let demandeCours = 0;
+  /* Charge un cours. Si une autre demande arrive pendant le téléchargement, c'est la dernière qui gagne
+     (renvoie false pour les demandes dépassées). */
   async function chargerCours(id) {
+    const n = ++demandeCours;
     const c = COURS.find((x) => x.id === id) || COURS.find((x) => x.id === 'serie4');
     if (!donnees[c.id]) {
       const r = await fetch(c.fichier, { cache: 'no-cache' });
       if (!r.ok) throw new Error('cours introuvable');
       donnees[c.id] = await r.json();
     }
+    if (n !== demandeCours) return false;
     cours = c;
     serie = donnees[c.id];
     items = serie.items;
@@ -783,6 +792,7 @@
     const onglet = document.querySelector('#onglets [data-vue="liste"]');
     if (onglet) onglet.lastChild.textContent = c.projet ? 'Étapes' : 'Exercices';
     window.__jm = { serie, items, S, C, Java, cours, chargerCours };
+    return true;
   }
 
   function reussisDans(c) {
@@ -815,7 +825,7 @@
       if (!b) return;
       b.disabled = true;
       try {
-        await chargerCours(b.dataset.c);
+        if (!(await chargerCours(b.dataset.c))) return;
         aller('liste');
       } catch (err) {
         b.disabled = false;

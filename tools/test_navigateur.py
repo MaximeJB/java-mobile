@@ -400,13 +400,14 @@ def cours_ui(page):
     ctrl('K7-cinema-remplir-et-lancer', '3, 4' in note and 'remplis' in apres and 'Le Roi lion - 88 min - animation' in sortie, sortie[:200])
     # série 1, ex 2 : le code fourni est faux exprès ; « Vérifier » montre les erreurs tout de suite
     page.goto(URL + '#s1:ex02')
-    page.wait_for_selector('.exercice-page:not(.etape-page) .panneau textarea')
+    page.wait_for_selector('.exercice-page h1:has-text("Ex 2 ")')
+    page.wait_for_selector('.panneau textarea')
     cliquer_verifier(page)
     txt = page.inner_text('.zone-resultats')
     ctrl('K13-code-a-corriger', 'rien écrit' not in txt and ('erreur' in txt.lower() or 'ligne' in txt.lower()), txt[:120])
     # le switch à flèches (Java 14) est signalé
     page.goto(URL + '#s2:ex32')
-    page.wait_for_selector('.exercice-page:not(.etape-page)')
+    page.wait_for_selector('.exercice-page h1:has-text("Ex 32")')
     ctrl('K8-java14-signale', 'Java 14' in page.inner_text('.exercice-page'), page.inner_text('.note-etapes')[:100] if page.query_selector('.note-etapes') else '')
     # tout effacer dans le cinéma ne touche pas la série 4
     page.goto(URL + '#cinema:e01')
