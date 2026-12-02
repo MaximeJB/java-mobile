@@ -64,7 +64,7 @@
 
     ajuster() {
       const n = this.zone.value.split('\n').length;
-      const lignes = Math.max(this.options.lignes, Math.min(n + 2, 40));
+      const lignes = Math.max(Math.min(this.options.lignes, n + 3), Math.min(n + 2, 60));
       this.zone.style.height = `calc(${lignes} * var(--ligne-code) + 20px)`;
       this.gouttiere.style.height = this.zone.style.height;
     }
