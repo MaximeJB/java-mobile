@@ -25,7 +25,7 @@
   {
    "id": "B5-java-pret",
    "ok": true,
-   "detail": "Java prêt après 13.3 s (depuis l'ouverture)"
+   "detail": "Java prêt après 16.7 s (depuis l'ouverture)"
   },
   {
    "id": "B2-clavier",
@@ -40,7 +40,7 @@
   {
    "id": "A8-erreur-compilation",
    "ok": true,
-   "detail": "✗ Ça ne compile pas (1 erreur)\nAppRappels.java, ligne 7\nLa variable service n'existe pas ici : elle n'est pas encore créée, ou son nom est mal écrit (majuscules comprises).\nreturn service;\nMessage exa"
+   "detail": "✗ Ça ne compile pas (1 erreur)\nAppRappels.java, ligne 5\nIl manque un point-virgule ; à la fin de l'instruction (souvent sur la ligne indiquée ou celle d'avant).\nString service = reference.substring(0,"
   },
   {
    "id": "A8-ligne-marquee",
@@ -50,22 +50,22 @@
   {
    "id": "A4-test-rate",
    "ok": true,
-   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 6.1 s"
+   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 6.4 s"
   },
   {
    "id": "A4-test-reussi",
    "ok": true,
-   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 5.3 s\n\nContinuer : "
+   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 6.2 s\n\nContinuer : "
   },
   {
    "id": "C2-pas-de-cache",
    "ok": true,
-   "detail": "trois vérifications successives, trois résultats différents (compilation / échec / réussite)"
+   "detail": "trois vérifications successives : ['compilation', 'echec', 'reussite']"
   },
   {
    "id": "B6-temps",
    "ok": true,
-   "detail": "vérification en 5.7 s une fois Java prêt"
+   "detail": "vérification en 6.2 s une fois Java prêt"
   },
   {
    "id": "A10-sauvegarde",
@@ -100,12 +100,12 @@
   {
    "id": "A11-scanner",
    "ok": true,
-   "detail": "Sortie\n5.4 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n7.0 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "C3-accents",
    "ok": true,
-   "detail": "Sortie\n5.4 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n7.0 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "A5-code-libre",
@@ -115,17 +115,17 @@
   {
    "id": "B7-boucle-infinie",
    "ok": true,
-   "detail": "arrêtée en 10.2 s : Sortie\n9.8 s\n(rien n'a été affiché)\n\nTon code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie la condition e"
+   "detail": "arrêtée en 9.7 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'"
   },
   {
    "id": "C4-exception",
    "ok": true,
-   "detail": "Sortie\n5.1 s\n(rien n'a été affiché)\n\nException NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — da"
+   "detail": "⚠ Exception NullPointerException : un objet vaut null : une variable ou un attribut jamais rempli (oubli de new, ou attribut pas affecté dans le constructeur ?) — dans Main.main()\n\nSortie\n5.4 s\n(rien "
   },
   {
    "id": "C1-java11",
    "ok": true,
-   "detail": "Sortie\n5.4 s\nV-1 2 abab\n"
+   "detail": "Sortie\n5.6 s\nV-1 2 abab\n"
   },
   {
    "id": "C1-version",
@@ -158,15 +158,90 @@
    "detail": "annuler garde le code"
   },
   {
+   "id": "M1-while-point-virgule",
+   "ok": true,
+   "detail": "9.3 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait "
+  },
+  {
+   "id": "M2-sortie-sans-fin",
+   "ok": true,
+   "detail": "8.1 s, 60126 caractères, 1re ligne : ⚠ Ton code affiche beaucoup trop de texte : probablement une boucle qui ne s'arrête jamais autour d'un println."
+  },
+  {
+   "id": "M3-package",
+   "ok": true,
+   "detail": "Sortie\n5.2 s\nok avec package\n"
+  },
+  {
+   "id": "M8-libre-deux-fichiers",
+   "ok": true,
+   "detail": "['App.java', 'Livre.java'] : Sortie\n5.0 s\nDune\n"
+  },
+  {
+   "id": "M4-oubli-new",
+   "ok": true,
+   "detail": "✗ Ça ne compile pas (1 erreur)\nAppProgression.java, ligne 5\nPour créer un objet, il faut le mot-clé new : new Ticket(…). Sans new, Java cherche une méthode qui s'appellerait Ticket.\nTicket ticket = Ti"
+  },
+  {
+   "id": "M7-constructeur-void",
+   "ok": true,
+   "detail": "✗ Ça ne compile pas (2 erreurs)\nAppProgression.java, ligne 5\nDans Ticket.java, void Ticket(…) n'est pas un constructeur mais une méthode ordinaire : un constructeur n'a pas de type de retour. Enlève v"
+  },
+  {
+   "id": "M5-length",
+   "ok": true,
+   "detail": "✗ Ça ne compile pas (1 erreur)\nAppRappels.java, ligne 6\nPour une String, la longueur s'écrit avec des parenthèses : length(). (Pour un tableau, c'est length sans parenthèses.)\nfor (int i = 0; i < text"
+  },
+  {
+   "id": "M6-parentheses-methode",
+   "ok": true,
+   "detail": "✗ Ça ne compile pas (1 erreur)\nAppProgression.java, ligne 6\ngetPrix est une méthode : il manque les parenthèses, getPrix().\ncle.setPrix(cle.getPrix * 1.1);\nMessage exact de javac\nAller à la ligne"
+  },
+  {
+   "id": "M10-majuscules",
+   "ok": true,
+   "detail": "✗ Ça ne compile pas (1 erreur)\nAppProgression.java, ligne 7\nLes majuscules comptent en Java : tu as écrit getprix, le nom exact est getPrix.\ndouble prix = cle.getprix();\nMessage exact de javac\nAller à"
+  },
+  {
+   "id": "M9-exercice-vide",
+   "ok": true,
+   "detail": "Tu n'as encore rien écrit\n\nComplète Produit.java entre « Votre code ici » et « Fin de votre code », en suivant la consig"
+  },
+  {
+   "id": "M11-boucle-dans-test",
+   "ok": true,
+   "detail": "8.7 s : 0/4 tests réussis | ✗ | Centre Des Finances | Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait év"
+  },
+  {
+   "id": "M12-notions-exemples",
+   "ok": true,
+   "detail": "En bref=True, 5 exemples"
+  },
+  {
+   "id": "M13-exemple-deux-fichiers",
+   "ok": true,
+   "detail": "Dune | Fondation | "
+  },
+  {
+   "id": "M14-retour-ligne",
+   "ok": true,
+   "detail": "{'body': True, 'gout': 'none', 'wrap': 'soft'}"
+  },
+  {
+   "id": "M15-fleches-details",
+   "ok": true,
+   "detail": "\"▸\""
+  },
+  {
    "id": "C-erreurs-js",
    "ok": true,
    "detail": "[]"
   }
  ],
  "mesures": {
-  "preparation_java_s": 13.3,
-  "verifier_ex01_squelette_s": 4.2,
-  "verifier_ex01_faute_s": 6.2,
-  "verifier_ex01_solution_s": 5.7
+  "preparation_java_s": 16.7,
+  "verifier_ex01_point_virgule_s": 4.1,
+  "verifier_ex01_faute_s": 6.7,
+  "verifier_ex01_solution_s": 6.2
  }
 }

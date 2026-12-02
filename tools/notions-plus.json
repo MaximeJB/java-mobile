@@ -41,7 +41,7 @@
     "fichiers": [
      {
       "nom": "App.java",
-      "code": "public class App {\n    public static void main(String[] args) {\n        // Livre        : le TYPE (la classe, écrite dans Livre.java)\n        // livre        : le NOM de la variable (en minuscule, au choix)\n        // new Livre(…) : l'OBJET créé, avec le constructeur de Livre.java\n        Livre livre = new Livre(\"Dune\");\n        Livre autre = new Livre(\"Fondation\");\n        System.out.println(livre.getTitre());\n        System.out.println(autre.getTitre());\n    }\n}\n"
+      "code": "public class App {\n    public static void main(String[] args) {\n        // Livre        : le type (Livre.java)\n        // livre        : le nom de la variable\n        // new Livre(…) : l'objet créé\n        Livre livre = new Livre(\"Dune\");\n        Livre autre = new Livre(\"Fondation\");\n        System.out.println(livre.getTitre());\n        System.out.println(autre.getTitre());\n    }\n}\n"
      },
      {
       "nom": "Livre.java",

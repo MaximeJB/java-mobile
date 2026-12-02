@@ -14,9 +14,9 @@
   }
  ],
  "mesures": {
-  "preparation_java_s": 16.4,
-  "verifier_median_ms": 5887,
-  "verifier_max_ms": 7100
+  "preparation_java_s": 14.7,
+  "verifier_median_ms": 5631,
+  "verifier_max_ms": 6460
  },
  "complet": [
   {
@@ -24,7 +24,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 6917,
+   "ms_solution": 6460,
    "detail": ""
   },
   {
@@ -32,7 +32,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 5931,
+   "ms_solution": 5847,
    "detail": ""
   },
   {
@@ -40,7 +40,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 5534,
+   "ms_solution": 5668,
    "detail": ""
   },
   {
@@ -48,7 +48,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 5772,
+   "ms_solution": 5319,
    "detail": ""
   },
   {
@@ -56,7 +56,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 5730,
+   "ms_solution": 5056,
    "detail": ""
   },
   {
@@ -64,7 +64,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 6158,
+   "ms_solution": 5568,
    "detail": ""
   },
   {
@@ -72,7 +72,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 7100,
+   "ms_solution": 5257,
    "detail": ""
   },
   {
@@ -80,7 +80,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 6241,
+   "ms_solution": 5257,
    "detail": ""
   },
   {
@@ -88,7 +88,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 5717,
+   "ms_solution": 5696,
    "detail": ""
   },
   {
@@ -96,7 +96,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 6196,
+   "ms_solution": 5782,
    "detail": ""
   },
   {
@@ -104,7 +104,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 5860,
+   "ms_solution": 5788,
    "detail": ""
   },
   {
@@ -112,7 +112,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 5702,
+   "ms_solution": 5465,
    "detail": ""
   },
   {
@@ -120,7 +120,7 @@
    "sol_ok": true,
    "sk_echoue": true,
    "er_echoue": true,
-   "ms_solution": 5887,
+   "ms_solution": 5631,
    "detail": ""
   }
  ]

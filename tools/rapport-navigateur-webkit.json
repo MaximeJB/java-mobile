@@ -1,5 +1,5 @@
 {
- "url": "http://localhost:8080/java-mobile/",
+ "url": "https://maximejb.github.io/java-mobile/",
  "moteur": "webkit",
  "controles": [
   {
@@ -25,7 +25,7 @@
   {
    "id": "B5-java-pret",
    "ok": true,
-   "detail": "Java prêt après 13.9 s (depuis l'ouverture)"
+   "detail": "Java prêt après 14.9 s (depuis l'ouverture)"
   },
   {
    "id": "B2-clavier",
@@ -50,12 +50,12 @@
   {
    "id": "A4-test-rate",
    "ok": true,
-   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 6.3 s"
+   "detail": "0/4 tests réussis\n✗\nSIP\nattendu : \"SIP\", obtenu : \"SIP-\"\n✗\nCDIF\nattendu : \"CDIF\", obtenu : \"CDIF-\"\n✗\ndeux tirets\nattendu : \"SIE\", obtenu : \"SIE-\"\n✗\ntiret en tête\nattendu : \"\", obtenu : \"-\"\n\nCompilé et testé en 7.4 s"
   },
   {
    "id": "A4-test-reussi",
    "ok": true,
-   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 7.6 s\n\nContinuer : "
+   "detail": "✓ Bravo, exercice réussi : 4/4 tests\n✓\nSIP\n✓\nCDIF\n✓\ndeux tirets\n✓\ntiret en tête\n\nCompilé et testé en 7.4 s\n\nContinuer : "
   },
   {
    "id": "C2-pas-de-cache",
@@ -65,7 +65,7 @@
   {
    "id": "B6-temps",
    "ok": true,
-   "detail": "vérification en 7.8 s une fois Java prêt"
+   "detail": "vérification en 7.3 s une fois Java prêt"
   },
   {
    "id": "A10-sauvegarde",
@@ -100,12 +100,12 @@
   {
    "id": "A11-scanner",
    "ok": true,
-   "detail": "Sortie\n7.3 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n7.4 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "C3-accents",
    "ok": true,
-   "detail": "Sortie\n7.3 s\nSalut Nas : 42 é à ç\n"
+   "detail": "Sortie\n7.4 s\nSalut Nas : 42 é à ç\n"
   },
   {
    "id": "A5-code-libre",
@@ -115,7 +115,7 @@
   {
    "id": "B7-boucle-infinie",
    "ok": true,
-   "detail": "arrêtée en 10.3 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'"
+   "detail": "arrêtée en 10.7 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait évoluer, et qu'il n'"
   },
   {
    "id": "C4-exception",
@@ -160,22 +160,22 @@
   {
    "id": "M1-while-point-virgule",
    "ok": true,
-   "detail": "11.1 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait "
+   "detail": "11.5 s : ⚠ Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait "
   },
   {
    "id": "M2-sortie-sans-fin",
    "ok": true,
-   "detail": "8.8 s, 60126 caractères, 1re ligne : ⚠ Ton code affiche beaucoup trop de texte : probablement une boucle qui ne s'arrête jamais autour d'un println."
+   "detail": "10.7 s, 60127 caractères, 1re ligne : ⚠ Ton code affiche beaucoup trop de texte : probablement une boucle qui ne s'arrête jamais autour d'un println."
   },
   {
    "id": "M3-package",
    "ok": true,
-   "detail": "Sortie\n7.8 s\nok avec package\n"
+   "detail": "Sortie\n8.0 s\nok avec package\n"
   },
   {
    "id": "M8-libre-deux-fichiers",
    "ok": true,
-   "detail": "['App.java', 'Livre.java'] : Sortie\n7.0 s\nDune\n"
+   "detail": "['App.java', 'Livre.java'] : Sortie\n7.8 s\nDune\n"
   },
   {
    "id": "M4-oubli-new",
@@ -210,7 +210,7 @@
   {
    "id": "M11-boucle-dans-test",
    "ok": true,
-   "detail": "10.0 s : 0/4 tests réussis | ✗ | Centre Des Finances | Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait év"
+   "detail": "12.0 s : 0/4 tests réussis | ✗ | Centre Des Finances | Ton code tourne trop longtemps : probablement une boucle qui ne s'arrête jamais (vérifie sa condition, ce qui la fait év"
   },
   {
    "id": "M12-notions-exemples",
@@ -239,9 +239,9 @@
   }
  ],
  "mesures": {
-  "preparation_java_s": 13.9,
+  "preparation_java_s": 14.9,
   "verifier_ex01_point_virgule_s": 4.3,
-  "verifier_ex01_faute_s": 6.2,
-  "verifier_ex01_solution_s": 7.8
+  "verifier_ex01_faute_s": 7.3,
+  "verifier_ex01_solution_s": 7.3
  }
 }
