@@ -68,40 +68,83 @@
 
   /* ------------------------------------------------------------ état de Java */
   const pastille = document.getElementById('javaState');
+  const barreJava = document.getElementById('progresJava');
+  const bandeau = document.getElementById('bandeauJava');
   let minuteurPastille = null;
+
+  function secondes() { return Math.round((performance.now() - Java.debutChargement) / 1000); }
+
+  function majJava() {
+    const e = Java.etat;
+    const bloque = Java.bloque();
+    pastille.className = 'java-state ' + e + (bloque ? ' bloque' : '');
+    if (e === 'chargement') {
+      const pc = Java.pourcentage();
+      pastille.textContent = bloque ? 'Java bloqué ?' : `Java ${pc} %`;
+      barreJava.hidden = false;
+      barreJava.classList.toggle('bloque', bloque);
+      barreJava.firstElementChild.style.width = pc + '%';
+      barreJava.setAttribute('aria-valuenow', String(pc));
+      if (bloque) {
+        const immobile = Math.round((performance.now() - Java.progres.dernierMouvement) / 1000);
+        bandeau.innerHTML = `<p><b>Le chargement de Java ne progresse plus depuis ${immobile} s.</b> ${Java.misEnPause ? 'Safari a mis la page en pause pendant que tu étais dans une autre app. ' : ''}Relance : ton code et ta progression sont sauvegardés.</p>
+          <div class="actions"><button type="button" class="btn principal" data-relancer>Relancer Java</button><button type="button" class="btn secondaire" data-details>Détails</button></div>`;
+        bandeau.hidden = false;
+      } else {
+        bandeau.hidden = true;
+      }
+    } else {
+      barreJava.hidden = true;
+      bandeau.hidden = e !== 'erreur';
+      if (e === 'pret') pastille.textContent = 'Java prêt';
+      else if (e === 'erreur') {
+        pastille.textContent = 'Java indisponible';
+        bandeau.innerHTML = `<p><b>Java n'a pas pu démarrer.</b> ${esc(Java.erreurInit || '')}</p><div class="actions"><button type="button" class="btn principal" data-relancer>Relancer Java</button></div>`;
+      } else pastille.textContent = 'Java';
+    }
+    document.querySelectorAll('[data-attente-java]').forEach((x) => majBoutonAttente(x));
+  }
+
   Java.surEtat((e) => {
     clearInterval(minuteurPastille);
-    pastille.className = 'java-state ' + e;
-    if (e === 'chargement') {
-      const maj = () => {
-        const s = Math.round((performance.now() - Java.debutChargement) / 1000);
-        pastille.textContent = `Java se prépare… ${s} s`;
-      };
-      maj();
-      minuteurPastille = setInterval(maj, 1000);
-    } else if (e === 'pret') {
-      pastille.textContent = 'Java prêt';
-    } else if (e === 'erreur') {
-      pastille.textContent = 'Java indisponible';
-    } else {
-      pastille.textContent = 'Java';
-    }
-    document.querySelectorAll('[data-attente-java]').forEach((b) => majBoutonAttente(b));
+    if (e === 'chargement') minuteurPastille = setInterval(majJava, 1000);
+    majJava();
   });
-  pastille.addEventListener('click', () => {
-    if (Java.etat === 'erreur') {
-      dialogue(`Java n'a pas pu démarrer : ${Java.erreurInit || 'erreur inconnue'}. Vérifie ta connexion, puis recharge la page.`, 'Recharger', 'Fermer')
-        .then((r) => { if (r) location.reload(); });
-    } else if (Java.etat === 'chargement') {
-      dialogue('Java se télécharge et se prépare dans ton navigateur (la première fois, cela peut prendre une minute sur un téléphone ; ensuite c\'est plus rapide). Tu peux déjà lire et écrire ton code.', 'OK');
-    } else if (Java.etat === 'pret') {
-      dialogue(`Java 11 est prêt (préparé en ${Java.dureeChargement} s). La compilation et les tests se font dans ton téléphone, rien n'est envoyé sur internet.`, 'OK');
-    }
+
+  bandeau.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-relancer]')) location.reload();
+    else if (ev.target.closest('[data-details]')) detailsJava();
   });
+
+  function detailsJava() {
+    const p = Java.progres;
+    const etape = Java.etape();
+    const etapeTel = !p.telechargeFini
+      ? `en cours : ${p.total ? Math.round(100 * p.fait / p.total) + ' %' : 'démarrage'}`
+      : 'terminé ✓';
+    const etapeComp = Java.etat === 'pret' ? 'terminé ✓'
+      : (etape === 'compilateur' ? `en cours depuis ${Math.round((performance.now() - p.finTelechargement) / 1000)} s` : 'commence après le téléchargement');
+    const immobile = Math.round((performance.now() - p.dernierMouvement) / 1000);
+    const msg = Java.etat === 'pret'
+      ? `Java 11 est prêt (préparé en ${Java.dureeChargement} s). La compilation et les tests se font dans ton téléphone, rien n'est envoyé sur internet.`
+      : `**Étape 1 — Téléchargement de Java** (environ 15 Mo, puis gardé en cache) : ${etapeTel}.\n**Étape 2 — Préparation du compilateur** : ${etapeComp}.\nTemps écoulé : ${secondes()} s${Java.etat === 'chargement' ? ` ; dernier progrès il y a ${immobile} s` : ''}.\n\n**Comment savoir si c'est bloqué ?** Si le pourcentage ne bouge plus pendant 30 s, c'est bloqué : la pastille devient orange et un bouton « Relancer » apparaît. Pendant le chargement, garde Safari ouvert au premier plan (iOS met en pause les pages en arrière-plan).`;
+    const enHTML = msg.split('\n').map((l) => l.trim() ? `<p>${enLigne(l)}</p>` : '').join('');
+    const fond = document.getElementById('dialogue');
+    fond.innerHTML = `<div class="dialogue" role="dialog" aria-modal="true">${enHTML}<p class="note">${esc(navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 120))}</p>
+      <div class="dialogue-boutons">${Java.etat !== 'pret' ? '<button type="button" class="btn secondaire" data-r="relancer">Relancer Java</button>' : ''}<button type="button" class="btn principal" data-r="ok">Fermer</button></div></div>`;
+    fond.hidden = false;
+    fond.onclick = (ev) => {
+      const x = ev.target.closest('button');
+      if (x && x.dataset.r === 'relancer') location.reload();
+      else if (x || ev.target === fond) { fond.hidden = true; fond.innerHTML = ''; }
+    };
+  }
+
+  pastille.addEventListener('click', detailsJava);
 
   function majBoutonAttente(b) {
     if (b.classList.contains('occupe')) return;
-    b.querySelector('.sous') && (b.querySelector('.sous').textContent = Java.etat === 'chargement' ? 'Java se prépare, ton code partira dès qu\'il est prêt' : '');
+    b.querySelector('.sous') && (b.querySelector('.sous').textContent = Java.etat === 'chargement' ? `Java se prépare (${Java.pourcentage()} %), ton code partira dès qu'il est prêt` : '');
   }
 
   /* ------------------------------------------------------------ explications des erreurs de javac */
@@ -948,7 +991,7 @@
   /* ------------------------------------------------------------ premier lancement */
   async function bienvenue() {
     if (S.lire('intro', false)) return;
-    await dialogue('Bienvenue ! Ici tu écris du vrai Java, compilé et testé dans ton téléphone. **La première ouverture télécharge Java** : compte jusqu\'à une minute, en Wi-Fi de préférence. Ensuite : lis la consigne, complète le code, appuie sur **Vérifier**. Le bouton **Aide** donne un indice, puis plus si besoin.', 'C\'est parti');
+    await dialogue('Bienvenue ! Ici tu écris du vrai Java, compilé et testé dans ton téléphone. **La première ouverture télécharge Java** (environ 15 Mo) : la barre verte en haut montre la progression. Garde Safari ouvert pendant ce temps. Si elle ne bouge plus pendant 30 s, un bouton « Relancer » apparaît. Ensuite : lis la consigne, complète le code, appuie sur **Vérifier**. Le bouton **Aide** donne un indice, puis plus si besoin.', 'C\'est parti');
     S.ecrire('intro', true);
   }
 

@@ -154,15 +154,82 @@
   Java.lireErreurs = lireErreurs;
 
   /* -------- démarrage -------- */
+  /* Progression du démarrage, visible dans l'interface.
+     Deux choses avancent en parallèle : le téléchargement de Java (avec un vrai pourcentage)
+     et la préparation de javac. « Bloqué » = rien n'a bougé depuis trop longtemps. */
+  const SEUIL_TELECHARGEMENT_MS = 30000;   // aucun morceau reçu pendant 30 s
+  const SEUIL_COMPILATEUR_MS = 120000;     // javac pas prêt 2 min après la fin du téléchargement
+  Java.progres = { fait: 0, total: 0, telechargeFini: false, finTelechargement: 0, compilateurFini: false, dernierMouvement: 0 };
+
+  function bouger(maj) {
+    const p = Java.progres;
+    const maintenant = performance.now();
+    if (maj.fait != null && maj.fait !== p.fait) { p.fait = maj.fait; p.dernierMouvement = maintenant; }
+    if (maj.total != null) p.total = maj.total;
+    if (p.total && p.fait >= p.total && !p.telechargeFini) { p.telechargeFini = true; p.finTelechargement = maintenant; p.dernierMouvement = maintenant; }
+    if (maj.compilateurFini) { p.compilateurFini = true; p.dernierMouvement = maintenant; }
+    signaler();
+  }
+
+  /* L'étape affichée : d'abord le téléchargement, puis la préparation du compilateur. */
+  Java.etape = function () {
+    const p = Java.progres;
+    if (Java.etat === 'pret') return 'pret';
+    if (!p.telechargeFini && p.total) return 'telechargement';
+    if (!p.total && !p.telechargeFini) return 'telechargement';
+    return 'compilateur';
+  };
+
+  /* Pourcentage global : 85 % pour le téléchargement, 15 % pour javac (estimé au temps). */
+  Java.pourcentage = function () {
+    const p = Java.progres;
+    if (Java.etat === 'pret') return 100;
+    if (!p.telechargeFini) return p.total ? Math.max(2, Math.min(85, Math.round(85 * p.fait / p.total))) : 2;
+    const s = (performance.now() - p.finTelechargement) / 1000;
+    return Math.min(99, 85 + Math.round(14 * (1 - Math.exp(-s / 6))));
+  };
+
+  Java.bloque = function () {
+    if (Java.etat !== 'chargement') return false;
+    const p = Java.progres;
+    const maintenant = performance.now();
+    if (!p.telechargeFini) return maintenant - p.dernierMouvement > SEUIL_TELECHARGEMENT_MS;
+    return maintenant - p.finTelechargement > SEUIL_COMPILATEUR_MS;
+  };
+
+  /* iOS met en pause une page en arrière-plan : on le note pour l'expliquer. */
+  Java.misEnPause = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && Java.etat === 'chargement') Java.misEnPause = true;
+    if (!document.hidden) signaler();
+  });
+
+  async function listeRessources() {
+    try {
+      const r = await fetch('js/ressources-java11.json', { cache: 'no-cache' });
+      if (r.ok) return await r.json();
+    } catch (e) { /* sans liste : chargement à la demande */ }
+    return null;
+  }
+
   Java.demarrer = function () {
     if (initPromise) return initPromise;
     Java.etat = 'chargement';
     Java.debutChargement = performance.now();
-    signaler();
+    Java.progres.dernierMouvement = Java.debutChargement;
+    bouger({});
     initPromise = (async () => {
       try {
         if (typeof cheerpjInit !== 'function') throw new Error('Le moteur Java (CheerpJ) ne s\'est pas chargé : vérifie ta connexion internet, puis recharge la page.');
-        await cheerpjInit({ version: 11, status: 'none' });
+        const ressources = /[?&]sanspreload/.test(location.search) ? null : await listeRessources();
+        const options = { version: 11, status: 'none' };
+        if (ressources) {
+          // tout ce dont Java a besoin est téléchargé d'un coup, en parallèle, avec une vraie progression
+          options.preloadResources = ressources;
+          options.preloadProgress = (fait, total) => bouger({ fait, total });
+        }
+        await cheerpjInit(options);
+        if (!ressources) bouger({ fait: 1, total: 1 });   // sans liste : pas de pourcentage de téléchargement
         const sources = await Promise.all(LIB_FILES.map(async (f) => {
           const r = await fetch('java/' + f, { cache: 'no-cache' });
           if (!r.ok) throw new Error('fichier ' + f + ' introuvable');
@@ -176,7 +243,7 @@
         viderConsole();
         Java.etat = 'pret';
         Java.dureeChargement = Math.round((performance.now() - Java.debutChargement) / 1000);
-        signaler();
+        bouger({ compilateurFini: true });
       } catch (e) {
         Java.etat = 'erreur';
         Java.erreurInit = String(e && e.message ? e.message : e);

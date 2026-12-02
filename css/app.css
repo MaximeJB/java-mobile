@@ -285,3 +285,17 @@ details[open] > summary::before { transform: rotate(90deg); }
 /* Code libre : onglets de fichiers */
 .fichiers .ajouter { color: var(--bleu); font-family: inherit; }
 .fichiers .fermer { margin-left: 6px; color: var(--rouge); font-weight: 700; }
+
+/* Progression du chargement de Java */
+.top { position: sticky; }
+.progres-java { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.22); }
+.progres-java[hidden] { display: none; }
+.progres-java span { display: block; height: 100%; width: 0; background: #7ef0a8; transition: width 0.6s ease; }
+.progres-java.bloque span { background: #ffb347; }
+.java-state.bloque { background: #c26a00; }
+.java-state.bloque::before { content: "⚠"; margin-right: 6px; border: 0; width: auto; height: auto; border-radius: 0; animation: none; vertical-align: 0; }
+.bandeau-java { position: sticky; top: calc(var(--haut) + env(safe-area-inset-top)); z-index: 19; background: var(--ambre-clair); color: var(--encre); border-bottom: 2px solid var(--ambre); padding: 10px max(14px, env(safe-area-inset-left)); }
+.bandeau-java[hidden] { display: none; }
+.bandeau-java p { margin: 0 0 6px; font-size: 15px; }
+.bandeau-java .actions { margin: 4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .progres-java span { transition: none; } }
